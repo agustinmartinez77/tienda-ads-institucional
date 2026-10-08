@@ -1,19 +1,34 @@
 type Zona = { x: number; y: number; ancho: number; alto: number };
-type ItemSim = {
-  id: string;
-  nombre: string;
-  ubicacion: string;
+type ClaveVista = 'web' | 'mobile';
+type VistaSim = {
+  clave: ClaveVista;
+  etiqueta: string;
   medida?: string;
-  vista: string;
+  nota: string;
   forma: 'celular' | 'notebook';
   archivo: string;
   zonas: Zona[];
   pieza: 'banner' | 'circulo' | 'ninguna';
 };
+type ItemSim = {
+  id: string;
+  nombre: string;
+  ubicacion: string;
+  vistas: {
+    web: VistaSim | null;
+    mobile: VistaSim | null;
+  };
+};
+type EstadoArchivo = {
+  file: File | null;
+  objectUrl: string | null;
+  natural: { ancho: number; alto: number } | null;
+};
 
 const MAX_KB = 300;
 const TOLERANCIA_PX = 2;
 const TIPOS = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const CLAVES: ClaveVista[] = ['web', 'mobile'];
 
 function parseMedida(valor?: string): { ancho: number; alto: number } | null {
   if (!valor) return null;
@@ -31,50 +46,63 @@ function iniciarSimulador(): void {
   if (!items.length) return;
 
   const select = raiz.querySelector<HTMLSelectElement>('[data-sim-formato]');
-  const input = raiz.querySelector<HTMLInputElement>('[data-sim-archivo]');
-  const drop = raiz.querySelector<HTMLElement>('[data-sim-drop]');
-  const limpiar = raiz.querySelector<HTMLButtonElement>('[data-sim-limpiar]');
-  const vista = raiz.querySelector<HTMLElement>('[data-sim-vista]');
-  const medida = raiz.querySelector<HTMLElement>('[data-sim-medida]');
   const ubicacion = raiz.querySelector<HTMLElement>('[data-sim-ubicacion]');
-  const titulo = raiz.querySelector<HTMLElement>('[data-sim-preview-titulo]');
-  const estado = raiz.querySelector<HTMLElement>('[data-sim-preview-estado]');
-  const dispositivo = raiz.querySelector<HTMLElement>('[data-sim-dispositivo]');
-  const fondo = raiz.querySelector<HTMLImageElement>('[data-sim-fondo]');
-  const zonas = raiz.querySelector<HTMLElement>('[data-sim-zonas]');
-  const tipoEstado = raiz.querySelector<HTMLElement>('[data-sim-tipo]');
-  const pesoEstado = raiz.querySelector<HTMLElement>('[data-sim-peso]');
-  const dimEstado = raiz.querySelector<HTMLElement>('[data-sim-dimensiones]');
-  const dimTexto = raiz.querySelector<HTMLElement>('[data-sim-dimensiones-texto]');
-
-  if (!select || !input || !drop || !limpiar || !vista || !medida || !ubicacion ||
-      !titulo || !estado || !dispositivo || !fondo || !zonas ||
-      !tipoEstado || !pesoEstado || !dimEstado || !dimTexto) return;
+  if (!select || !ubicacion) return;
 
   let actual = items[0];
-  let archivoActual: File | null = null;
-  let objectUrl: string | null = null;
-  let natural: { ancho: number; alto: number } | null = null;
 
-  const ponerEstado = (nodo: HTMLElement, valor: 'neutral' | 'ok' | 'warn' | 'error', texto: string) => {
+  const estados: Record<ClaveVista, EstadoArchivo> = {
+    web: { file: null, objectUrl: null, natural: null },
+    mobile: { file: null, objectUrl: null, natural: null },
+  };
+
+  const qs = <T extends Element>(selector: string): T | null =>
+    raiz.querySelector<T>(selector);
+
+  const ponerEstado = (
+    nodo: HTMLElement | null,
+    valor: 'neutral' | 'ok' | 'warn' | 'error',
+    texto: string
+  ) => {
+    if (!nodo) return;
     nodo.dataset.estado = valor;
     const strong = nodo.querySelector('strong');
     if (strong) strong.textContent = texto;
   };
 
-  const dibujarZonas = () => {
-    zonas.innerHTML = '';
-    actual.zonas.forEach((zona) => {
+  const limpiarEstadoArchivo = (clave: ClaveVista) => {
+    const estado = estados[clave];
+    if (estado.objectUrl) URL.revokeObjectURL(estado.objectUrl);
+    estado.file = null;
+    estado.objectUrl = null;
+    estado.natural = null;
+
+    const input = qs<HTMLInputElement>(`[data-sim-archivo="${clave}"]`);
+    const limpiar = qs<HTMLButtonElement>(`[data-sim-limpiar="${clave}"]`);
+    if (input) input.value = '';
+    if (limpiar) limpiar.disabled = true;
+  };
+
+  const dibujarZonas = (clave: ClaveVista) => {
+    const vista = actual.vistas[clave];
+    const contenedor = qs<HTMLElement>(`[data-sim-zonas="${clave}"]`);
+    if (!contenedor) return;
+
+    contenedor.innerHTML = '';
+    if (!vista) return;
+
+    vista.zonas.forEach((zona) => {
       const el = document.createElement('div');
-      el.className = 'sim-zona' + (actual.pieza === 'circulo' ? ' sim-zona--circulo' : '');
+      el.className = 'sim-zona' + (vista.pieza === 'circulo' ? ' sim-zona--circulo' : '');
       el.style.left = zona.x + '%';
       el.style.top = zona.y + '%';
       el.style.width = zona.ancho + '%';
       el.style.height = zona.alto + '%';
 
-      if (objectUrl) {
+      const estado = estados[clave];
+      if (estado.objectUrl) {
         const img = document.createElement('img');
-        img.src = objectUrl;
+        img.src = estado.objectUrl;
         img.alt = '';
         el.appendChild(img);
       } else {
@@ -83,144 +111,217 @@ function iniciarSimulador(): void {
         ph.textContent = 'ADS';
         el.appendChild(ph);
       }
-      zonas.appendChild(el);
+
+      contenedor.appendChild(el);
     });
   };
 
-  const validar = () => {
-    const objetivo = parseMedida(actual.medida);
+  const validar = (clave: ClaveVista) => {
+    const vista = actual.vistas[clave];
+    const estadoArchivo = estados[clave];
+    const tipoEstado = qs<HTMLElement>(`[data-sim-validacion="${clave}"][data-regla="tipo"]`);
+    const pesoEstado = qs<HTMLElement>(`[data-sim-validacion="${clave}"][data-regla="peso"]`);
+    const dimEstado = qs<HTMLElement>(`[data-sim-validacion="${clave}"][data-regla="dimensiones"]`);
+    const previewEstado = qs<HTMLElement>(`[data-sim-preview-estado="${clave}"]`);
 
-    if (!archivoActual) {
-      ponerEstado(tipoEstado, 'neutral', 'Esperando creatividad');
-      ponerEstado(pesoEstado, 'neutral', 'Máximo 300 KB');
-      ponerEstado(dimEstado, 'neutral', 'Seleccioná una imagen');
-      estado.textContent = 'Sin pieza';
+    if (!vista) {
+      ponerEstado(tipoEstado, 'neutral', 'No aplica');
+      ponerEstado(pesoEstado, 'neutral', 'No aplica');
+      ponerEstado(dimEstado, 'neutral', 'No aplica');
+      if (previewEstado) previewEstado.textContent = 'No aplica';
       return;
     }
 
-    const tipoOk = TIPOS.has(archivoActual.type);
+    if (!estadoArchivo.file) {
+      ponerEstado(tipoEstado, 'neutral', 'Esperando creatividad');
+      ponerEstado(pesoEstado, 'neutral', 'Máximo 300 KB');
+      ponerEstado(dimEstado, 'neutral', 'Seleccioná una imagen');
+      if (previewEstado) previewEstado.textContent = 'Sin pieza';
+      return;
+    }
+
+    const file = estadoArchivo.file;
+    const tipoOk = TIPOS.has(file.type);
     ponerEstado(
       tipoEstado,
       tipoOk ? 'ok' : 'error',
-      tipoOk ? (archivoActual.type.split('/')[1] ?? 'imagen').toUpperCase() : 'Formato no admitido'
+      tipoOk ? (file.type.split('/')[1] ?? 'imagen').toUpperCase() : 'Formato no admitido'
     );
 
-    const kb = archivoActual.size / 1024;
+    const kb = file.size / 1024;
     ponerEstado(
       pesoEstado,
       kb <= MAX_KB ? 'ok' : 'error',
       Math.round(kb) + ' KB' + (kb <= MAX_KB ? ' · OK' : ' · supera 300 KB')
     );
 
-    if (!objetivo || !natural) {
+    const objetivo = parseMedida(vista.medida);
+    if (!objetivo || !estadoArchivo.natural) {
       ponerEstado(dimEstado, 'neutral', 'Sin medida verificable');
-      estado.textContent = tipoOk && kb <= MAX_KB ? 'Preview' : 'Revisar pieza';
+      if (previewEstado) previewEstado.textContent = tipoOk && kb <= MAX_KB ? 'Preview' : 'Revisar pieza';
       return;
     }
 
-    const dx = Math.abs(natural.ancho - objetivo.ancho);
-    const dy = Math.abs(natural.alto - objetivo.alto);
+    const dx = Math.abs(estadoArchivo.natural.ancho - objetivo.ancho);
+    const dy = Math.abs(estadoArchivo.natural.alto - objetivo.alto);
     const exacta = dx === 0 && dy === 0;
     const tolerada = dx <= TOLERANCIA_PX && dy <= TOLERANCIA_PX;
 
     if (exacta) {
-      ponerEstado(dimEstado, 'ok', natural.ancho + '×' + natural.alto + ' · exactas');
+      ponerEstado(
+        dimEstado,
+        'ok',
+        estadoArchivo.natural.ancho + '×' + estadoArchivo.natural.alto + ' · exactas'
+      );
     } else if (tolerada) {
       ponerEstado(
         dimEstado,
         'warn',
-        natural.ancho + '×' + natural.alto + ' · preview OK, ajustar para producción'
+        estadoArchivo.natural.ancho + '×' + estadoArchivo.natural.alto + ' · preview OK'
       );
     } else {
       ponerEstado(
         dimEstado,
         'error',
-        natural.ancho + '×' + natural.alto + ' · requerido ' + objetivo.ancho + '×' + objetivo.alto
+        estadoArchivo.natural.ancho + '×' + estadoArchivo.natural.alto +
+          ' · requerido ' + objetivo.ancho + '×' + objetivo.alto
       );
     }
 
-    if (tipoOk && kb <= MAX_KB && exacta) estado.textContent = 'Listo para producción';
-    else if (tipoOk && kb <= MAX_KB && tolerada) estado.textContent = 'Preview permitido';
-    else estado.textContent = 'Revisar pieza';
+    if (!previewEstado) return;
+    if (tipoOk && kb <= MAX_KB && exacta) previewEstado.textContent = 'Listo para producción';
+    else if (tipoOk && kb <= MAX_KB && tolerada) previewEstado.textContent = 'Preview permitido';
+    else previewEstado.textContent = 'Revisar pieza';
+  };
+
+  const renderVista = (clave: ClaveVista) => {
+    const vista = actual.vistas[clave];
+    const uploader = qs<HTMLElement>(`[data-sim-uploader="${clave}"]`);
+    const preview = qs<HTMLElement>(`[data-sim-preview="${clave}"]`);
+    const medida = qs<HTMLElement>(`[data-sim-upload-medida="${clave}"]`);
+    const nota = qs<HTMLElement>(`[data-sim-upload-nota="${clave}"]`);
+    const estadoUpload = qs<HTMLElement>(`[data-sim-upload-estado="${clave}"]`);
+    const input = qs<HTMLInputElement>(`[data-sim-archivo="${clave}"]`);
+    const dropTitulo = qs<HTMLElement>(`[data-sim-drop-titulo="${clave}"]`);
+    const dropAyuda = qs<HTMLElement>(`[data-sim-drop-ayuda="${clave}"]`);
+    const tituloPreview = qs<HTMLElement>(`[data-sim-preview-titulo="${clave}"]`);
+    const dispositivo = qs<HTMLElement>(`[data-sim-dispositivo="${clave}"]`);
+    const fondo = qs<HTMLImageElement>(`[data-sim-fondo="${clave}"]`);
+
+    const disponible = Boolean(vista);
+    if (uploader) uploader.dataset.disponible = disponible ? 'true' : 'false';
+    if (preview) preview.dataset.disponible = disponible ? 'true' : 'false';
+    if (input) input.disabled = !disponible;
+
+    if (!vista) {
+      if (medida) medida.textContent = 'No aplica';
+      if (nota) nota.textContent = 'Este formato no requiere esta versión.';
+      if (estadoUpload) estadoUpload.textContent = 'No aplica';
+      if (dropTitulo) dropTitulo.textContent = 'No requiere archivo';
+      if (dropAyuda) dropAyuda.textContent = 'Seleccioná un formato con esta versión para habilitarla.';
+      if (tituloPreview) tituloPreview.textContent = actual.nombre;
+      if (fondo) fondo.removeAttribute('src');
+      dibujarZonas(clave);
+      validar(clave);
+      return;
+    }
+
+    if (medida) medida.textContent = vista.medida ?? 'A confirmar';
+    if (nota) nota.textContent = vista.nota;
+    if (estadoUpload) estadoUpload.textContent = 'Disponible';
+    if (dropTitulo) dropTitulo.textContent = 'Subir creatividad';
+    if (dropAyuda) dropAyuda.textContent = 'PNG, JPG o WebP · máximo recomendado 300 KB';
+    if (tituloPreview) tituloPreview.textContent = actual.nombre;
+    if (dispositivo) dispositivo.dataset.forma = vista.forma;
+    if (fondo) fondo.src = vista.archivo;
+
+    dibujarZonas(clave);
+    validar(clave);
   };
 
   const renderFormato = () => {
     actual = items.find((item) => item.id === select.value) ?? items[0];
-    vista.textContent = actual.vista;
-    medida.textContent = actual.medida ?? 'A confirmar';
     ubicacion.textContent = actual.ubicacion;
-    titulo.textContent = actual.nombre;
-    fondo.src = actual.archivo;
-    dispositivo.dataset.forma = actual.forma;
-    dibujarZonas();
-    validar();
+
+    CLAVES.forEach((clave) => {
+      limpiarEstadoArchivo(clave);
+      renderVista(clave);
+    });
   };
 
-  const usarArchivo = (file: File) => {
+  const usarArchivo = (clave: ClaveVista, file: File) => {
+    const vista = actual.vistas[clave];
+    if (!vista) return;
+
+    limpiarEstadoArchivo(clave);
+    const estado = estados[clave];
+    estado.file = file;
+
+    const limpiar = qs<HTMLButtonElement>(`[data-sim-limpiar="${clave}"]`);
+    if (limpiar) limpiar.disabled = false;
+
     if (!TIPOS.has(file.type)) {
-      archivoActual = file;
-      natural = null;
-      ponerEstado(tipoEstado, 'error', 'Usá PNG, JPG o WebP');
-      validar();
+      validar(clave);
       return;
     }
 
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = URL.createObjectURL(file);
-    archivoActual = file;
-    limpiar.disabled = false;
+    estado.objectUrl = URL.createObjectURL(file);
 
     const img = new Image();
     img.onload = () => {
-      natural = { ancho: img.naturalWidth, alto: img.naturalHeight };
-      dibujarZonas();
-      validar();
+      estado.natural = { ancho: img.naturalWidth, alto: img.naturalHeight };
+      dibujarZonas(clave);
+      validar(clave);
     };
     img.onerror = () => {
-      natural = null;
-      ponerEstado(tipoEstado, 'error', 'No se pudo leer la imagen');
-      validar();
+      estado.natural = null;
+      validar(clave);
     };
-    img.src = objectUrl;
+    img.src = estado.objectUrl;
+
+    dibujarZonas(clave);
+    validar(clave);
   };
 
+  CLAVES.forEach((clave) => {
+    const input = qs<HTMLInputElement>(`[data-sim-archivo="${clave}"]`);
+    const drop = qs<HTMLElement>(`[data-sim-drop="${clave}"]`);
+    const limpiar = qs<HTMLButtonElement>(`[data-sim-limpiar="${clave}"]`);
+
+    input?.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (file) usarArchivo(clave, file);
+    });
+
+    ['dragenter', 'dragover'].forEach((evento) => {
+      drop?.addEventListener(evento, (e) => {
+        if (!actual.vistas[clave]) return;
+        e.preventDefault();
+        if (drop) drop.dataset.arrastrando = 'true';
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evento) => {
+      drop?.addEventListener(evento, (e) => {
+        e.preventDefault();
+        if (drop) delete drop.dataset.arrastrando;
+      });
+    });
+
+    drop?.addEventListener('drop', (e: DragEvent) => {
+      if (!actual.vistas[clave]) return;
+      const file = e.dataTransfer?.files?.[0];
+      if (file) usarArchivo(clave, file);
+    });
+
+    limpiar?.addEventListener('click', () => {
+      limpiarEstadoArchivo(clave);
+      dibujarZonas(clave);
+      validar(clave);
+    });
+  });
+
   select.addEventListener('change', renderFormato);
-
-  input.addEventListener('change', () => {
-    const file = input.files?.[0];
-    if (file) usarArchivo(file);
-  });
-
-  ['dragenter', 'dragover'].forEach((evento) => {
-    drop.addEventListener(evento, (e) => {
-      e.preventDefault();
-      drop.dataset.arrastrando = 'true';
-    });
-  });
-
-  ['dragleave', 'drop'].forEach((evento) => {
-    drop.addEventListener(evento, (e) => {
-      e.preventDefault();
-      delete drop.dataset.arrastrando;
-    });
-  });
-
-  drop.addEventListener('drop', (e: DragEvent) => {
-    const file = e.dataTransfer?.files?.[0];
-    if (file) usarArchivo(file);
-  });
-
-  limpiar.addEventListener('click', () => {
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = null;
-    archivoActual = null;
-    natural = null;
-    input.value = '';
-    limpiar.disabled = true;
-    dibujarZonas();
-    validar();
-  });
-
   renderFormato();
 }
 
