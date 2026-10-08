@@ -1,12 +1,11 @@
 ---
 import Revelar from '../motion/Revelar.astro';
 import Boton from '../ui/Boton.astro';
-import Isotipo from '../brand/Isotipo.astro';
+import IconoComercial from '../ui/IconoComercial.astro';
 import { ecosistema, ecommerce } from '../../data/metricas';
 import { normalizarBase } from '../../lib/base';
 
 const raiz = normalizarBase(import.meta.env.BASE_URL);
-const banner = `${raiz}img/onsite/banner-home-slider-full@2x.webp`;
 const instore = [
   `${raiz}img/instore/pantallas-verticales@2x.webp`,
   `${raiz}img/instore/vidrieras-y-fachadas@2x.webp`,
@@ -37,12 +36,12 @@ const instore = [
       <Revelar retraso={90} desde="derecha">
         <div class="grid gap-4 sm:grid-cols-2">
           <article class="dato-omni">
-            <div class="icono"><Isotipo tamano={28} variante="marca" /></div>
+            <div class="icono"><IconoComercial tipo="sucursales" tamano={30} /></div>
             <strong class="font-display text-3xl text-tinta">{ecosistema.sucursales}</strong>
             <span class="mt-1 block text-sm leading-6 text-gris">sucursales en el país</span>
           </article>
           <article class="dato-omni">
-            <div class="icono"><Isotipo tamano={28} variante="marca" /></div>
+            <div class="icono"><IconoComercial tipo="sesiones" tamano={30} /></div>
             <strong class="font-display text-3xl text-tinta">{Math.round(ecommerce.sesiones2025 / 1_000_000)} M</strong>
             <span class="mt-1 block text-sm leading-6 text-gris">sesiones anuales en eCommerce</span>
           </article>
@@ -72,15 +71,18 @@ const instore = [
             <div class="mini-laptop">
               <div class="mini-screen">
                 <div class="mini-nav"></div>
-                <img src={banner} alt="" />
-                <div class="mini-products"><span></span><span></span><span></span></div>
+                <div class="mini-ad">
+                  <span>ESPACIO PUBLICITARIO</span>
+                  <strong>Tu marca acá</strong>
+                </div>
+                <div class="mini-copy"><span></span><span></span></div>
               </div>
               <div class="mini-base"></div>
             </div>
             <div class="mini-phone">
               <div class="mini-phone-screen">
                 <div class="mini-phone-header"></div>
-                <img src={banner} alt="" />
+                <div class="mini-mobile-ad">ADS</div>
                 <div class="mini-phone-copy">
                   <span></span>
                   <span></span>
@@ -106,7 +108,7 @@ const instore = [
         <aside class="cta-mediakit">
           <div>
             <div class="mb-6 inline-flex rounded-2xl bg-azul-tinte p-3">
-              <Isotipo tamano={32} variante="marca" />
+              <IconoComercial tipo="formatos" tamano={34} />
             </div>
             <p class="font-display text-2xl text-tinta">Conocé todos los formatos y especificaciones.</p>
             <p class="mt-4 text-sm leading-7 text-gris">
@@ -199,25 +201,46 @@ const instore = [
     background: #eef2f6;
   }
 
-  .mini-screen img {
-    width: 100%;
-    height: 55%;
-    object-fit: cover;
-    border-radius: 3px;
+  .mini-ad {
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, var(--color-azul) 0 76%, var(--color-coral) 76%);
+    padding: 14px;
+    color: #fff;
   }
 
-  .mini-products {
+  .mini-ad span {
+    font-size: 6px;
+    font-weight: 700;
+    letter-spacing: .13em;
+    opacity: .78;
+  }
+
+  .mini-ad strong {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .mini-copy {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    margin-top: 7px;
+    margin-top: 10px;
   }
 
-  .mini-products span {
+  .mini-copy span {
     display: block;
-    height: 36px;
-    border-radius: 3px;
+    height: 6px;
+    border-radius: 999px;
     background: #eff2f6;
+  }
+
+  .mini-copy span:last-child {
+    width: 64%;
   }
 
   .mini-base {
@@ -245,11 +268,18 @@ const instore = [
     padding: 8px 5px;
   }
 
-  .mini-phone-screen img {
+  .mini-mobile-ad {
     width: 100%;
     height: 55px;
-    object-fit: cover;
-    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--color-azul) 0 76%, var(--color-coral) 76%);
+    color: #fff;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .14em;
   }
 
   .mini-phone-header {
