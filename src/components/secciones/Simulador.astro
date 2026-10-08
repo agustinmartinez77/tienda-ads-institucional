@@ -5,6 +5,36 @@ import { MOCKUPS } from '../../data/mockups';
 import { normalizarBase } from '../../lib/base';
 
 const raiz = normalizarBase(import.meta.env.BASE_URL);
+const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
+const homeMobile = `${raiz}img/referencias/home-mobile-ref.webp`;
+
+const zonasWebHome: Record<string, { x: number; y: number; ancho: number; alto: number }[]> = {
+  'banner-home-slider-full': [{ x: 0.8, y: 13.2, ancho: 98.4, alto: 40.5 }],
+  'banner-home-doble-full': [
+    { x: 2.4, y: 63, ancho: 46.2, alto: 24 },
+    { x: 51.4, y: 63, ancho: 46.2, alto: 24 },
+  ],
+  'banner-home-triple-full': [
+    { x: 1.8, y: 63, ancho: 30.7, alto: 23 },
+    { x: 34.65, y: 63, ancho: 30.7, alto: 23 },
+    { x: 67.5, y: 63, ancho: 30.7, alto: 23 },
+  ],
+  'banner-home-fijo-full': [{ x: 4, y: 69, ancho: 92, alto: 8.5 }],
+};
+
+const zonasMobileFallback: Record<string, { x: number; y: number; ancho: number; alto: number }[]> = {
+  'banner-home-slider-full': [{ x: 0.8, y: 17, ancho: 98.4, alto: 18 }],
+  'banner-home-doble-full': [
+    { x: 2.5, y: 18, ancho: 46, alto: 25 },
+    { x: 51.5, y: 18, ancho: 46, alto: 25 },
+  ],
+  'banner-home-triple-full': [
+    { x: 2, y: 18, ancho: 30, alto: 18 },
+    { x: 35, y: 18, ancho: 30, alto: 18 },
+    { x: 68, y: 18, ancho: 30, alto: 18 },
+  ],
+  'banner-home-fijo-full': [{ x: 2, y: 31, ancho: 96, alto: 10 }],
+};
 
 const simulables = formatos
   .filter((formato) => {
@@ -18,22 +48,86 @@ const simulables = formatos
   })
   .map((formato) => {
     const mockup = MOCKUPS[formato.id];
-    const preferirMobile = mockup.forma === 'celular' && Boolean(formato.medidaMobile);
-    const medida = preferirMobile
-      ? formato.medidaMobile
-      : (formato.medidaWeb ?? formato.medidaMobile);
-    const vista = preferirMobile ? 'Mobile' : (formato.medidaWeb ? 'Web' : 'Mobile');
+    const archivoNativo = `${raiz}${mockup.archivo}.webp`;
+    const tieneWeb = Boolean(formato.medidaWeb);
+    const tieneMobile = Boolean(formato.medidaMobile);
+
+    let web = null;
+    let mobile = null;
+
+    if (tieneWeb && tieneMobile) {
+      web = {
+        clave: 'web',
+        etiqueta: 'Web',
+        medida: formato.medidaWeb,
+        nota: 'Pieza web',
+        forma: 'notebook',
+        archivo: mockup.forma === 'notebook' ? archivoNativo : homeWeb,
+        zonas: mockup.forma === 'notebook'
+          ? mockup.zonas
+          : (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }]),
+        pieza: mockup.pieza,
+      };
+
+      mobile = {
+        clave: 'mobile',
+        etiqueta: 'Mobile',
+        medida: formato.medidaMobile,
+        nota: 'Pieza mobile',
+        forma: 'celular',
+        archivo: mockup.forma === 'celular' ? archivoNativo : homeMobile,
+        zonas: mockup.forma === 'celular'
+          ? mockup.zonas
+          : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }]),
+        pieza: mockup.pieza,
+      };
+    } else if (tieneMobile) {
+      mobile = {
+        clave: 'mobile',
+        etiqueta: 'Mobile',
+        medida: formato.medidaMobile,
+        nota: 'Pieza mobile',
+        forma: 'celular',
+        archivo: mockup.forma === 'celular' ? archivoNativo : homeMobile,
+        zonas: mockup.forma === 'celular'
+          ? mockup.zonas
+          : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }]),
+        pieza: mockup.pieza,
+      };
+    } else if (tieneWeb && mockup.forma === 'celular') {
+      // Hay formatos cuya ficha trae una única medida sin indicar plataforma
+      // pero cuyo mockup del Media Kit es mobile (ej. Check Out). Para no
+      // contradecir la visual, el simulador la trata como medida única mobile.
+      mobile = {
+        clave: 'mobile',
+        etiqueta: 'Mobile',
+        medida: formato.medidaWeb,
+        nota: 'Medida única indicada en el Media Kit',
+        forma: 'celular',
+        archivo: archivoNativo,
+        zonas: mockup.zonas,
+        pieza: mockup.pieza,
+      };
+    } else if (tieneWeb) {
+      web = {
+        clave: 'web',
+        etiqueta: 'Web',
+        medida: formato.medidaWeb,
+        nota: 'Pieza web',
+        forma: 'notebook',
+        archivo: mockup.forma === 'notebook' ? archivoNativo : homeWeb,
+        zonas: mockup.forma === 'notebook'
+          ? mockup.zonas
+          : (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }]),
+        pieza: mockup.pieza,
+      };
+    }
 
     return {
       id: formato.id,
       nombre: formato.nombre,
       ubicacion: formato.ubicacion,
-      medida,
-      vista,
-      forma: mockup.forma ?? 'celular',
-      archivo: raiz + mockup.archivo + '.webp',
-      zonas: mockup.zonas,
-      pieza: mockup.pieza,
+      vistas: { web, mobile },
     };
   });
 ---
@@ -54,14 +148,14 @@ const simulables = formatos
 
       <Revelar retraso={100} desde="abajo">
         <p class="max-w-2xl text-base leading-8 text-gris lg:justify-self-end">
-          Elegí un formato, subí una pieza y validá medidas y peso. La creatividad se procesa
-          únicamente en tu navegador: no se sube ni se guarda en ningún servidor.
+          Cuando un formato requiere versión web y mobile, podés cargar y validar ambas por separado.
+          Las piezas se procesan únicamente en tu navegador y no se guardan en ningún servidor.
         </p>
       </Revelar>
     </div>
 
-    <div class="simulador-grid mt-12" data-simulador>
-      <div class="simulador-controles">
+    <div class="simulador-shell mt-12" data-simulador>
+      <div class="simulador-topbar">
         <label class="campo-sim">
           <span class="campo-etiqueta">Espacio a simular</span>
           <select data-sim-formato>
@@ -70,73 +164,89 @@ const simulables = formatos
         </label>
 
         <div class="resumen-formato">
-          <div>
-            <span class="resumen-label">Vista</span>
-            <strong data-sim-vista>—</strong>
-          </div>
-          <div>
-            <span class="resumen-label">Medida requerida</span>
-            <strong data-sim-medida>—</strong>
-          </div>
-          <p data-sim-ubicacion class="resumen-ubicacion">—</p>
+          <span class="resumen-label">Ubicación</span>
+          <strong data-sim-ubicacion>—</strong>
         </div>
-
-        <label class="subida" data-sim-drop>
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            data-sim-archivo
-            class="visualmente-oculto"
-          />
-          <span class="subida-icono" aria-hidden="true">↑</span>
-          <strong>Subir creatividad</strong>
-          <span>PNG, JPG o WebP · máximo recomendado 300 KB</span>
-        </label>
-
-        <div class="validaciones" aria-live="polite">
-          <div class="validacion" data-sim-tipo data-estado="neutral">
-            <span>Archivo</span>
-            <strong>Esperando creatividad</strong>
-          </div>
-          <div class="validacion" data-sim-peso data-estado="neutral">
-            <span>Peso</span>
-            <strong>Máximo 300 KB</strong>
-          </div>
-          <div class="validacion" data-sim-dimensiones data-estado="neutral">
-            <span>Dimensiones</span>
-            <strong data-sim-dimensiones-texto>Seleccioná una imagen</strong>
-          </div>
-        </div>
-
-        <button type="button" class="limpiar-sim" data-sim-limpiar disabled>
-          Quitar creatividad
-        </button>
       </div>
 
-      <div class="simulador-preview">
-        <div class="preview-cabecera">
-          <div>
-            <span class="preview-kicker">Preview</span>
-            <strong data-sim-preview-titulo>—</strong>
-          </div>
-          <span class="preview-estado" data-sim-preview-estado>Sin pieza</span>
+      <div class="simulador-cuerpo">
+        <div class="cargas">
+          {(['web', 'mobile'] as const).map((clave) => (
+            <section class="carga-vista" data-sim-uploader={clave}>
+              <div class="carga-cabecera">
+                <div>
+                  <span class="carga-kicker">{clave === 'web' ? 'Web' : 'Mobile'}</span>
+                  <strong data-sim-upload-medida={clave}>—</strong>
+                </div>
+                <span class="carga-disponibilidad" data-sim-upload-estado={clave}>—</span>
+              </div>
+
+              <p class="carga-nota" data-sim-upload-nota={clave}>—</p>
+
+              <label class="subida" data-sim-drop={clave}>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  data-sim-archivo={clave}
+                  class="visualmente-oculto"
+                />
+                <span class="subida-icono" aria-hidden="true">↑</span>
+                <strong data-sim-drop-titulo={clave}>Subir creatividad</strong>
+                <span data-sim-drop-ayuda={clave}>PNG, JPG o WebP · máximo recomendado 300 KB</span>
+              </label>
+
+              <div class="validaciones" aria-live="polite">
+                <div class="validacion" data-sim-validacion={clave} data-regla="tipo" data-estado="neutral">
+                  <span>Archivo</span><strong>Esperando creatividad</strong>
+                </div>
+                <div class="validacion" data-sim-validacion={clave} data-regla="peso" data-estado="neutral">
+                  <span>Peso</span><strong>Máximo 300 KB</strong>
+                </div>
+                <div class="validacion" data-sim-validacion={clave} data-regla="dimensiones" data-estado="neutral">
+                  <span>Dimensiones</span><strong>Seleccioná una imagen</strong>
+                </div>
+              </div>
+
+              <button type="button" class="limpiar-sim" data-sim-limpiar={clave} disabled>
+                Quitar creatividad
+              </button>
+            </section>
+          ))}
         </div>
 
-        <div class="escenario">
-          <div class="dispositivo" data-sim-dispositivo>
-            <div class="dispositivo-pantalla">
-              <img data-sim-fondo alt="" />
-              <div class="sim-zonas" data-sim-zonas aria-hidden="true"></div>
-            </div>
-            <span class="dispositivo-base" data-sim-base aria-hidden="true"></span>
-          </div>
-        </div>
+        <div class="previews">
+          {(['web', 'mobile'] as const).map((clave) => (
+            <section class="preview-vista" data-sim-preview={clave}>
+              <div class="preview-cabecera">
+                <div>
+                  <span class="preview-kicker">{clave === 'web' ? 'Preview web' : 'Preview mobile'}</span>
+                  <strong data-sim-preview-titulo={clave}>—</strong>
+                </div>
+                <span class="preview-estado" data-sim-preview-estado={clave}>Sin pieza</span>
+              </div>
 
-        <p class="nota-preview">
-          Tolerancia de preview: ±2 px por lado. Una pieza dentro de esa tolerancia se puede probar,
-          pero para producción debe ajustarse a la medida indicada.
-        </p>
+              <div class="preview-stage">
+                <div class="preview-no-aplica" data-sim-no-aplica={clave}>
+                  Este formato no requiere una pieza {clave === 'web' ? 'web' : 'mobile'}.
+                </div>
+
+                <div class="dispositivo" data-sim-dispositivo={clave}>
+                  <div class="dispositivo-pantalla">
+                    <img data-sim-fondo={clave} alt="" />
+                    <div class="sim-zonas" data-sim-zonas={clave} aria-hidden="true"></div>
+                  </div>
+                  <span class="dispositivo-base" aria-hidden="true"></span>
+                </div>
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
+
+      <p class="nota-preview">
+        Tolerancia de preview: ±2 px por lado. Una pieza dentro de esa tolerancia se puede probar,
+        pero para producción debe ajustarse a la medida indicada.
+      </p>
     </div>
   </div>
 
@@ -144,27 +254,26 @@ const simulables = formatos
 </section>
 
 <style>
-  .simulador-grid {
-    display: grid;
-    gap: 22px;
-  }
-
-  @media (min-width: 960px) {
-    .simulador-grid {
-      grid-template-columns: minmax(300px, .72fr) minmax(0, 1.28fr);
-      align-items: stretch;
-    }
-  }
-
-  .simulador-controles,
-  .simulador-preview {
+  .simulador-shell {
+    min-height: 780px;
+    overflow: hidden;
     border: 1px solid var(--borde-suave, #dce5f4);
     border-radius: 24px;
     background: var(--superficie, #fff);
   }
 
-  .simulador-controles {
-    padding: 26px;
+  .simulador-topbar {
+    display: grid;
+    gap: 18px;
+    align-items: end;
+    padding: 24px;
+    border-bottom: 1px solid var(--borde-suave, #dce5f4);
+  }
+
+  @media (min-width: 760px) {
+    .simulador-topbar {
+      grid-template-columns: minmax(280px, .9fr) minmax(0, 1.1fr);
+    }
   }
 
   .campo-sim {
@@ -174,6 +283,7 @@ const simulables = formatos
 
   .campo-etiqueta,
   .resumen-label,
+  .carga-kicker,
   .preview-kicker {
     font-size: .72rem;
     font-weight: 700;
@@ -194,42 +304,105 @@ const simulables = formatos
   }
 
   .resumen-formato {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-top: 22px;
-    padding: 18px;
-    border-radius: 16px;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: 12px;
     background: var(--superficie-alt, #fbfcff);
+    padding: 9px 14px;
   }
 
   .resumen-formato strong {
+    margin-top: 2px;
+    color: var(--color-tinta);
+    font-size: .88rem;
+    line-height: 1.45;
+  }
+
+  .simulador-cuerpo {
+    display: grid;
+    gap: 22px;
+    padding: 22px;
+  }
+
+  @media (min-width: 1024px) {
+    .simulador-cuerpo {
+      grid-template-columns: minmax(280px, .72fr) minmax(0, 1.28fr);
+      min-height: 650px;
+    }
+  }
+
+  .cargas {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    min-height: 620px;
+  }
+
+  .carga-vista {
+    min-height: 300px;
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 18px;
+    background: var(--superficie-suave, #fcfdff);
+    padding: 18px;
+  }
+
+  .carga-vista[data-disponible='false'] {
+    opacity: .62;
+  }
+
+  .carga-cabecera,
+  .preview-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .carga-cabecera strong,
+  .preview-cabecera strong {
     display: block;
-    margin-top: 4px;
+    margin-top: 3px;
     color: var(--color-tinta);
   }
 
-  .resumen-ubicacion {
-    grid-column: 1 / -1;
-    font-size: .82rem;
-    line-height: 1.6;
+  .carga-disponibilidad,
+  .preview-estado {
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-azul-tinte);
+    padding: 6px 9px;
+    color: var(--color-azul);
+    font-size: .68rem;
+    font-weight: 700;
+  }
+
+  .carga-nota {
+    min-height: 19px;
+    margin-top: 5px;
+    font-size: .72rem;
     color: var(--color-gris);
   }
 
   .subida {
-    min-height: 150px;
-    margin-top: 20px;
+    min-height: 92px;
+    margin-top: 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     border: 1.5px dashed #9bb5d8;
-    border-radius: 18px;
-    background: var(--superficie-suave, #fcfdff);
+    border-radius: 14px;
+    background: var(--superficie, #fff);
     text-align: center;
     cursor: pointer;
-    transition: border-color .2s ease-out, background-color .2s ease-out;
+  }
+
+  .carga-vista[data-disponible='false'] .subida {
+    cursor: not-allowed;
+    border-style: solid;
   }
 
   .subida:hover,
@@ -239,115 +412,129 @@ const simulables = formatos
   }
 
   .subida-icono {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
     display: grid;
     place-items: center;
     border-radius: 999px;
     background: var(--color-azul);
     color: #fff;
+    font-size: .8rem;
     font-weight: 800;
   }
 
   .subida strong {
     color: var(--color-tinta);
+    font-size: .8rem;
   }
 
   .subida > span:last-child {
-    max-width: 28ch;
-    font-size: .75rem;
-    line-height: 1.5;
+    max-width: 30ch;
+    font-size: .68rem;
+    line-height: 1.4;
     color: var(--color-gris);
   }
 
   .validaciones {
     display: grid;
-    gap: 8px;
-    margin-top: 20px;
+    gap: 5px;
+    margin-top: 10px;
   }
 
   .validacion {
+    min-height: 31px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    padding: 10px 12px;
-    border-radius: 10px;
+    gap: 10px;
+    padding: 6px 9px;
+    border-radius: 8px;
     background: var(--superficie-alt, #fbfcff);
-    font-size: .78rem;
+    font-size: .7rem;
   }
 
-  .validacion span {
-    color: var(--color-gris);
-  }
-
-  .validacion strong {
-    text-align: right;
-    color: var(--color-tinta);
-  }
-
+  .validacion span { color: var(--color-gris); }
+  .validacion strong { text-align: right; color: var(--color-tinta); }
   .validacion[data-estado='ok'] strong { color: #188653; }
   .validacion[data-estado='warn'] strong { color: #bd7100; }
   .validacion[data-estado='error'] strong { color: var(--color-coral); }
 
   .limpiar-sim {
-    margin-top: 18px;
-    min-height: 42px;
+    margin-top: 10px;
+    min-height: 34px;
     border: 1px solid var(--borde-suave, #dce5f4);
     border-radius: 999px;
     background: transparent;
-    padding: 0 16px;
+    padding: 0 12px;
     color: var(--color-gris);
     font: inherit;
-    font-size: .8rem;
+    font-size: .7rem;
     font-weight: 600;
     cursor: pointer;
   }
 
   .limpiar-sim:disabled {
-    opacity: .45;
+    opacity: .4;
     cursor: not-allowed;
   }
 
-  .simulador-preview {
+  .previews {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
+    gap: 14px;
+    min-height: 620px;
+  }
+
+  .preview-vista {
+    min-width: 0;
     overflow: hidden;
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 18px;
+    background: var(--superficie-suave, #fcfdff);
   }
 
   .preview-cabecera {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 22px 24px;
+    min-height: 74px;
+    padding: 16px 18px;
     border-bottom: 1px solid var(--borde-suave, #dce5f4);
   }
 
-  .preview-cabecera strong {
-    display: block;
-    margin-top: 3px;
-    color: var(--color-tinta);
-  }
-
-  .preview-estado {
-    border-radius: 999px;
-    background: var(--color-azul-tinte);
-    padding: 7px 11px;
-    color: var(--color-azul);
-    font-size: .72rem;
-    font-weight: 700;
-  }
-
-  .escenario {
-    min-height: 480px;
+  .preview-stage {
+    position: relative;
+    height: 520px;
     display: grid;
     place-items: center;
-    padding: 34px;
+    overflow: hidden;
+    padding: 22px;
     background:
       radial-gradient(circle at 50% 45%, rgba(0,71,186,.08), transparent 48%),
       var(--superficie-alt, #fbfcff);
   }
 
+  .preview-no-aplica {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: none;
+    place-items: center;
+    padding: 30px;
+    text-align: center;
+    color: var(--color-gris);
+    font-size: .82rem;
+    line-height: 1.6;
+  }
+
+  .preview-vista[data-disponible='false'] .preview-no-aplica {
+    display: grid;
+  }
+
+  .preview-vista[data-disponible='false'] .dispositivo {
+    visibility: hidden;
+  }
+
   .dispositivo {
-    width: min(100%, 580px);
+    width: min(100%, 560px);
+    max-height: 455px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -362,20 +549,29 @@ const simulables = formatos
 
   .dispositivo img {
     width: 100%;
-    height: auto;
+    max-height: 435px;
     display: block;
+    object-fit: contain;
+    object-position: top center;
   }
 
   .dispositivo[data-forma='celular'] {
-    max-width: 220px;
+    width: auto;
+    max-width: 210px;
+    max-height: 455px;
     padding: 6px;
-    border-radius: 30px;
+    border-radius: 28px;
     background: #171b22;
     box-shadow: 0 22px 44px rgba(16,24,40,.24);
   }
 
   .dispositivo[data-forma='celular'] .dispositivo-pantalla {
-    border-radius: 24px;
+    border-radius: 22px;
+  }
+
+  .dispositivo[data-forma='celular'] img {
+    max-height: 430px;
+    width: auto;
   }
 
   .dispositivo[data-forma='notebook'] .dispositivo-pantalla {
@@ -393,6 +589,7 @@ const simulables = formatos
     display: block;
     width: 106%;
     height: 10px;
+    flex: none;
     border-radius: 2px 2px 14px 14px;
     background: linear-gradient(#ccd1d9, #7e8795);
   }
@@ -426,30 +623,44 @@ const simulables = formatos
     display: grid;
     place-items: center;
     color: #fff;
-    font-size: .62rem;
+    font-size: .58rem;
     font-weight: 800;
     letter-spacing: .12em;
   }
 
   .nota-preview {
-    padding: 16px 24px 22px;
+    min-height: 56px;
+    padding: 0 24px 20px;
     font-size: .75rem;
     line-height: 1.6;
     color: var(--color-gris);
   }
 
-  @media (max-width: 640px) {
-    .resumen-formato {
+  @media (max-width: 1023px) {
+    .simulador-shell,
+    .cargas,
+    .previews {
+      min-height: 0;
+    }
+
+    .previews {
       grid-template-columns: 1fr;
     }
 
-    .resumen-ubicacion {
-      grid-column: 1;
+    .preview-stage {
+      height: 440px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .simulador-cuerpo,
+    .simulador-topbar {
+      padding: 16px;
     }
 
-    .escenario {
-      min-height: 380px;
-      padding: 24px 16px;
+    .preview-stage {
+      height: 400px;
+      padding: 18px 12px;
     }
   }
 </style>
