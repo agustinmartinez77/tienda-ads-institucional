@@ -135,7 +135,7 @@ const instore = [
     min-height: 170px;
     border: 1px solid #dce5f4;
     border-radius: 20px;
-    background: #fcfdff;
+    background: var(--superficie-alt, #fcfdff);
     padding: 24px;
   }
 
@@ -156,7 +156,7 @@ const instore = [
     overflow: hidden;
     border: 1px solid #e1e7f0;
     border-radius: 22px;
-    background: #fbfcff;
+    background: var(--superficie-alt, #fbfcff);
   }
 
   .canal-copy {
@@ -205,17 +205,17 @@ const instore = [
   }
 
   .mini-slot--web {
-    left: 1.5%;
-    top: 13%;
-    width: 97%;
-    height: 13%;
+    left: 0;
+    top: 14.3%;
+    width: 100%;
+    height: 47.9%;
   }
 
   .mini-slot--mobile {
-    left: 2%;
-    top: 17%;
-    width: 96%;
-    height: 12%;
+    left: 0;
+    top: 21%;
+    width: 100%;
+    height: 23%;
   }
 
   .mini-laptop {
@@ -223,13 +223,13 @@ const instore = [
   }
 
   .mini-screen {
-    aspect-ratio: 16 / 9.5;
+    aspect-ratio: 640 / 286;
     overflow: hidden;
     border: 7px solid #19202b;
     border-bottom-width: 10px;
     border-radius: 10px 10px 5px 5px;
     background: white;
-    padding: 9px;
+    padding: 0;
   }
 
   .mini-nav {
@@ -301,10 +301,12 @@ const instore = [
   }
 
   .mini-phone-screen {
-    min-height: 150px;
+    min-height: 0;
+    aspect-ratio: 280 / 495;
+    overflow: hidden;
     border-radius: 10px;
     background: white;
-    padding: 8px 5px;
+    padding: 0;
   }
 
   .mini-mobile-ad {
@@ -380,7 +382,7 @@ const instore = [
     justify-content: space-between;
     border: 1px solid #aac5f2;
     border-radius: 22px;
-    background: white;
+    background: var(--superficie, #fff);
     padding: 30px;
   }
 
