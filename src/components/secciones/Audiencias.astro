@@ -1,190 +1,323 @@
 ---
-/**
- * Audiencias & 1st Party Data: tercera sección del sitio, `#audiencias`.
- * La sección más densa en datos de todo el sitio. Copy y cifras:
- * docs/prompt-sitio-tiendaads.md, sección "3. Audiencias & 1st Party
- * Data" — todas las cifras salen de metricas.ts, ninguna tipeada acá.
- *
- * Los cuatro bloques más densos (concentración, metodología
- * RFM/segmentación, perfil/TOP/VIP y eCommerce) viven en sub-componentes
- * propios bajo `src/components/audiencias/`, cada uno con una sola
- * responsabilidad — el archivo entero pasaría largo de las ~200 líneas si
- * quedara todo acá.
- *
- * Fondo off-white en toda la sección, sin banda oscura: las cinco
- * gráficas de la Task 8 (`AnillosConcentracion`, `BarrasCategorias`,
- * `MiniBarras`) pintan su texto con colores fijos pensados para fondo
- * claro (`var(--color-tinta)`, no `currentColor`), así que no se pueden
- * usar sobre un fondo oscuro sin retocarlas — y esta tarea no toca
- * componentes ya cerrados.
- *
- * Jerarquía: <h2> único de esta sección, <h3> por cada bloque temático
- * (siete en total, uno por paso del brief) y <h4> para las subdivisiones
- * dentro de cada sub-componente — sin saltos, documentado en cada archivo.
- */
 import Revelar from '../motion/Revelar.astro';
-import Cifra from '../ui/Cifra.astro';
+import Boton from '../ui/Boton.astro';
 import Isotipo from '../brand/Isotipo.astro';
-import Patron from '../brand/Patron.astro';
-import Marquee from '../ui/Marquee.astro';
-import MockupDashboard from '../ui/MockupDashboard.astro';
-import PrincipioConcentracion from '../audiencias/PrincipioConcentracion.astro';
-import MetodologiaRfm from '../audiencias/MetodologiaRfm.astro';
-import PerfilTopVip from '../audiencias/PerfilTopVip.astro';
-import EcommerceAudiencias from '../audiencias/EcommerceAudiencias.astro';
-import { ecosistema, plataformaData } from '../../data/metricas';
+import { ecosistema, ecommerce } from '../../data/metricas';
+import { normalizarBase } from '../../lib/base';
 
-// Lista fija del marquee decorativo (spec, sección "Motion", punto 5): no
-// vive en metricas.ts porque no es una cifra ni un dato de negocio que
-// pueda cambiar — es el nombre de las categorías, ya presentes y
-// accesibles en BarrasCategorias más arriba en esta misma sección.
-const CATEGORIAS_MARQUEE = [
-  'Frescos',
-  'Almacén',
-  'Bebidas',
-  'Limpieza & Perfumería',
-  'Lácteos',
-  'Electros',
-  'Congelados',
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+const banner = `${raiz}img/onsite/banner-home-slider-full@2x.webp`;
+const instore = [
+  `${raiz}img/instore/pantallas-verticales@2x.webp`,
+  `${raiz}img/instore/vidrieras-y-fachadas@2x.webp`,
+  `${raiz}img/instore/saliente-de-caja@2x.webp`,
 ];
-
-const CITA_PLATAFORMA =
-  'Acercamos la data de negocio para tomar decisiones de marca en un portal de autogestión.';
 ---
 
-<section
-  id="audiencias"
-  aria-labelledby="titulo-audiencias"
-  class="relative overflow-hidden bg-off-white px-6 py-20 sm:px-8 lg:py-28"
->
-  <Patron animado opacidad={0.06} clase="text-azul" />
-
-  <div class="relative mx-auto max-w-6xl">
-    <Revelar retraso={0} desde="abajo">
-      <h2 id="titulo-audiencias" class="font-display text-4xl text-tinta sm:text-5xl">
-        Audiencias &amp; 1st Party Data
-      </h2>
-    </Revelar>
-
-    <!-- Step 1: datos concretos del ecosistema -->
-    <div class="mt-16">
-      <h3 class="font-display text-3xl text-tinta">Datos concretos del ecosistema</h3>
-      <!-- Tickets por cliente y visitas fidelizadas subieron al Hero (Task
-           4) y se sacaron de acá para no duplicar esas dos. El resto se
-           queda: esta sección tiene su propio encuadre ("datos concretos",
-           con etiquetas más específicas que las del Hero) y repetirlas
-           ayuda a quien lee en detalle, en una landing larga.
-           flex-wrap, no grid-cols-N — Cifra.astro documenta por qué (número
-           de 10 dígitos vs. pista angosta de grid fijo). -->
-      <div class="mt-8 flex flex-wrap gap-x-10 gap-y-8">
-        {
-          [
-            { valor: ecosistema.clientesIdentificados, etiqueta: 'Clientes identificados dentro de planes de fidelización' },
-            { valor: ecosistema.ticketsAnuales, etiqueta: 'Tickets anuales de fidelización' },
-            { valor: ecosistema.facturacionPromedioPorCliente, prefijo: '$', etiqueta: 'Facturación promedio por cliente' },
-            { valor: ecosistema.sucursales, etiqueta: 'Sucursales en las principales zonas comerciales del país' },
-          ].map((d, i) => (
-            <Revelar retraso={i * 80} desde="abajo">
-              <Cifra valor={d.valor} prefijo={d.prefijo} etiqueta={d.etiqueta} />
-            </Revelar>
-          ))
-        }
-        <!--
-          "Mayor ticket del mercado" no es un número: es una afirmación
-          cualitativa del deck, sin cifra ni porcentaje asociado. Inventar
-          un valor para forzarlo dentro de <Cifra> (que exige
-          `valor: number`) violaría la regla de no inventar cifras, así que
-          se muestra con el mismo ritmo visual de la grilla pero sin
-          componente Cifra ni contador.
-        -->
-        <Revelar retraso={320} desde="abajo">
-          <div class="dato-mercado flex items-start gap-2">
-            <Isotipo tamano={22} variante="marca" />
-            <p class="font-display text-2xl text-tinta">El mayor ticket promedio del mercado</p>
-          </div>
+<section id="audiencias" aria-labelledby="titulo-audiencias" class="bg-white px-6 py-20 sm:px-8 lg:py-28">
+  <div class="mx-auto max-w-6xl">
+    <div class="grid gap-10 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
+      <div>
+        <Revelar retraso={0} desde="abajo">
+          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-azul">Omnicanalidad 360°</p>
+        </Revelar>
+        <Revelar retraso={60} desde="abajo">
+          <h2 id="titulo-audiencias" class="mt-4 max-w-sm font-display text-4xl text-tinta sm:text-5xl">
+            Estamos donde están tus clientes.
+          </h2>
+        </Revelar>
+        <Revelar retraso={120} desde="abajo">
+          <p class="mt-6 max-w-md text-base leading-8 text-gris">
+            Una estrategia puede combinar punto de venta, eCommerce y app para acompañar distintos
+            momentos del recorrido de compra con una misma lógica de audiencia.
+          </p>
         </Revelar>
       </div>
-    </div>
 
-    <!-- Step 2: el principio de concentración (dato estrella) -->
-    <div class="mt-20">
-      <PrincipioConcentracion />
-    </div>
-
-    <div class="mt-20">
-      <MetodologiaRfm />
-    </div>
-
-    <div class="mt-20">
-      <PerfilTopVip />
-    </div>
-
-    <div class="mt-20">
-      <EcommerceAudiencias />
-    </div>
-
-    <!-- Step 6: marquee decorativo de categorías -->
-    <div class="my-20">
-      <Marquee items={CATEGORIAS_MARQUEE} />
-    </div>
-
-    <!--
-      Step 7: mockup de la plataforma de data. MockupDashboard es
-      puramente decorativo (aria-hidden, sin props): la lista real de qué
-      incluye la plataforma —contenido de verdad, accesible— se arma acá
-      al lado, con los diez ítems de `plataformaData`.
-    -->
-    <div>
-      <h3 class="font-display text-3xl text-tinta">Plataforma de data</h3>
-      <Revelar retraso={0} desde="abajo">
-        <blockquote class="mt-4 max-w-2xl font-display text-xl text-azul sm:text-2xl">
-          “{CITA_PLATAFORMA}”
-        </blockquote>
+      <Revelar retraso={90} desde="derecha">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <article class="dato-omni">
+            <div class="icono"><Isotipo tamano={28} variante="marca" /></div>
+            <strong class="font-display text-3xl text-tinta">{ecosistema.sucursales}</strong>
+            <span class="mt-1 block text-sm leading-6 text-gris">sucursales en el país</span>
+          </article>
+          <article class="dato-omni">
+            <div class="icono"><Isotipo tamano={28} variante="marca" /></div>
+            <strong class="font-display text-3xl text-tinta">{Math.round(ecommerce.sesiones2025 / 1_000_000)} M</strong>
+            <span class="mt-1 block text-sm leading-6 text-gris">sesiones anuales en eCommerce</span>
+          </article>
+        </div>
       </Revelar>
-      <div class="plataforma-grid mt-10 grid gap-10">
-        <MockupDashboard />
-        <ul class="plataforma-lista">
-          {
-            plataformaData.map((item) => (
-              <li>
-                <Isotipo tamano={16} variante="marca" />
-                <span class="font-cuerpo text-[0.95rem] text-tinta">{item}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
     </div>
+
+    <Revelar retraso={160} desde="abajo">
+      <p class="mt-12 flex items-center gap-3 text-sm font-semibold text-azul">
+        <span class="pin" aria-hidden="true"></span>
+        Múltiples momentos y puntos de contacto para conectar con una misma audiencia.
+      </p>
+    </Revelar>
+
+    <div class="mt-8 grid gap-5 lg:grid-cols-[1.45fr_.55fr]">
+      <Revelar retraso={0} desde="abajo">
+        <article class="canal-grande">
+          <div class="canal-copy">
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-azul">Onsite / eCommerce</p>
+            <h3 class="mt-2 font-display text-2xl text-tinta">Presencia durante la compra digital.</h3>
+            <p class="mt-3 max-w-md text-sm leading-7 text-gris">
+              Formatos para home, categorías, búsqueda y otros puntos de alta intención dentro del eCommerce.
+            </p>
+          </div>
+
+          <div class="mini-escena" aria-hidden="true">
+            <div class="mini-laptop">
+              <div class="mini-screen">
+                <div class="mini-nav"></div>
+                <img src={banner} alt="" />
+                <div class="mini-products"><span></span><span></span><span></span></div>
+              </div>
+              <div class="mini-base"></div>
+            </div>
+            <div class="mini-phone">
+              <div class="mini-phone-screen">
+                <img src={banner} alt="" />
+                <span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="instore-strip">
+            <div class="instore-copy">
+              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-azul">InStore / Tienda física</p>
+              <h3 class="mt-2 font-display text-xl text-tinta">La marca también vive en el punto de venta.</h3>
+            </div>
+            <div class="instore-fotos">
+              {instore.map((foto) => <img src={foto} alt="" loading="lazy" />)}
+            </div>
+          </div>
+        </article>
+      </Revelar>
+
+      <Revelar retraso={80} desde="abajo">
+        <aside class="cta-mediakit">
+          <div>
+            <div class="mb-6 inline-flex rounded-2xl bg-azul-tinte p-3">
+              <Isotipo tamano={32} variante="marca" />
+            </div>
+            <p class="font-display text-2xl text-tinta">Conocé todos los formatos y especificaciones.</p>
+            <p class="mt-4 text-sm leading-7 text-gris">
+              El Media Kit reúne la oferta disponible por canal, objetivo y ubicación.
+            </p>
+          </div>
+          <div class="mt-8">
+            <Boton variante="secundario" href="#media-kit">Ir al Media Kit →</Boton>
+          </div>
+        </aside>
+      </Revelar>
+    </div>
+
+    <Revelar retraso={100} desde="abajo">
+      <div class="cierre-home">
+        <div>
+          <p class="font-display text-3xl text-white sm:text-4xl">Tu marca, en el momento exacto de decisión.</p>
+          <p class="mt-3 max-w-xl text-sm leading-7 text-white/80">
+            Armamos estrategias que combinan audiencia, contexto y formatos según el objetivo de cada campaña.
+          </p>
+        </div>
+        <Boton variante="primario" href="#contacto">Contactanos</Boton>
+      </div>
+    </Revelar>
   </div>
 </section>
 
 <style>
-  .dato-mercado {
-    max-width: 260px;
+  .dato-omni {
+    position: relative;
+    min-height: 170px;
+    border: 1px solid #dce5f4;
+    border-radius: 20px;
+    background: #fcfdff;
+    padding: 24px;
   }
 
-  .plataforma-grid {
-    grid-template-columns: 1fr;
-    align-items: center;
+  .dato-omni .icono {
+    margin-bottom: 24px;
   }
 
-  @media (min-width: 900px) {
-    .plataforma-grid {
-      grid-template-columns: minmax(0, 480px) 1fr;
-    }
+  .pin {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    border: 2px solid var(--color-azul);
+    border-radius: 999px 999px 999px 2px;
+    transform: rotate(-45deg);
   }
 
-  .plataforma-lista {
+  .canal-grande {
+    overflow: hidden;
+    border: 1px solid #e1e7f0;
+    border-radius: 22px;
+    background: #fbfcff;
+  }
+
+  .canal-copy {
+    padding: 28px 28px 12px;
+  }
+
+  .mini-escena {
+    position: relative;
+    min-height: 250px;
+    padding: 20px 28px 28px;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+  }
+
+  .mini-laptop {
+    width: min(78%, 480px);
+  }
+
+  .mini-screen {
+    aspect-ratio: 16 / 9.5;
+    overflow: hidden;
+    border: 7px solid #19202b;
+    border-bottom-width: 10px;
+    border-radius: 10px 10px 5px 5px;
+    background: white;
+    padding: 9px;
+  }
+
+  .mini-nav {
+    height: 12px;
+    width: 65%;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    background: #eef2f6;
+  }
+
+  .mini-screen img {
+    width: 100%;
+    height: 55%;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+
+  .mini-products {
     display: grid;
-    gap: 0.75rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 7px;
   }
 
-  .plataforma-lista li {
+  .mini-products span {
+    display: block;
+    height: 36px;
+    border-radius: 3px;
+    background: #eff2f6;
+  }
+
+  .mini-base {
+    height: 10px;
+    margin-inline: -5%;
+    border-radius: 2px 2px 12px 12px;
+    background: linear-gradient(#d2d5db, #7d8591);
+  }
+
+  .mini-phone {
+    position: absolute;
+    width: 82px;
+    right: 14%;
+    bottom: 20px;
+    border: 5px solid #19202b;
+    border-radius: 16px;
+    background: #19202b;
+    box-shadow: 0 12px 24px rgba(16, 24, 40, .22);
+  }
+
+  .mini-phone-screen {
+    min-height: 150px;
+    border-radius: 10px;
+    background: white;
+    padding: 8px 5px;
+  }
+
+  .mini-phone-screen img {
+    width: 100%;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+
+  .mini-phone-screen span {
+    display: inline-block;
+    width: 44%;
+    height: 42px;
+    margin: 7px 2% 0;
+    border-radius: 3px;
+    background: #eff2f6;
+  }
+
+  .instore-strip {
+    display: grid;
+    grid-template-columns: .85fr 1.15fr;
+    gap: 18px;
+    align-items: center;
+    border-top: 1px solid #e1e7f0;
+    padding: 22px 28px 28px;
+  }
+
+  .instore-fotos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .instore-fotos img {
+    width: 100%;
+    aspect-ratio: 1.2;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .cta-mediakit {
+    height: 100%;
+    min-height: 470px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid #aac5f2;
+    border-radius: 22px;
+    background: white;
+    padding: 30px;
+  }
+
+  .cierre-home {
+    margin-top: 28px;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    justify-content: space-between;
+    gap: 28px;
+    border-radius: 22px;
+    background: var(--color-azul);
+    padding: 34px 38px;
+  }
+
+  @media (max-width: 767px) {
+    .instore-strip {
+      grid-template-columns: 1fr;
+    }
+
+    .mini-phone {
+      right: 5%;
+    }
+
+    .cta-mediakit {
+      min-height: 340px;
+    }
+
+    .cierre-home {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 28px;
+    }
   }
 </style>
