@@ -1,94 +1,28 @@
 ---
-/**
- * Tarjeta de un formato del catálogo del Media Kit. Un `<TarjetaFormato />`
- * por cada uno de los 27 `formatos` de `src/data/formatos.ts` — nunca un
- * dato o una figura tipeados acá (`Astro.props.formato` es la única
- * fuente).
- *
- * El `<li data-formato data-canal data-funnel>` ES la tarjeta en el
- * sentido del contrato de la Task 10 con la Task 11: `filtros.ts` la
- * oculta/muestra completa por esos tres atributos, y `detalle-formato.ts`
- * (Task 11) va a leer el mismo `data-formato` para saber qué panel abrir.
- * La transición de salida/entrada (`:global(html.js) [data-formato]...`)
- * usa el mismo patrón que `Revelar.astro`/`BarrasSearch.astro`: envuelta
- * en `:global()` porque las clases las agrega `filtros.ts`, un script
- * externo al scoping de este componente.
- *
- * Adentro, toda la superficie de la tarjeta es un único `<button>` real
- * (nunca un `<div onclick>`) — Task 11 lo marca con `data-abrir-detalle` y
- * `detalle-formato.ts` le cuelga el `showModal()` del `<dialog>` hermano. No
- * lleva un `<h*>` propio: el modelo de contenido de `<button>` solo admite
- * contenido de frase (`<span>`, no `<div>`/`<h4>`), así que tanto el
- * nombre del formato como los `Medidor` viajan como `<span>` — por eso
- * `Medidor.astro` también tiene raíz `<span>`. La jerarquía de la sección
- * (`h2` → `h3`) no pierde nada por no tener un nivel extra por tarjeta:
- * ninguna de las 27 necesita ser un punto de navegación por encabezados.
- *
- * Los dos `Medidor` (visibilidad/performance) solo existen en los 13
- * formatos onsite: se renderizan condicionalmente. Las impresiones/mes se
- * muestran como texto formateado simple, no con `<Cifra>` — ese componente
- * tiene tamaño fijo (`text-3xl`), pensado para cifras ancla de sección, no
- * para un dato secundario dentro de una tarjeta compacta de grilla;
- * forzarlo ahí rompía el layout de las 27 tarjetas y `Cifra` es un
- * componente cerrado que esta tarea no toca.
- *
- * Hover ("levantada y rotación mínima"): mismo patrón que
- * `TarjetaPilar.astro`, con una rotación más chica (-1deg vs -1.5deg) para
- * no exagerar en una grilla de 27 tarjetas.
- *
- * El `<dialog>` del detalle (Task 11) se renderiza acá adentro, como hermano
- * del `<button>`, y no en un contenedor aparte al final de la sección: un
- * `<ul>` solo admite `<li>` como hijo directo, así que un diálogo por formato
- * suelto entre las tarjetas sería HTML inválido. Un `<dialog>` sin `open` no
- * ocupa lugar ni es alcanzable por teclado (la hoja de estilos del navegador
- * le pone `display: none`), así que no altera la grilla ni el orden de
- * tabulación.
- */
 import type { Formato } from '../../data/tipos';
 import Chip from '../ui/Chip.astro';
-import Medidor from '../ui/Medidor.astro';
 import DetalleFormato from './DetalleFormato.astro';
-import { CANAL_ETIQUETAS, FUNNEL_ETIQUETAS } from '../../lib/mediakit';
+import { CANAL_ETIQUETAS } from '../../lib/mediakit';
 
 interface Props {
   formato: Formato;
 }
 
 const { formato } = Astro.props;
-const { id, nombre, canal, funnel, visibilidad, performance, impresionesMes } = formato;
-
-const impresionesTexto =
-  impresionesMes !== undefined ? `~${impresionesMes.toLocaleString('es-UY')} impresiones/mes` : null;
+const { id, nombre, canal, funnel, ubicacion } = formato;
 ---
 
 <li class="tarjeta-formato" data-formato={id} data-canal={canal} data-funnel={funnel.join(' ')}>
   <button type="button" class="tarjeta-formato-boton" data-abrir-detalle>
     <span class="tarjeta-formato-encabezado">
       <Chip variante="canal">{CANAL_ETIQUETAS[canal]}</Chip>
-      <span class="tarjeta-formato-etapas">
-        {funnel.map((etapa) => <Chip variante="funnel">{FUNNEL_ETIQUETAS[etapa]}</Chip>)}
-      </span>
     </span>
 
     <span class="tarjeta-formato-nombre font-display text-tinta">{nombre}</span>
-
-    {
-      (visibilidad || performance) && (
-        <span class="tarjeta-formato-medidores">
-          {visibilidad && <Medidor etiqueta="Visibilidad" nivel={visibilidad} />}
-          {performance && <Medidor etiqueta="Performance" nivel={performance} />}
-        </span>
-      )
-    }
-
-    {
-      impresionesTexto && (
-        <span class="tarjeta-formato-impresiones font-cuerpo text-gris">{impresionesTexto}</span>
-      )
-    }
+    <span class="tarjeta-formato-ubicacion font-cuerpo text-gris">{ubicacion}</span>
 
     <span class="tarjeta-formato-cta font-cuerpo">
-      Ver detalle<span class="visualmente-oculto"> de {nombre}</span>
+      Ver formato<span class="visualmente-oculto"> {nombre}</span>
       <span aria-hidden="true" class="tarjeta-formato-flecha">→</span>
     </span>
   </button>
@@ -99,87 +33,55 @@ const impresionesTexto =
 <style>
   .tarjeta-formato {
     list-style: none;
-  }
-
-  /* Base de transición del reflow filtrado: opacidad + desplazamiento
-     únicamente (nunca width/height). `:global()` porque `filtros.ts`
-     agrega y saca estas clases desde fuera del scoping de este componente
-     — mismo patrón que Revelar.astro y BarrasSearch.astro. Sin `html.js`
-     no hay transición ni clases: las 27 tarjetas salen del servidor
-     visibles y sin `hidden`, así que el filtrado es una mejora progresiva,
-     nunca una condición para ver el catálogo. */
-  :global(html.js) .tarjeta-formato {
-    transition:
-      opacity 0.32s ease-out,
-      transform 0.32s ease-out;
-  }
-
-  :global(html.js) .tarjeta-formato.tarjeta-formato--saliendo,
-  :global(html.js) .tarjeta-formato.tarjeta-formato--entrando {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-
-  /* Fix ronda 1 (Task 11): sin esto, una tarjeta saliendo quedaba clickeable
-     durante los 320ms de la transición (`filtros.ts` recién le pone
-     `hidden` cuando el timeout dispara). Si en esa ventana se abría su
-     detalle, el timeout pendiente igual ocultaba el `<li>` con el `<dialog>`
-     modal todavía abierto adentro: `display: none` en un ancestro saca al
-     diálogo del top layer SIN cerrarlo, y la página quedaba congelada
-     (fail-closed, recuperable solo con `Escape`). Una tarjeta que se está
-     yendo no tiene que ser clickeable, más allá de ese bug puntual. */
-  :global(html.js) .tarjeta-formato.tarjeta-formato--saliendo {
-    pointer-events: none;
+    min-width: 0;
   }
 
   .tarjeta-formato-boton {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.85rem;
     width: 100%;
+    min-height: 230px;
     height: 100%;
     border-radius: 1.25rem;
-    border: 1px solid var(--color-azul-tinte);
+    border: 1px solid #dce5f4;
     background-color: #fff;
-    padding: 1.5rem;
+    padding: 1.4rem;
     text-align: left;
     cursor: pointer;
     font: inherit;
-    transition: transform 0.3s ease-out;
+    box-shadow: 0 10px 26px rgba(16, 24, 40, 0.035);
+    transition:
+      transform 0.25s ease-out,
+      border-color 0.25s ease-out,
+      box-shadow 0.25s ease-out;
   }
 
   .tarjeta-formato-boton:hover,
   .tarjeta-formato-boton:focus-visible {
-    transform: translateY(-6px) rotate(-1deg);
+    transform: translateY(-4px);
+    border-color: #a8c3ed;
+    box-shadow: 0 14px 30px rgba(16, 24, 40, 0.075);
   }
 
   .tarjeta-formato-encabezado {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-  }
-
-  .tarjeta-formato-etapas {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    min-height: 26px;
   }
 
   .tarjeta-formato-nombre {
-    font-size: 1.15rem;
-    line-height: 1.2;
+    display: block;
+    margin-top: 1.1rem;
+    font-size: 1.28rem;
+    line-height: 1.15;
   }
 
-  .tarjeta-formato-medidores {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-  }
-
-  .tarjeta-formato-impresiones {
-    font-size: 0.8125rem;
+  .tarjeta-formato-ubicacion {
+    display: block;
+    margin-top: 0.7rem;
+    font-size: 0.84rem;
+    line-height: 1.65;
   }
 
   .tarjeta-formato-cta {
@@ -187,26 +89,22 @@ const impresionesTexto =
     align-items: center;
     gap: 0.4rem;
     margin-top: auto;
-    padding-top: 0.5rem;
-    font-size: 0.875rem;
+    padding-top: 1.15rem;
+    font-size: 0.86rem;
     font-weight: 600;
     color: var(--color-azul);
   }
 
   .tarjeta-formato-flecha {
-    transition: transform 0.25s ease-out;
+    transition: transform 0.2s ease-out;
   }
 
   .tarjeta-formato-boton:hover .tarjeta-formato-flecha,
   .tarjeta-formato-boton:focus-visible .tarjeta-formato-flecha {
-    transform: translateX(3px);
+    transform: translateX(4px);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(html.js) .tarjeta-formato {
-      transition: none !important;
-    }
-
     .tarjeta-formato-boton,
     .tarjeta-formato-flecha {
       transition: none;
