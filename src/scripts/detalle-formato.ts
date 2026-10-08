@@ -175,7 +175,7 @@ function iniciarDetalleFormato(): void {
   // tenerlo. Mejor dejar el catálogo tal como salió del servidor.
   if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
 
-  const tarjetas = document.querySelectorAll<HTMLElement>('[data-grilla-formatos] [data-formato]');
+  const tarjetas = document.querySelectorAll<HTMLElement>('[data-mediakit-tabs] [data-formato]');
   tarjetas.forEach((tarjeta) => {
     try {
       conectarTarjeta(tarjeta);
