@@ -74,7 +74,7 @@ const grupos = [
           role="tabpanel"
           aria-labelledby={'tab-' + grupo.id}
           data-mediakit-panel={grupo.id}
-          hidden={i !== 0}
+          data-panel-activo={i === 0 ? 'true' : undefined}
           class="panel-grupo"
         >
           <div class="panel-cabecera">
@@ -198,7 +198,7 @@ const grupos = [
     overflow: hidden;
   }
 
-  .panel-grupo[hidden] {
+  :global(html.js) .panel-grupo:not([data-panel-activo]) {
     display: none;
   }
 
