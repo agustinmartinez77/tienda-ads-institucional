@@ -1,0 +1,455 @@
+---
+import Revelar from '../motion/Revelar.astro';
+import { formatos } from '../../data/formatos';
+import { MOCKUPS } from '../../data/mockups';
+import { normalizarBase } from '../../lib/base';
+
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+
+const simulables = formatos
+  .filter((formato) => {
+    const mockup = MOCKUPS[formato.id];
+    return (
+      formato.canal === 'onsite' &&
+      mockup &&
+      mockup.pieza !== 'ninguna' &&
+      Boolean(formato.medidaWeb || formato.medidaMobile)
+    );
+  })
+  .map((formato) => {
+    const mockup = MOCKUPS[formato.id];
+    const preferirMobile = mockup.forma === 'celular' && Boolean(formato.medidaMobile);
+    const medida = preferirMobile
+      ? formato.medidaMobile
+      : (formato.medidaWeb ?? formato.medidaMobile);
+    const vista = preferirMobile ? 'Mobile' : (formato.medidaWeb ? 'Web' : 'Mobile');
+
+    return {
+      id: formato.id,
+      nombre: formato.nombre,
+      ubicacion: formato.ubicacion,
+      medida,
+      vista,
+      forma: mockup.forma ?? 'celular',
+      archivo: raiz + mockup.archivo + '.webp',
+      zonas: mockup.zonas,
+      pieza: mockup.pieza,
+    };
+  });
+---
+
+<section id="simulador" aria-labelledby="titulo-simulador" class="bg-white px-6 py-20 sm:px-8 lg:py-28">
+  <div class="mx-auto max-w-6xl">
+    <div class="grid gap-8 lg:grid-cols-[.72fr_1.28fr] lg:items-end">
+      <div>
+        <Revelar retraso={0} desde="abajo">
+          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-coral">Simulador de espacios</p>
+        </Revelar>
+        <Revelar retraso={60} desde="abajo">
+          <h2 id="titulo-simulador" class="mt-4 max-w-md font-display text-4xl text-tinta sm:text-5xl">
+            Probá tu creatividad antes de enviarla.
+          </h2>
+        </Revelar>
+      </div>
+
+      <Revelar retraso={100} desde="abajo">
+        <p class="max-w-2xl text-base leading-8 text-gris lg:justify-self-end">
+          Elegí un formato, subí una pieza y validá medidas y peso. La creatividad se procesa
+          únicamente en tu navegador: no se sube ni se guarda en ningún servidor.
+        </p>
+      </Revelar>
+    </div>
+
+    <div class="simulador-grid mt-12" data-simulador>
+      <div class="simulador-controles">
+        <label class="campo-sim">
+          <span class="campo-etiqueta">Espacio a simular</span>
+          <select data-sim-formato>
+            {simulables.map((item) => <option value={item.id}>{item.nombre}</option>)}
+          </select>
+        </label>
+
+        <div class="resumen-formato">
+          <div>
+            <span class="resumen-label">Vista</span>
+            <strong data-sim-vista>—</strong>
+          </div>
+          <div>
+            <span class="resumen-label">Medida requerida</span>
+            <strong data-sim-medida>—</strong>
+          </div>
+          <p data-sim-ubicacion class="resumen-ubicacion">—</p>
+        </div>
+
+        <label class="subida" data-sim-drop>
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            data-sim-archivo
+            class="visualmente-oculto"
+          />
+          <span class="subida-icono" aria-hidden="true">↑</span>
+          <strong>Subir creatividad</strong>
+          <span>PNG, JPG o WebP · máximo recomendado 300 KB</span>
+        </label>
+
+        <div class="validaciones" aria-live="polite">
+          <div class="validacion" data-sim-tipo data-estado="neutral">
+            <span>Archivo</span>
+            <strong>Esperando creatividad</strong>
+          </div>
+          <div class="validacion" data-sim-peso data-estado="neutral">
+            <span>Peso</span>
+            <strong>Máximo 300 KB</strong>
+          </div>
+          <div class="validacion" data-sim-dimensiones data-estado="neutral">
+            <span>Dimensiones</span>
+            <strong data-sim-dimensiones-texto>Seleccioná una imagen</strong>
+          </div>
+        </div>
+
+        <button type="button" class="limpiar-sim" data-sim-limpiar disabled>
+          Quitar creatividad
+        </button>
+      </div>
+
+      <div class="simulador-preview">
+        <div class="preview-cabecera">
+          <div>
+            <span class="preview-kicker">Preview</span>
+            <strong data-sim-preview-titulo>—</strong>
+          </div>
+          <span class="preview-estado" data-sim-preview-estado>Sin pieza</span>
+        </div>
+
+        <div class="escenario">
+          <div class="dispositivo" data-sim-dispositivo>
+            <div class="dispositivo-pantalla">
+              <img data-sim-fondo alt="" />
+              <div class="sim-zonas" data-sim-zonas aria-hidden="true"></div>
+            </div>
+            <span class="dispositivo-base" data-sim-base aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <p class="nota-preview">
+          Tolerancia de preview: ±2 px por lado. Una pieza dentro de esa tolerancia se puede probar,
+          pero para producción debe ajustarse a la medida indicada.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script id="simulador-data" type="application/json" set:html={JSON.stringify(simulables)} />
+</section>
+
+<style>
+  .simulador-grid {
+    display: grid;
+    gap: 22px;
+  }
+
+  @media (min-width: 960px) {
+    .simulador-grid {
+      grid-template-columns: minmax(300px, .72fr) minmax(0, 1.28fr);
+      align-items: stretch;
+    }
+  }
+
+  .simulador-controles,
+  .simulador-preview {
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 24px;
+    background: var(--superficie, #fff);
+  }
+
+  .simulador-controles {
+    padding: 26px;
+  }
+
+  .campo-sim {
+    display: grid;
+    gap: 8px;
+  }
+
+  .campo-etiqueta,
+  .resumen-label,
+  .preview-kicker {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--color-azul);
+  }
+
+  .campo-sim select {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 12px;
+    background: var(--superficie-alt, #fbfcff);
+    padding: 0 14px;
+    color: var(--color-tinta);
+    font: inherit;
+  }
+
+  .resumen-formato {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--superficie-alt, #fbfcff);
+  }
+
+  .resumen-formato strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-tinta);
+  }
+
+  .resumen-ubicacion {
+    grid-column: 1 / -1;
+    font-size: .82rem;
+    line-height: 1.6;
+    color: var(--color-gris);
+  }
+
+  .subida {
+    min-height: 150px;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1.5px dashed #9bb5d8;
+    border-radius: 18px;
+    background: var(--superficie-suave, #fcfdff);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s ease-out, background-color .2s ease-out;
+  }
+
+  .subida:hover,
+  .subida[data-arrastrando='true'] {
+    border-color: var(--color-azul);
+    background: var(--color-azul-tinte);
+  }
+
+  .subida-icono {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-azul);
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .subida strong {
+    color: var(--color-tinta);
+  }
+
+  .subida > span:last-child {
+    max-width: 28ch;
+    font-size: .75rem;
+    line-height: 1.5;
+    color: var(--color-gris);
+  }
+
+  .validaciones {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .validacion {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--superficie-alt, #fbfcff);
+    font-size: .78rem;
+  }
+
+  .validacion span {
+    color: var(--color-gris);
+  }
+
+  .validacion strong {
+    text-align: right;
+    color: var(--color-tinta);
+  }
+
+  .validacion[data-estado='ok'] strong { color: #188653; }
+  .validacion[data-estado='warn'] strong { color: #bd7100; }
+  .validacion[data-estado='error'] strong { color: var(--color-coral); }
+
+  .limpiar-sim {
+    margin-top: 18px;
+    min-height: 42px;
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 999px;
+    background: transparent;
+    padding: 0 16px;
+    color: var(--color-gris);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .limpiar-sim:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .simulador-preview {
+    overflow: hidden;
+  }
+
+  .preview-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--borde-suave, #dce5f4);
+  }
+
+  .preview-cabecera strong {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-tinta);
+  }
+
+  .preview-estado {
+    border-radius: 999px;
+    background: var(--color-azul-tinte);
+    padding: 7px 11px;
+    color: var(--color-azul);
+    font-size: .72rem;
+    font-weight: 700;
+  }
+
+  .escenario {
+    min-height: 480px;
+    display: grid;
+    place-items: center;
+    padding: 34px;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(0,71,186,.08), transparent 48%),
+      var(--superficie-alt, #fbfcff);
+  }
+
+  .dispositivo {
+    width: min(100%, 580px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dispositivo-pantalla {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .dispositivo img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .dispositivo[data-forma='celular'] {
+    max-width: 220px;
+    padding: 6px;
+    border-radius: 30px;
+    background: #171b22;
+    box-shadow: 0 22px 44px rgba(16,24,40,.24);
+  }
+
+  .dispositivo[data-forma='celular'] .dispositivo-pantalla {
+    border-radius: 24px;
+  }
+
+  .dispositivo[data-forma='notebook'] .dispositivo-pantalla {
+    border: 8px solid #171b22;
+    border-bottom-width: 10px;
+    border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 18px 34px rgba(16,24,40,.18);
+  }
+
+  .dispositivo-base {
+    display: none;
+  }
+
+  .dispositivo[data-forma='notebook'] .dispositivo-base {
+    display: block;
+    width: 106%;
+    height: 10px;
+    border-radius: 2px 2px 14px 14px;
+    background: linear-gradient(#ccd1d9, #7e8795);
+  }
+
+  .sim-zonas {
+    position: absolute;
+    inset: 0;
+  }
+
+  :global(.sim-zona) {
+    position: absolute;
+    overflow: hidden;
+    border: 2px solid var(--color-coral);
+    background: rgba(0,71,186,.9);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset;
+  }
+
+  :global(.sim-zona--circulo) {
+    border-radius: 999px;
+  }
+
+  :global(.sim-zona img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :global(.sim-zona-placeholder) {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+  }
+
+  .nota-preview {
+    padding: 16px 24px 22px;
+    font-size: .75rem;
+    line-height: 1.6;
+    color: var(--color-gris);
+  }
+
+  @media (max-width: 640px) {
+    .resumen-formato {
+      grid-template-columns: 1fr;
+    }
+
+    .resumen-ubicacion {
+      grid-column: 1;
+    }
+
+    .escenario {
+      min-height: 380px;
+      padding: 24px 16px;
+    }
+  }
+</style>
