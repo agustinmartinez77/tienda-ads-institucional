@@ -70,8 +70,32 @@ const raiz = normalizarBase(base);
       </ul>
     </nav>
 
-    <div class="hidden md:block">
-      <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
+    <div class="nav-acciones">
+      <button
+        type="button"
+        class="tema-toggle"
+        data-theme-toggle
+        aria-pressed="false"
+        aria-label="Activar modo oscuro"
+        title="Cambiar tema"
+      >
+        <span class="tema-icono tema-icono--sol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+          </svg>
+        </span>
+        <span class="tema-icono tema-icono--luna" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path>
+          </svg>
+        </span>
+        <span class="visualmente-oculto" data-theme-label>Modo oscuro</span>
+      </button>
+
+      <div class="hidden md:block">
+        <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
+      </div>
     </div>
 
     <button
@@ -223,6 +247,96 @@ const raiz = normalizarBase(base);
     utilidad `.md\:hidden` de Tailwind y el botón nunca se llegaría a
     ocultar en desktop.
   */
+  .nav-acciones {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-left: auto;
+  }
+
+  .tema-toggle {
+    position: relative;
+    width: 46px;
+    height: 28px;
+    flex: none;
+    border: 1px solid #c9d5e7;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-tinta);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      color 0.2s ease-out;
+  }
+
+  .tema-toggle::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--color-azul);
+    transition: transform 0.22s ease-out;
+  }
+
+  .tema-icono {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 13px;
+    height: 13px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .tema-icono svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .tema-icono--sol {
+    left: 7px;
+    color: #fff;
+  }
+
+  .tema-icono--luna {
+    right: 6px;
+    color: #516176;
+  }
+
+  :global(html[data-theme='dark']) .tema-toggle {
+    border-color: #3b4b64;
+    background: #17243a;
+  }
+
+  :global(html[data-theme='dark']) .tema-toggle::before {
+    transform: translateX(18px);
+    background: #f1f5fb;
+  }
+
+  :global(html[data-theme='dark']) .tema-icono--sol {
+    color: #9aa9bd;
+  }
+
+  :global(html[data-theme='dark']) .tema-icono--luna {
+    color: #17243a;
+  }
+
+  :global(html[data-theme='dark']) .nav-logo--color {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .nav-logo--blanco {
+    display: inline-flex;
+  }
+
+  :global(html[data-theme='dark']) .nav.nav--con-fondo {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  }
+
   .nav-hamburguesa {
     gap: 5px;
     width: 44px;
@@ -296,7 +410,9 @@ const raiz = normalizarBase(base);
 
   @media (prefers-reduced-motion: reduce) {
     .nav,
-    .nav-hamburguesa-linea {
+    .nav-hamburguesa-linea,
+    .tema-toggle,
+    .tema-toggle::before {
       transition: none;
     }
   }
