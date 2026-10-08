@@ -1,167 +1,296 @@
 ---
-/**
- * Media Kit: cuarta sección del sitio, `#media-kit`. El catálogo
- * interactivo de los 27 formatos (spec, sección 4). Todo formato sale de
- * `formatos.ts`, ninguno tipeado acá; el copy de la intro y del bloque
- * Search sale de docs/prompt-sitio-tiendaads.md, sección 4.
- *
- * Jerarquía: `<h2>` único de la sección, dos `<h3>` hermanos ("Catálogo de
- * formatos" y "Estrategia Search") — sin saltos. `Funnel.astro` no agrega
- * ningún encabezado propio (ver su comentario), y las tarjetas tampoco
- * (ver TarjetaFormato.astro): ninguna de las dos cosas necesita ser un
- * punto de navegación por encabezados.
- *
- * El mensaje de "sin resultados" vive acá (no en FiltrosMediaKit.astro):
- * `filtros.ts` lo destapa (`hidden = false`) cuando una combinación
- * canal+etapa no matchea ninguna tarjeta — los tests de la Task 3
- * garantizan que ninguna etapa sola queda vacía, pero una combinación sí
- * puede (por ejemplo canal=data + funnel=awareness sigue dando 1 resultado
- * porque la Plataforma de Data es transversal, pero canal=directa +
- * funnel=conversion da cero: ningún formato de comunicación directa está
- * en esa etapa). El botón "Limpiar filtros" es un `<button>` nativo
- * propio, no `<Boton>`: ese componente no reenvía atributos arbitrarios
- * (`Astro.props` fijo, sin spread), así que no hay forma de darle el
- * `data-limpiar-filtros` que `filtros.ts` necesita para encontrarlo sin
- * tocar un componente cerrado.
- */
 import Revelar from '../motion/Revelar.astro';
-import Patron from '../brand/Patron.astro';
-import BarrasSearch from '../charts/BarrasSearch.astro';
-import Funnel from '../ui/Funnel.astro';
-import FiltrosMediaKit from '../mediakit/FiltrosMediaKit.astro';
 import TarjetaFormato from '../mediakit/TarjetaFormato.astro';
 import { formatos } from '../../data/formatos';
-import { splitSearch } from '../../data/search';
 
-const INTRO =
-  'Desde el punto de venta hasta la pantalla del celular: armaremos una estrategia la cual será visible mediante formatos que conectarán de la mejor forma con tu objetivo de marca.';
+const digitales = formatos.filter((formato) => formato.canal !== 'instore');
+const sucursales = formatos.filter((formato) => formato.canal === 'instore');
 
-const ESTRATEGIA_SEARCH =
-  'En base a las búsquedas de los clientes dentro de Tienda Inglesa eCommerce armamos la mejor estrategia posible para las búsquedas de la categoría.';
+const grupos = [
+  {
+    id: 'digital',
+    etiqueta: 'Digital',
+    subtitulo: 'eCommerce, app, comunicación directa y data',
+    formatos: digitales,
+  },
+  {
+    id: 'sucursales',
+    etiqueta: 'En sucursales',
+    subtitulo: 'Espacios físicos y digitales dentro del punto de venta',
+    formatos: sucursales,
+  },
+];
 ---
 
 <section
   id="media-kit"
   aria-labelledby="titulo-media-kit"
-  class="relative overflow-hidden bg-off-white px-6 py-20 sm:px-8 lg:py-28"
+  class="bg-off-white px-6 py-20 sm:px-8 lg:py-28"
 >
-  <Patron animado opacidad={0.06} clase="text-azul" />
-
-  <div class="relative mx-auto max-w-6xl">
-    <Revelar retraso={0} desde="abajo">
-      <h2 id="titulo-media-kit" class="font-display text-4xl text-tinta sm:text-5xl">Media Kit</h2>
-    </Revelar>
-    <Revelar retraso={80} desde="abajo">
-      <p class="mt-6 max-w-2xl font-cuerpo text-lg text-gris">{INTRO}</p>
-    </Revelar>
-
-    <div class="mt-16">
-      <Funnel />
-    </div>
-
-    <div class="mt-20">
-      <h3 class="font-display text-3xl text-tinta">Catálogo de formatos</h3>
-
-      <div class="mt-8">
-        <FiltrosMediaKit total={formatos.length} />
+  <div class="mx-auto max-w-6xl">
+    <div class="grid gap-8 lg:grid-cols-[.72fr_1.28fr] lg:items-end">
+      <div>
+        <Revelar retraso={0} desde="abajo">
+          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-azul">Media Kit</p>
+        </Revelar>
+        <Revelar retraso={60} desde="abajo">
+          <h2 id="titulo-media-kit" class="mt-4 max-w-md font-display text-4xl text-tinta sm:text-5xl">
+            Elegí dónde querés estar presente.
+          </h2>
+        </Revelar>
       </div>
 
-      <ul class="grilla-formatos mt-10 grid gap-6" data-grilla-formatos>
-        {formatos.map((formato) => <TarjetaFormato formato={formato} />)}
-      </ul>
-
-      <p class="mensaje-vacio font-cuerpo text-gris" data-mensaje-vacio hidden>
-        Ningún formato coincide con esa combinación de filtros.
-        <button type="button" class="boton-limpiar-filtros" data-limpiar-filtros>
-          Limpiar filtros
-        </button>
-      </p>
-    </div>
-
-    <div class="mt-24">
-      <h3 class="font-display text-3xl text-tinta">Estrategia Search</h3>
-      <Revelar retraso={0} desde="abajo">
-        <p class="mt-4 max-w-2xl font-cuerpo text-gris">{ESTRATEGIA_SEARCH}</p>
+      <Revelar retraso={100} desde="abajo">
+        <p class="max-w-2xl text-base leading-8 text-gris lg:justify-self-end">
+          Separamos la oferta por contexto para que sea más fácil explorarla.
+          Cada formato abre su ficha completa con ubicación, medidas, disponibilidad y preview.
+        </p>
       </Revelar>
-      <div class="mt-8 max-w-xl">
-        <!--
-          Task 15 (ronda de arreglos): ya no se pasan `totalConsideracion`/
-          `totalConversion`. El deck da dos versiones incompatibles del
-          mismo dato — 70%/30% acá, y ~75.000/~5.000 búsquedas (que dan
-          93,75%/6,25%, no 70/30) si se mostraran los volúmenes — y
-          mostrar las dos juntas sin ninguna nota deja ver la
-          contradicción a quien lea el sitio. Se elige narrar una sola
-          versión, la de porcentaje (70/30), que es la que la spec
-          desarrolla en prosa en esta misma sección. Los volúmenes siguen
-          cargados en `splitSearch` (`src/data/search.ts`), con su
-          `TODO cliente` intacto: es un cambio de qué se muestra, no un
-          borrado de dato — listos para volver a pasarse acá el día que
-          el cliente reconcilie las dos versiones.
-        -->
-        <BarrasSearch
-          consideracion={splitSearch.consideracion}
-          conversion={splitSearch.conversion}
-        />
+    </div>
+
+    <div class="mt-12" data-mediakit-tabs>
+      <div class="selector-grupos" role="tablist" aria-label="Tipo de espacio publicitario">
+        {grupos.map((grupo, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="selector-boton"
+            id={'tab-' + grupo.id}
+            aria-controls={'panel-' + grupo.id}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-mediakit-tab={grupo.id}
+          >
+            <span class="selector-etiqueta font-display">{grupo.etiqueta}</span>
+            <span class="selector-subtitulo">{grupo.subtitulo}</span>
+            <span class="selector-cantidad">{grupo.formatos.length} formatos</span>
+          </button>
+        ))}
       </div>
+
+      {grupos.map((grupo, i) => (
+        <div
+          id={'panel-' + grupo.id}
+          role="tabpanel"
+          aria-labelledby={'tab-' + grupo.id}
+          data-mediakit-panel={grupo.id}
+          hidden={i !== 0}
+          class="panel-grupo"
+        >
+          <div class="panel-cabecera">
+            <div>
+              <h3 class="font-display text-2xl text-tinta">{grupo.etiqueta}</h3>
+              <p class="mt-2 text-sm leading-6 text-gris">{grupo.subtitulo}</p>
+            </div>
+
+            <div class="controles-carrusel" aria-label={'Mover carrusel de formatos ' + grupo.etiqueta}>
+              <button
+                type="button"
+                class="flecha-carrusel"
+                aria-label="Ver formatos anteriores"
+                data-carousel-prev
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                class="flecha-carrusel"
+                aria-label="Ver más formatos"
+                data-carousel-next
+              >
+                →
+              </button>
+            </div>
+          </div>
+
+          <ul class="carrusel-formatos" data-carousel-track>
+            {grupo.formatos.map((formato) => <TarjetaFormato formato={formato} />)}
+          </ul>
+
+          <p class="ayuda-carrusel">Deslizá horizontalmente o usá las flechas para explorar.</p>
+        </div>
+      ))}
     </div>
   </div>
 </section>
 
 <style>
-  .grilla-formatos {
-    grid-template-columns: 1fr;
+  .selector-grupos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 6px;
+    border: 1px solid #dce5f4;
+    border-radius: 24px;
+    background: #fff;
   }
 
-  @media (min-width: 640px) {
-    .grilla-formatos {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 1100px) {
-    .grilla-formatos {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  .mensaje-vacio {
-    display: flex;
-    flex-wrap: wrap;
+  .selector-boton {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 18px;
     align-items: center;
-    gap: 1rem;
-    margin-top: 2.5rem;
-  }
-
-  .mensaje-vacio[hidden] {
-    display: none;
-  }
-
-  .boton-limpiar-filtros {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0.5rem 1.1rem;
-    border-radius: 999px;
-    border: 1.5px solid var(--color-azul);
-    background-color: transparent;
-    color: var(--color-azul);
-    font-family: var(--font-cuerpo);
-    font-size: 0.8125rem;
-    font-weight: 600;
+    min-height: 116px;
+    padding: 20px 22px;
+    border: 1px solid transparent;
+    border-radius: 19px;
+    background: transparent;
+    text-align: left;
+    color: var(--color-tinta);
     cursor: pointer;
     transition:
       background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
       color 0.2s ease-out;
   }
 
-  .boton-limpiar-filtros:hover {
-    background-color: var(--color-azul);
+  .selector-boton:hover {
+    background: #f7faff;
+  }
+
+  .selector-boton[aria-selected='true'] {
+    border-color: var(--color-azul);
+    background: var(--color-azul);
     color: #fff;
   }
 
+  .selector-etiqueta {
+    font-size: 1.35rem;
+    line-height: 1.05;
+  }
+
+  .selector-subtitulo {
+    grid-column: 1;
+    max-width: 36ch;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-gris);
+  }
+
+  .selector-cantidad {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    border-radius: 999px;
+    background: var(--color-azul-tinte);
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-azul);
+  }
+
+  .selector-boton[aria-selected='true'] .selector-subtitulo {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .selector-boton[aria-selected='true'] .selector-cantidad {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  .panel-grupo {
+    margin-top: 28px;
+    border: 1px solid #dce5f4;
+    border-radius: 24px;
+    background: #fff;
+    padding: 26px;
+    overflow: hidden;
+  }
+
+  .panel-grupo[hidden] {
+    display: none;
+  }
+
+  .panel-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .controles-carrusel {
+    display: flex;
+    gap: 8px;
+    flex: none;
+  }
+
+  .flecha-carrusel {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid #b9c9df;
+    background: #fff;
+    color: var(--color-azul);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out,
+      border-color 0.2s ease-out;
+  }
+
+  .flecha-carrusel:hover {
+    border-color: var(--color-azul);
+    background: var(--color-azul);
+    color: #fff;
+  }
+
+  .carrusel-formatos {
+    display: flex;
+    gap: 16px;
+    margin-top: 22px;
+    padding: 2px 2px 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #b7c8e2 transparent;
+  }
+
+  :global(.carrusel-formatos > [data-formato]) {
+    flex: 0 0 min(320px, 82vw);
+    scroll-snap-align: start;
+  }
+
+  .ayuda-carrusel {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--color-gris);
+  }
+
+  @media (min-width: 900px) {
+    :global(.carrusel-formatos > [data-formato]) {
+      flex-basis: calc((100% - 32px) / 3);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .selector-grupos {
+      grid-template-columns: 1fr;
+    }
+
+    .selector-boton {
+      min-height: 100px;
+    }
+
+    .panel-grupo {
+      padding: 20px;
+    }
+
+    .controles-carrusel {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .boton-limpiar-filtros {
+    .selector-boton,
+    .flecha-carrusel,
+    .carrusel-formatos {
       transition: none;
+      scroll-behavior: auto;
     }
   }
 </style>
