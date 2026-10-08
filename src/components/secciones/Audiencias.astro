@@ -79,8 +79,13 @@ const instore = [
             </div>
             <div class="mini-phone">
               <div class="mini-phone-screen">
+                <div class="mini-phone-header"></div>
                 <img src={banner} alt="" />
-                <span></span><span></span>
+                <div class="mini-phone-copy">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
               </div>
             </div>
           </div>
@@ -247,13 +252,33 @@ const instore = [
     border-radius: 2px;
   }
 
-  .mini-phone-screen span {
-    display: inline-block;
-    width: 44%;
-    height: 42px;
-    margin: 7px 2% 0;
-    border-radius: 3px;
-    background: #eff2f6;
+  .mini-phone-header {
+    width: 54%;
+    height: 6px;
+    margin-bottom: 7px;
+    border-radius: 999px;
+    background: #e9edf3;
+  }
+
+  .mini-phone-copy {
+    display: grid;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .mini-phone-copy span {
+    display: block;
+    height: 5px;
+    border-radius: 999px;
+    background: #edf1f6;
+  }
+
+  .mini-phone-copy span:nth-child(2) {
+    width: 78%;
+  }
+
+  .mini-phone-copy span:nth-child(3) {
+    width: 56%;
   }
 
   .instore-strip {
