@@ -84,7 +84,23 @@ const jsonLd = {
       marcador nunca se agrega y el CSS de Revelar.astro (que solo oculta
       bajo `html.js`) deja todo visible en su estado final desde el arranque.
     -->
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      (() => {
+        try {
+          const clave = 'tiendaads-theme';
+          const guardado = localStorage.getItem(clave);
+          const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const tema = guardado === 'dark' || guardado === 'light'
+            ? guardado
+            : (sistemaOscuro ? 'dark' : 'light');
+          document.documentElement.dataset.theme = tema;
+          document.documentElement.style.colorScheme = tema;
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
