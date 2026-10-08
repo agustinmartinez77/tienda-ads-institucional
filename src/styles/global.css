@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import './fuentes.css';
+
+@theme {
+  --color-azul: #0047ba;
+  --color-azul-profundo: #003a99;
+  --color-azul-medio: #4b86d8;
+  --color-azul-tinte: #e8f0fc;
+  --color-coral: #f6323e;
+  --color-coral-tinte: #ffe8ea;
+  --color-coral-medio: #ff8a93;
+  --color-azul-gris: #a7b8d6;
+
+  /* Coral oscurecido de un solo uso: SOLO el fondo del botón primario.
+     #F6323E con texto blanco mide 3.86:1 (falla AA 4.5:1). Este tono
+     (misma familia, mismo hue/saturación, menos luminosidad) mide 4.65:1.
+     El token de marca `--color-coral` de arriba no se toca en ningún otro
+     lugar: sigue siendo #F6323E en el foco, el logo, el patrón y todo uso
+     gráfico. Detalle de la medición en el README. */
+  --color-coral-boton: #dd2d38;
+  --color-coral-boton-hover: #c52832;
+  --color-tinta: #101828;
+  --color-gris: #667085;
+  --color-off-white: #fbfaf8;
+
+  --font-display: 'Bricolage Grotesque', 'Archivo Black', system-ui, sans-serif;
+  --font-cuerpo: 'Poppins', system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-off-white);
+  color: var(--color-tinta);
+  font-family: var(--font-cuerpo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.cifra {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Oculto solo visualmente (técnica de clip estándar): nunca `display: none`
+   ni `aria-hidden`, que sacarían el contenido del árbol de accesibilidad.
+   Usado por las gráficas SVG (Task 8) para la tabla/lista de valores que
+   un lector de pantalla tiene que poder alcanzar aunque el ojo no la vea. */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Anillo de foco en blanco sobre los dos azules de marca (Task 15, ronda
+   de arreglos): el coral `#F6323E` mide 2,64:1 sobre `#003A99` y 2,09:1
+   sobre `#0047BA` — los dos por debajo del piso de 3:1 que exige WCAG
+   2.4.11 para indicadores de foco. Blanco mide 8,04:1 sobre `#0047BA` y
+   10,17:1 sobre `#003A99`, así que se cambia el color del anillo (nunca
+   el grosor ni el offset) en los contenedores donde el fondo efectivo es
+   uno de esos azules: `.hero-superior` (las dos CTA del Hero), `footer`
+   (los enlaces del pie, cuatro hoy — Nosotros, Audiencias, Media Kit,
+   Resultados — más los que se sumen cuando lleguen los datos de contacto
+   del cliente, todos sobre el mismo fondo `bg-azul`) y `.pagina-404`
+   (fondo `bg-azul-profundo`, el único elemento enfocable propio es
+   "Volver al inicio"). Selectores globales (este archivo no tiene
+   `<style>` con ámbito de Astro), así que no hace falta `:global(...)`
+   ni ningún ancestro adicional. En cualquier otro fondo (off-white,
+   blanco, coral, azul tinte, coral tinte) el anillo se queda coral, que
+   ya pasa 3:1.
+
+   El link "Saltar al contenido" (`SaltarAlContenido.astro`) queda fuera
+   de las tres reglas de arriba a propósito: `Base.astro` lo renderiza
+   ANTES del `<slot />`, así que en el DOM es hermano anterior de
+   `<main>`, nunca su descendiente — ningún selector de ancestro lo
+   alcanza. Revelado, tiene su propio fondo sólido `--color-azul`
+   (`#0047BA`), así que el mismo fallo de 2,09:1 aplica ahí sin importar
+   qué página lo muestre. En la home el hueco detrás del anillo (el
+   `outline-offset`) cae sobre el nav/fondo claro y el coral pasa 3:1 sin
+   tocar nada; en la 404 no hay nav y ese mismo hueco cae sobre
+   `bg-azul-profundo`. `:has()` detecta "esta página tiene un
+   `.pagina-404`" desde `<body>` sin agregar una clase a mano en cada
+   página — mismo mecanismo (soportado en todos los navegadores
+   evergreen actuales) que ya se usó y se descartó por otra razón en la
+   Task 6 (ver progress.md, Task 6). */
+.hero-superior :focus-visible,
+footer :focus-visible,
+.pagina-404 :focus-visible,
+body:has(.pagina-404) .saltar-al-contenido:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

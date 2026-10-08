@@ -1,0 +1,195 @@
+// Abre y cierra el detalle de cada formato del Media Kit.
+//
+// Estructura que consume (la produce TarjetaFormato.astro): cada tarjeta es
+// un `<li data-formato="id">` con un `<button data-abrir-detalle>` y, al
+// lado, su propio `<dialog data-detalle="id">`.
+//
+// Lo hace el `<dialog>` nativo, no este script: trampa de foco, cierre con
+// `Escape`, fondo inerte y top layer. Acá solo queda lo que la plataforma no
+// da: abrir, bloquear el scroll del fondo, devolver el foco al botón de
+// origen al cerrar, y el CTA.
+//
+// Fallo abierto (mismo patrón que nav-activa.ts y filtros.ts): las 27
+// tarjetas salen del servidor visibles, legibles y filtrables, y un
+// `<dialog>` sin `open` es invisible por la hoja de estilos del navegador. Si
+// este script no llega a correr, si el navegador no soporta `showModal`, o si
+// tira una excepción en cualquier punto, lo que se pierde es el panel de
+// detalle — el catálogo sigue entero. Por eso el feature-detection de
+// `showModal` corta antes de tocar el DOM, cada bloque va en su propio
+// try/catch, y todo el cuerpo del módulo queda envuelto en el try/catch final
+// para que un throw acá no impida correr a los scripts importados después
+// desde index.astro.
+//
+// Contrato con la Task 13 (el formulario, ver precarga-contacto.ts): al
+// hacer clic en "Consultar por este formato" se escribe el NOMBRE del
+// formato en `sessionStorage` bajo la clave `formato-consultado`, se dispara
+// el evento `formato-consultado` en `document`, y se navega a `#contacto`.
+// `precarga-contacto.ts` lee la clave, precarga el textarea y la BORRA. Este
+// script solo escribe y avisa: nunca borra la clave, y ni el nombre de la
+// clave ni el del evento se cambian sin cambiar las dos puntas.
+//
+// El evento existe porque `window.location.hash = 'contacto'` es un no-op
+// (sin `hashchange`) cuando el usuario ya está en `#contacto` — un segundo
+// CTA, sobre un formato distinto, dejaría la clave escrita pero sin nada que
+// la lea si solo se pudiera confiar en `hashchange` (fix ronda 1, Task 13).
+//
+// Se importa una sola vez desde index.astro, junto al resto de los scripts.
+
+const CLAVE_FORMATO_CONSULTADO = 'formato-consultado';
+const EVENTO_FORMATO_CONSULTADO = 'formato-consultado';
+const CLASE_SIN_SCROLL = 'detalle-abierto';
+
+// El botón que abrió el diálogo, para devolverle el foco al cerrar. Lo
+// guardamos nosotros y lo devolvemos SIEMPRE desde el listener de `close`:
+// ese evento es el único punto por el que pasan los tres caminos de cierre
+// (`Escape` nativo, botón de cerrar, click en el backdrop), así que la lógica
+// no se duplica ni depende de si el navegador dispara `close` de forma
+// síncrona o en una tarea aparte.
+let botonDeOrigen: HTMLElement | null = null;
+
+// Única excepción: el CTA cierra el diálogo y salta a #contacto, y ahí el foco
+// NO tiene que volver al catálogo. Se baja esta bandera antes de cerrar.
+let devolverFocoAlCerrar = true;
+
+function bloquearScrollDeFondo(bloquear: boolean): void {
+  document.documentElement.classList.toggle(CLASE_SIN_SCROLL, bloquear);
+}
+
+function guardarFormatoConsultado(nombre: string): void {
+  try {
+    window.sessionStorage.setItem(CLAVE_FORMATO_CONSULTADO, nombre);
+  } catch {
+    // `sessionStorage` puede tirar (modo privado de Safari, cuota llena,
+    // storage bloqueado por política). No es motivo para no navegar a
+    // #contacto: el formulario simplemente arranca vacío.
+  }
+}
+
+function abrir(dialogo: HTMLDialogElement, boton: HTMLElement, tarjeta: HTMLElement): void {
+  // Guardia belt-and-braces (fix ronda 1, Task 11): `pointer-events: none`
+  // en la tarjeta saliente (TarjetaFormato.astro) ya debería hacer esto
+  // inalcanzable con mouse/touch reales, pero esta comprobación no depende
+  // de ese CSS. Sin ella: `filtros.ts` programa `tarjeta.hidden = true` en
+  // un `setTimeout` de 320ms cuando la tarjeta deja de matchear el filtro; si
+  // ese timeout todavía está en vuelo y este botón se llega a clickear,
+  // `showModal()` abre el diálogo y el timeout pendiente igual le pone
+  // `hidden` al `<li>` un instante después — `display: none` en un ancestro
+  // saca al `<dialog>` modal del top layer SIN cerrarlo (sigue `:modal`, el
+  // documento sigue inerte), y la página queda congelada, recuperable solo
+  // con `Escape`. Fail-closed. Reproducido con clicks reales antes y
+  // después de este guard.
+  if (tarjeta.hidden || tarjeta.classList.contains('tarjeta-formato--saliendo')) return;
+  botonDeOrigen = boton;
+  devolverFocoAlCerrar = true;
+  dialogo.showModal();
+  bloquearScrollDeFondo(true);
+}
+
+function conectarTarjeta(tarjeta: HTMLElement): void {
+  const id = tarjeta.dataset.formato;
+  const boton = tarjeta.querySelector<HTMLElement>('[data-abrir-detalle]');
+  const dialogo = tarjeta.querySelector<HTMLDialogElement>(`[data-detalle="${id}"]`);
+  if (!boton || !dialogo) return;
+
+  boton.addEventListener('click', () => abrir(dialogo, boton, tarjeta));
+
+  // `close` cubre los tres caminos, incluido el `Escape` nativo, que no pasa
+  // por ningún listener nuestro: acá se destapa el scroll del fondo una sola
+  // vez y sin duplicar lógica.
+  dialogo.addEventListener('close', () => {
+    bloquearScrollDeFondo(false);
+    if (devolverFocoAlCerrar) botonDeOrigen?.focus();
+    botonDeOrigen = null;
+    devolverFocoAlCerrar = true;
+  });
+
+  dialogo.querySelector<HTMLElement>('[data-cerrar-detalle]')?.addEventListener('click', () => {
+    dialogo.close();
+  });
+
+  dialogo.addEventListener('click', (evento) => {
+    // Click en el backdrop: el evento llega con `target === dialogo` porque el
+    // contenido vive en un `<div>` interno, así que un click sobre el panel
+    // nunca matchea esta condición.
+    if (evento.target === dialogo) {
+      dialogo.close();
+      return;
+    }
+
+    // CTA. El `data-` vive en un `<span>` que envuelve al `<Boton>` (ver el
+    // comentario de DetalleFormato.astro), así que se resuelve con `closest`.
+    const objetivo = evento.target as Element | null;
+    const disparador = objetivo?.closest<HTMLElement>('[data-consultar-formato]');
+    if (!disparador) return;
+
+    const nombre = disparador.dataset.consultarFormato ?? '';
+    if (nombre) {
+      guardarFormatoConsultado(nombre);
+      try {
+        // Sincrónico, antes del salto de hash: cubre el caso en que el hash
+        // ya es `#contacto` y por lo tanto no va a disparar `hashchange` más
+        // abajo (ver el comentario de cabecera).
+        //
+        // Va en su propio try/catch por la misma razón que `sessionStorage`
+        // acá arriba (Task 15): esta línea era la única del handler sin red,
+        // y lo que sigue —`dialogo.close()`, destapar el scroll y el salto a
+        // #contacto— es justamente lo que el usuario pidió al hacer clic. Un
+        // throw acá dejaría el diálogo abierto y sin navegar: fallo cerrado,
+        // peor que no haber tenido el aviso.
+        //
+        // Precisión medida, para no dejar el comentario mintiendo: una
+        // excepción DENTRO de un listener no llega hasta acá. El DOM manda
+        // reportarla al manejador global de errores, no relanzarla, así que
+        // `dispatchEvent` no tira por culpa de un listener roto (verificado
+        // en Chrome contra `document` y contra un `EventTarget` pelado). Lo
+        // que este catch cubre es el propio `new CustomEvent(...)` — soporte
+        // universal, riesgo remotísimo — y cualquier cosa que un polyfill o
+        // un parche de terceros meta en el medio. Defensa en profundidad y
+        // consistencia con el resto del archivo, no un bug reproducible.
+        //
+        // De todas formas nada crítico depende del aviso: la clave ya quedó
+        // escrita en `sessionStorage` y `hashchange` la levanta igual en el
+        // camino normal (el evento solo hace falta cuando el hash YA es
+        // `#contacto`).
+        document.dispatchEvent(new CustomEvent(EVENTO_FORMATO_CONSULTADO));
+      } catch {
+        // Ver arriba: cerrar y navegar importa más que el aviso.
+      }
+    }
+
+    // El foco no vuelve al catálogo: el usuario está yendo al formulario.
+    devolverFocoAlCerrar = false;
+    dialogo.close();
+    // Destapar el scroll acá y no solo en el listener de `close` es
+    // deliberado: ese evento puede llegar en una tarea posterior, y con
+    // `<html>` todavía en `overflow: hidden` el salto a #contacto no
+    // scrollearía a ningún lado.
+    bloquearScrollDeFondo(false);
+    window.location.hash = 'contacto';
+  });
+}
+
+function iniciarDetalleFormato(): void {
+  // Feature-detection antes de tocar nada: sin `showModal` no hay trampa de
+  // foco ni fondo inerte, y un diálogo abierto a mano sería peor que no
+  // tenerlo. Mejor dejar el catálogo tal como salió del servidor.
+  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+
+  const tarjetas = document.querySelectorAll<HTMLElement>('[data-grilla-formatos] [data-formato]');
+  tarjetas.forEach((tarjeta) => {
+    try {
+      conectarTarjeta(tarjeta);
+    } catch {
+      // Una tarjeta que no se pudo conectar deja de abrir su detalle; las
+      // otras 26 siguen funcionando.
+    }
+  });
+}
+
+try {
+  iniciarDetalleFormato();
+} catch {
+  // Última red de contención: el catálogo se queda tal como salió del
+  // servidor — 27 tarjetas visibles y filtrables, sin panel de detalle. Ver
+  // el comentario de cabecera.
+}

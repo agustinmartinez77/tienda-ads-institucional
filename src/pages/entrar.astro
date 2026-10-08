@@ -1,0 +1,221 @@
+---
+/**
+ * Pantalla de acceso al sitio mientras vive en el dominio de desarrollo.
+ *
+ * ESTA PAGINA NO SABE CUAL ES EL CODIGO, y es a proposito: guarda en la
+ * cookie `tienda_acceso` lo que la persona escribio, sin compararlo con
+ * nada, y recarga. La comparacion la hace nginx del lado del servidor
+ * (ver el bloque del gate en nginx.conf). Asi el codigo no viaja nunca al
+ * navegador: quien mire el fuente de esta pagina no se lleva nada.
+ *
+ * Como sabe que el codigo estuvo mal: si esta pagina carga y EXISTE una
+ * cookie, es porque nginx la rechazo y devolvio aca — el caso de la cookie
+ * valida nunca llega, nginx lo rebota a `/`. No hace falta query param ni
+ * ningun otro estado.
+ *
+ * Es autocontenida (estilos inline, isotipo inline, tipografia del
+ * sistema) para no depender de ningun asset que nginx tendria que dejar
+ * pasar sin cookie.
+ *
+ * TEMPORAL: se borra entera cuando el sitio salga al dominio definitivo.
+ * Ver la seccion "Gate de acceso" del README.
+ */
+
+// Duplicados de src/components/brand/Isotipo.astro a proposito: importar
+// ese componente arrastraria sus estilos scoped a un CSS externo, que es
+// justo lo que esta pagina no puede tener. Como el archivo entero es
+// temporal, se prefirio la duplicacion antes que refactorizar un
+// componente estable para algo que se va a borrar.
+//
+// Bicolor por regla de marca (mismo criterio que Isotipo.astro): ocho
+// petalos azul institucional y el punto central en coral. El punto central
+// es PUNTAS[1] en el array original (el circulo en 30.24/25.42) — se separa
+// para llevar su propio fill.
+const PETALOS = [
+  'M30.24 34.87C27.94 34.87 26.08 36.73 26.08 39.03L26.08 56.21C26.08 58.51 27.94 60.37 30.24 60.37C32.54 60.37 34.4 58.51 34.4 56.21L34.4 39.03C34.4 36.73 32.54 34.87 30.24 34.87Z',
+  'M16.63 29.58L8.98 29.58C6.68 29.58 4.82 27.72 4.82 25.42C4.82 23.12 6.68 21.26 8.98 21.26L16.63 21.26C18.93 21.26 20.79 23.12 20.79 25.42C20.79 27.72 18.93 29.58 16.63 29.58Z',
+  'M30.24 15.97C27.94 15.97 26.08 14.11 26.08 11.81L26.08 4.16C26.08 1.86 27.94 0 30.24 0C32.54 0 34.4 1.86 34.4 4.16L34.4 11.81C34.4 14.11 32.54 15.97 30.24 15.97Z',
+  'M11.82 48C10.75 48 9.69 47.59 8.87 46.78C7.25 45.16 7.25 42.52 8.87 40.9L17.72 32.09C19.34 30.47 21.98 30.47 23.6 32.09C25.22 33.71 25.22 36.35 23.6 37.97L14.76 46.78C13.94 47.59 12.88 48 11.82 48Z',
+  'M39.8 20.02C38.73 20.02 37.67 19.61 36.86 18.8C35.23 17.18 35.23 14.54 36.86 12.92L45.7 4.11C47.32 2.49 49.96 2.49 51.58 4.11C53.21 5.73 53.21 8.37 51.58 9.99L42.74 18.8C41.92 19.61 40.86 20.02 39.8 20.02Z',
+  'M24.79 15.76C24.78 16.82 24.38 17.88 23.57 18.7C21.94 20.32 19.31 20.32 17.69 18.7L8.88 9.85C7.25 8.23 7.25 5.59 8.88 3.97C10.5 2.35 13.13 2.35 14.76 3.97L23.57 12.81C24.38 13.63 24.78 14.69 24.79 15.76Z',
+  'M39.58 25.47C39.58 23.18 41.44 21.31 43.74 21.31L51.39 21.31C53.69 21.31 55.55 23.18 55.55 25.47C55.55 27.77 53.69 29.63 51.39 29.63L43.74 29.63C41.44 29.63 39.58 27.77 39.58 25.47Z',
+  'M35.53 35.03C35.54 33.96 35.94 32.9 36.75 32.09C38.38 30.46 41.01 30.46 42.63 32.09L51.44 40.93C53.07 42.56 53.07 45.19 51.44 46.81C49.82 48.44 47.19 48.44 45.56 46.81L36.75 37.97C35.94 37.16 35.54 36.09 35.53 35.03Z',
+];
+
+const CENTRO =
+  'M30.24 20.16C27.34 20.16 24.99 22.52 24.99 25.42C24.99 28.32 27.34 30.67 30.24 30.67C33.14 30.67 35.5 28.32 35.5 25.42C35.5 22.52 33.14 20.16 30.24 20.16Z';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Acceso — TiendaAds</title>
+    <style is:inline>
+      :root {
+        --azul: #0047ba;
+        --azul-profundo: #003a99;
+        --azul-tinte: #e8f0fc;
+        --coral-boton: #dd2d38;
+        --coral-boton-hover: #c52832;
+        --tinta: #101828;
+        --gris: #667085;
+        --off-white: #fbfaf8;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: var(--off-white);
+        color: var(--tinta);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+      }
+
+      .tarjeta {
+        width: 100%;
+        max-width: 26rem;
+        background: #fff;
+        border: 1px solid var(--azul-tinte);
+        border-radius: 1rem;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 12px 32px rgb(16 24 40 / 8%);
+        text-align: center;
+      }
+
+      .isotipo { display: block; margin: 0 auto 1.25rem; }
+
+      h1 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.01em; }
+
+      .bajada { margin: 0 0 1.75rem; color: var(--gris); font-size: 0.9375rem; }
+
+      label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 600; text-align: left; }
+
+      input {
+        width: 100%;
+        padding: 0.75rem 0.875rem;
+        font: inherit;
+        color: inherit;
+        background: #fff;
+        border: 1px solid #cdd5e0;
+        border-radius: 0.5rem;
+      }
+
+      input:focus-visible { outline: 3px solid var(--azul); outline-offset: 1px; border-color: var(--azul); }
+
+      button {
+        width: 100%;
+        margin-top: 1rem;
+        padding: 0.8125rem 1rem;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: var(--coral-boton);
+        border: 0;
+        border-radius: 0.5rem;
+        cursor: pointer;
+      }
+
+      button:hover { background: var(--coral-boton-hover); }
+      button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+      .error {
+        margin: 0 0 1rem;
+        padding: 0.75rem 0.875rem;
+        border-radius: 0.5rem;
+        background: #ffe8ea;
+        color: #8c1620;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+
+      .error[hidden] { display: none; }
+
+      .nota { margin: 1.5rem 0 0; font-size: 0.8125rem; color: var(--gris); }
+    </style>
+  </head>
+
+  <body>
+    <main class="tarjeta">
+      <svg class="isotipo" viewBox="0 0 60.37 60.37" width="40" height="40" aria-hidden="true" focusable="false">
+        {PETALOS.map((d) => <path d={d} fill="#0047BA" />)}
+        <path d={CENTRO} fill="#F6323E" />
+      </svg>
+
+      <h1>Sitio en revisión</h1>
+      <p class="bajada">Todavía no es público. Ingresá el código de acceso para verlo.</p>
+
+      <p class="error" id="error" hidden role="alert">
+        Ese código no es correcto. Revisá que no haya quedado un espacio de más al copiarlo.
+      </p>
+
+      <form id="form-acceso" novalidate>
+        <label for="codigo">Código de acceso</label>
+        <input
+          id="codigo"
+          name="codigo"
+          type="password"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          required
+        />
+        <button type="submit">Entrar</button>
+      </form>
+
+      <noscript>
+        <p class="nota">Esta pantalla necesita JavaScript para funcionar.</p>
+      </noscript>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var COOKIE = 'tienda_acceso';
+        var form = document.getElementById('form-acceso');
+        var campo = document.getElementById('codigo');
+        var error = document.getElementById('error');
+
+        function hayCookie() {
+          return document.cookie.split('; ').some(function (c) {
+            return c.indexOf(COOKIE + '=') === 0;
+          });
+        }
+
+        // Si llegamos aca CON cookie, nginx la rechazo: el codigo estaba
+        // mal. El caso de cookie valida no llega nunca (nginx rebota a /).
+        if (hayCookie()) {
+          error.hidden = false;
+          document.cookie = COOKIE + '=; path=/; max-age=0';
+        }
+
+        campo.focus();
+
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+
+          var valor = campo.value.trim();
+          if (!valor) return;
+
+          // Secure solo bajo https: si fuera incondicional, el navegador
+          // descartaria la cookie en http://localhost y no se podria
+          // probar el gate contra el container local.
+          var seguro = location.protocol === 'https:' ? '; Secure' : '';
+
+          document.cookie =
+            COOKIE + '=' + encodeURIComponent(valor) +
+            '; path=/; max-age=2592000; SameSite=Lax' + seguro;
+
+          location.href = '/';
+        });
+      })();
+    </script>
+  </body>
+</html>

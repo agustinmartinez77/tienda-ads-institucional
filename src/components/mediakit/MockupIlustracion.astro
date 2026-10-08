@@ -1,0 +1,132 @@
+---
+/**
+ * Mockup de los 6 formatos que `formatos.ts` marca como
+ * `mockup.tipo: 'ilustracion'`: los 5 de comunicación directa (push, e-mail,
+ * flyers, sampling, bolsas) y la Plataforma de Data. Para ninguno de los 6
+ * hay una foto del soporte en el deck que sirva como mockup de ubicación, así
+ * que se dibujan: SVG plano, sin bitmaps, sin texto adentro (ilegible al
+ * tamaño al que se renderizan) y con el mismo `ResaltadoZona` que los otros
+ * 21 formatos, para que el tratamiento del resaltado sea idéntico en los 27.
+ *
+ * Las escenas (`ESCENAS`) viven en `src/data/mockups.ts`, junto a `MOCKUPS`,
+ * y no acá (fix ronda 1 de la revisión de Task 11: `src/lib/` es para
+ * utilidades angostas, no para tablas de datos). Son la misma clase de dato
+ * que `MOCKUPS` —cómo se dibuja el mockup, no el catálogo del cliente— y
+ * moverlas junto con `zonaDe()` no le hace perder nada a la localidad entre
+ * las coordenadas de cada escena y la zona que le corresponde: las dos
+ * siguen viviendo una al lado de la otra, solo que en el otro archivo.
+ *
+ * No usa `MockupDashboard.astro` para la Plataforma de Data, aunque exista y
+ * dibuje justo eso: es una decisión de este componente, no una limitación
+ * heredada. `MockupDashboard` anima sus barras con `<Revelar>`, que depende
+ * de un IntersectionObserver — dentro de un `<dialog>` cerrado (`display:
+ * none`) eso no intersecta nunca por sí solo. **Esa limitación general ya
+ * está resuelta** (Task 13, `src/scripts/revelar.ts:43-67`): un
+ * `MutationObserver` por `<dialog>` marca `.visible` a mano en cuanto el
+ * diálogo gana el atributo `open`, sin esperar al IntersectionObserver.
+ * Cualquier `<Revelar>` dentro de un diálogo hoy funcionaría bien. Se sigue
+ * dibujando la escena a mano en vez de reutilizar `MockupDashboard` porque
+ * este componente cubre 6 formatos sin foto real (5 SVG de escena +
+ * Plataforma de Data) con el mismo `ResaltadoZona` y el mismo criterio de
+ * "sin texto adentro, ilegible al tamaño servido" — no por la trampa del
+ * `<dialog>`.
+ *
+ * `role="img"` + `aria-label` en el `<svg>`: es el equivalente del `alt` de
+ * los otros dos mockups. El contenido interno va `aria-hidden`.
+ */
+import ResaltadoZona from './ResaltadoZona.astro';
+import { ESCENAS } from '../../data/mockups';
+
+interface Props {
+  id: string;
+  nombre: string;
+}
+
+const { id, nombre } = Astro.props;
+const escena = ESCENAS[id];
+---
+
+{
+  escena && (
+    <div class="ilustracion">
+      <svg viewBox="0 0 200 150" role="img" aria-label={`${nombre}. ${escena.descripcion}`}>
+        <g aria-hidden="true">
+          {escena.formas.map((forma) =>
+            'r' in forma ? (
+              <rect
+                x={forma.r[0]}
+                y={forma.r[1]}
+                width={forma.r[2]}
+                height={forma.r[3]}
+                rx={forma.rx ?? 0}
+                class:list={[forma.f, forma.s]}
+              />
+            ) : (
+              <path d={forma.p} class:list={[forma.f, forma.s]} />
+            )
+          )}
+        </g>
+      </svg>
+      <ResaltadoZona zona={escena.zona} pieza={escena.pieza} />
+    </div>
+  )
+}
+
+<style>
+  .ilustracion {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    margin-inline: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 1rem;
+    border: 1px solid var(--color-azul-tinte);
+    background-color: #fff;
+    box-shadow: 0 14px 28px rgba(16, 24, 40, 0.1);
+    overflow: hidden;
+  }
+
+  .ilustracion svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .blanco {
+    fill: #fff;
+  }
+
+  .tinte {
+    fill: var(--color-azul-tinte);
+  }
+
+  .azul {
+    fill: var(--color-azul-medio);
+  }
+
+  .coral {
+    fill: var(--color-coral);
+  }
+
+  .trazo-lleno {
+    fill: var(--color-azul-gris);
+  }
+
+  .trazo {
+    fill: none;
+    stroke: var(--color-azul-gris);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* Un `<rect>` con relleno Y trazo necesita las dos declaraciones: la clase
+     `.trazo` pone `fill: none`, así que el orden de las clases en el SVG no
+     alcanza. Estas reglas combinadas ganan por especificidad. */
+  .blanco.trazo {
+    fill: #fff;
+  }
+
+  .tinte.trazo {
+    fill: var(--color-azul-tinte);
+  }
+</style>

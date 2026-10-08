@@ -1,0 +1,57 @@
+---
+/**
+ * Número que cuenta de 0 al valor final al entrar en pantalla, una sola
+ * vez. La lógica vive en contador.ts, que actúa sobre [data-contador].
+ *
+ * El span animado ya renderiza el valor final formateado: sin JavaScript
+ * (o con prefers-reduced-motion) el número correcto se ve igual, quieto.
+ * Prefijo y sufijo quedan fuera del span, así el script solo reescribe
+ * el número.
+ *
+ * El número y la etiqueta se envuelven en un único contenedor
+ * (`.cifra-grupo`, `display: flow-root` para que sea un bloque real, no
+ * `display: contents`): sin ese contenedor, los dos <p> son hermanos
+ * sueltos, y cualquier consumidor que ponga varias <Cifra /> directas
+ * dentro de un flex/grid los trata como ítems independientes — un número
+ * puede envolver a una fila y su etiqueta a la siguiente. Hallazgo real
+ * de la Task 6 (banda de cifras del Hero a 768px). El contrato de props
+ * no cambia.
+ *
+ * Convención para quien agrupe varias <Cifra />: usar `flex flex-wrap`,
+ * nunca `grid-cols-N` de ancho fijo. Un número de 10 dígitos excede el
+ * min-content de una pista angosta y desborda — redescubierto de forma
+ * independiente por el Hero, Nosotros y Audiencias (esta última con siete
+ * cifras en una sola grilla); anotado acá para que un cuarto consumidor
+ * no lo vuelva a pisar.
+ */
+interface Props {
+  valor: number;
+  sufijo?: string;
+  prefijo?: string;
+  etiqueta: string;
+  decimales?: number;
+}
+
+const { valor, sufijo = '', prefijo = '', etiqueta, decimales = 0 } = Astro.props;
+
+const valorFormateado = new Intl.NumberFormat('es-UY', {
+  minimumFractionDigits: decimales,
+  maximumFractionDigits: decimales,
+}).format(valor);
+---
+
+<div class="cifra-grupo">
+  <p class="font-display text-3xl text-tinta">{prefijo}<span
+      class="cifra"
+      data-contador
+      data-valor={valor}
+      data-decimales={decimales}
+    >{valorFormateado}</span>{sufijo}</p>
+  <p class="font-cuerpo text-sm text-gris">{etiqueta}</p>
+</div>
+
+<style>
+  .cifra-grupo {
+    display: flow-root;
+  }
+</style>

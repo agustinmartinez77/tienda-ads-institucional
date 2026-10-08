@@ -1,0 +1,91 @@
+---
+/**
+ * Envoltorio de animación de entrada al hacer scroll. Anima cualquier
+ * contenido (opacidad + transform) cuando entra al viewport, una sola vez.
+ * La lógica vive en revelar.ts, que actúa sobre [data-revelar].
+ *
+ * El estado inicial oculto solo se aplica bajo el marcador `html.js`
+ * (agregado por un script inline en Base.astro antes del primer paint):
+ * así, sin JavaScript, el contenido se ve directamente en su estado final
+ * y nunca queda invisible.
+ *
+ * `sinMovimiento` (opcional, aditivo): suprime la opacidad/transform propios
+ * de este wrapper — queda siempre visible y quieto — sin tocar el
+ * IntersectionObserver de revelar.ts, que le sigue agregando `.visible` al
+ * entrar en viewport igual que a cualquier otro `[data-revelar]`. Sirve para
+ * usar el wrapper solo como disparador de una animación hija (ver
+ * `Hero.astro`, stagger por palabra del `<h1>`), sin que el wrapper sume su
+ * propio movimiento y se lea como dos animaciones desconectadas. Quien no
+ * pase la prop ve exactamente el mismo comportamiento que antes.
+ */
+interface Props {
+  retraso?: number;
+  desde?: 'abajo' | 'izquierda' | 'derecha' | 'escala';
+  sinMovimiento?: boolean;
+}
+
+const { retraso = 0, desde = 'abajo', sinMovimiento = false } = Astro.props;
+---
+
+<div
+  data-revelar
+  data-desde={desde}
+  data-sin-movimiento={sinMovimiento ? true : undefined}
+  style={`--retraso: ${retraso}ms`}
+>
+  <slot />
+</div>
+
+<style>
+  [data-revelar] {
+    transition:
+      opacity 0.6s ease-out var(--retraso, 0ms),
+      transform 0.6s ease-out var(--retraso, 0ms);
+  }
+
+  :global(html.js) [data-revelar][data-desde='abajo'] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  :global(html.js) [data-revelar][data-desde='izquierda'] {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+
+  :global(html.js) [data-revelar][data-desde='derecha'] {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  :global(html.js) [data-revelar][data-desde='escala'] {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  /* Especificidad igual a las reglas de arriba (misma cantidad de
+     selectores de clase/atributo + el tipo `html`): al declararse después
+     en la hoja, gana el estado visible una vez agregada la clase. */
+  :global(html.js) [data-revelar].visible {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+
+  /* `sinMovimiento`: misma especificidad que las reglas de arriba
+     (html.js + dos selectores de atributo/clase); al ir después en la
+     hoja, gana tanto sobre el estado oculto inicial como sobre `.visible`,
+     así que el wrapper queda siempre en su estado final, se le agregue o
+     no la clase `.visible`. */
+  :global(html.js) [data-revelar][data-sin-movimiento] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) [data-revelar] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>

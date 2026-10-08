@@ -1,0 +1,204 @@
+---
+/**
+ * Desglose por formato del caso Avanti — Step 3 del brief. Tabla real (no
+ * una grilla de `<div>` disfrazada): `<th scope="col">` en el encabezado y
+ * `<th scope="row">` en cada formato y en el total, así un lector de
+ * pantalla anuncia la fila completa al recorrer cualquier celda.
+ *
+ * Los datos entran ya resueltos (`desglose` + los tres totales) y salen de
+ * `casos.ts` en el llamador: este componente no tipea ningún número propio,
+ * solo lee y formatea. El orden "descendente por impresiones" que pide el
+ * brief se arma acá con `[...desglose].sort(...)` — una copia, nunca
+ * `desglose.sort(...)` in place, que mutaría el array compartido de
+ * `casos.ts` para cualquier otro consumidor (el arnés de la Task 8 ya usaba
+ * este mismo array sin copiar).
+ *
+ * El insight ("First Position aportó el 61% de los clicks con menos de un
+ * tercio de las impresiones") se calcula acá, no se tipea: busca la fila por
+ * nombre y computa los dos porcentajes contra los totales recibidos, así
+ * nunca puede quedar desincronizado de `casos.ts`.
+ *
+ * Filas con reveal escalonado (80ms), mismo patrón que `MiniBarras.astro`:
+ * un solo `Revelar` envolviendo la tabla (con `sinMovimiento`, para no sumar
+ * su propio desplazamiento) y el `.visible` de ese wrapper dispara la
+ * transición de cada `<tr>` vía `--retraso`.
+ */
+import Revelar from '../motion/Revelar.astro';
+import type { DesgloseFormato } from '../../data/tipos';
+
+interface Props {
+  desglose: DesgloseFormato[];
+  totalImpresiones: number;
+  totalClicks: number;
+  totalCtr: number;
+}
+
+const { desglose, totalImpresiones, totalClicks, totalCtr } = Astro.props;
+
+const ordenado = [...desglose].sort((a, b) => b.impresiones - a.impresiones);
+
+const numero = new Intl.NumberFormat('es-UY');
+const ctrTexto = (valor: number) =>
+  `${new Intl.NumberFormat('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(valor)}%`;
+
+const firstPosition = desglose.find((f) => f.formato.includes('First Position'));
+const pctClicksFirstPosition = firstPosition
+  ? Math.round((firstPosition.clicks / totalClicks) * 100)
+  : null;
+---
+
+<div>
+  <h4 class="font-display text-xl text-tinta">Desglose por formato</h4>
+
+  <Revelar sinMovimiento>
+    <div class="tabla-desglose mt-6">
+      <table>
+        <caption class="visualmente-oculto">
+          Impresiones, clicks y CTR por formato, campaña Avanti — Doble Bolsa, ordenados de mayor a
+          menor por impresiones.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Formato</th>
+            <th scope="col">Impresiones</th>
+            <th scope="col">Clicks</th>
+            <th scope="col">CTR</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ordenado.map((f, i) => (
+              <tr style={`--retraso:${i * 80}ms`} class:list={{ 'fila-destacada': f === firstPosition }}>
+                <th scope="row">{f.formato}</th>
+                <td>{numero.format(f.impresiones)}</td>
+                <td>{numero.format(f.clicks)}</td>
+                <td>{ctrTexto(f.ctr)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr style={`--retraso:${ordenado.length * 80}ms`}>
+            <th scope="row">Total</th>
+            <td>{numero.format(totalImpresiones)}</td>
+            <td>{numero.format(totalClicks)}</td>
+            <td>{ctrTexto(totalCtr)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </Revelar>
+
+  {
+    pctClicksFirstPosition !== null && (
+      <p class="mt-6 max-w-2xl font-cuerpo text-gris">
+        El mix combinó formatos de alcance masivo con formatos de alta intención: First Position
+        aportó el <strong class="destacado">{pctClicksFirstPosition}%</strong> de los clicks con
+        menos de un tercio de las impresiones.
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .tabla-desglose {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 32rem;
+    border-collapse: collapse;
+    font-family: var(--font-cuerpo);
+    font-size: 0.9rem;
+  }
+
+  caption {
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-azul-tinte);
+  }
+
+  thead th {
+    color: var(--color-gris);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  tbody th {
+    color: var(--color-tinta);
+    font-weight: 500;
+  }
+
+  td {
+    color: var(--color-tinta);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  thead th:not(:first-child) {
+    text-align: right;
+  }
+
+  tfoot th,
+  tfoot td {
+    border-bottom: none;
+    border-top: 2px solid var(--color-azul);
+    font-weight: 700;
+  }
+
+  .fila-destacada th,
+  .fila-destacada td {
+    background-color: var(--color-coral-tinte);
+  }
+
+  .destacado {
+    background-color: var(--color-coral-tinte);
+    color: var(--color-tinta);
+    padding: 0 0.2em;
+    border-radius: 0.25em;
+  }
+
+  tbody tr,
+  tfoot tr {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s ease-out var(--retraso, 0ms),
+      transform 0.5s ease-out var(--retraso, 0ms);
+  }
+
+  :global(html.js) tbody tr,
+  :global(html.js) tfoot tr {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  /* El ancestro entero va adentro de :global() (no solo `html.js`): `tbody`
+     y `tr` los renderiza este mismo componente, pero `[data-revelar]` y
+     `.visible` son de `Revelar.astro`. Si quedaran afuera del `:global()`,
+     Astro les agrega el hash de ESTE componente y la regla queda muerta —
+     el wrapper de Revelar nunca tiene ese hash. Regla ya documentada en
+     `LineaGiroYTD.astro`/`MiniBarras.astro`; acá se había escrito al revés
+     (bug real, encontrado al verificar en mobile: las filas quedaban en
+     opacity:0 para siempre con JavaScript activado). */
+  :global(html.js [data-revelar].visible) tbody tr,
+  :global(html.js [data-revelar].visible) tfoot tr {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    tbody tr,
+    tfoot tr {
+      transition: none !important;
+    }
+  }
+</style>

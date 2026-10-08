@@ -1,0 +1,118 @@
+---
+/**
+ * Footer: fondo azul de marca, logo blanco, links a las secciones (mismas
+ * anclas que el Nav), link a Tienda Inglesa, espacio para redes y
+ * copyright. Los campos de contacto de `sitio.ts` están deliberadamente
+ * `undefined` hasta que el cliente los pase (ver TODO ahí mismo) — acá se
+ * renderizan solo si existen, nunca como bullet vacío ni como el string
+ * "undefined". No inventar datos de contacto.
+ */
+import Logo from '../brand/Logo.astro';
+import { navegacion } from '../../data/navegacion';
+import { sitio, contacto } from '../../data/sitio';
+
+const anio = new Date().getFullYear();
+
+const hayDatosDeContacto = Boolean(
+  contacto.telefono || contacto.direccion || contacto.email
+);
+const hayColumnaContacto = Boolean(
+  contacto.urlTiendaInglesa || hayDatosDeContacto || contacto.redes.length > 0
+);
+---
+
+<footer class="bg-azul px-4 py-16 text-white sm:px-6">
+  <div class="mx-auto flex max-w-6xl flex-col gap-12">
+    <div class="flex flex-col gap-10 md:flex-row md:justify-between">
+      <div class="flex max-w-sm flex-col gap-4">
+        <Logo variante="blanco" alto={30} />
+        <p class="font-cuerpo text-sm text-white/80">{sitio.descripcion}</p>
+      </div>
+
+      <nav aria-label="Enlaces del footer" class="flex flex-col gap-3">
+        <p class="font-cuerpo text-xs font-semibold uppercase tracking-wide text-white/80">
+          Secciones
+        </p>
+        <ul class="flex flex-col gap-2">
+          {
+            navegacion.map((item) => (
+              <li>
+                <a
+                  href={item.ancla}
+                  class="font-cuerpo text-sm text-white/90 hover:text-white"
+                >
+                  {item.etiqueta}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      {
+        hayColumnaContacto && (
+          <div class="flex flex-col gap-3">
+            <p class="font-cuerpo text-xs font-semibold uppercase tracking-wide text-white/80">
+              Contacto
+            </p>
+
+            {contacto.urlTiendaInglesa && (
+              <a
+                href={contacto.urlTiendaInglesa}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-cuerpo text-sm text-white/90 hover:text-white"
+              >
+                Tienda Inglesa
+              </a>
+            )}
+
+            {hayDatosDeContacto && (
+              <ul class="flex flex-col gap-2">
+                {contacto.telefono && (
+                  <li class="font-cuerpo text-sm text-white/90">{contacto.telefono}</li>
+                )}
+                {contacto.direccion && (
+                  <li class="font-cuerpo text-sm text-white/90">{contacto.direccion}</li>
+                )}
+                {contacto.email && (
+                  <li>
+                    <a
+                      href={`mailto:${contacto.email}`}
+                      class="font-cuerpo text-sm text-white/90 hover:text-white"
+                    >
+                      {contacto.email}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
+
+            {contacto.redes.length > 0 && (
+              <ul class="flex gap-4">
+                {contacto.redes.map((red) => (
+                  <li>
+                    <a
+                      href={red.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-cuerpo text-sm text-white/90 hover:text-white"
+                    >
+                      {red.nombre}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      }
+    </div>
+
+    <!-- TODO cliente: redes, dirección, teléfono de contacto comercial -->
+
+    <p class="border-t border-white/20 pt-6 font-cuerpo text-xs text-white/70">
+      © {anio} {sitio.nombre}. Todos los derechos reservados.
+    </p>
+  </div>
+</footer>

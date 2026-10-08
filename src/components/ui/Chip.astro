@@ -1,0 +1,56 @@
+---
+/**
+ * Chip / etiqueta pequeña. Contrato tomado del plan (Task 10, Step 2, ya
+ * documentado ahí): tres variantes, para que el primer consumidor
+ * (Audiencias, acá) y el siguiente (el catálogo del Media Kit) compartan
+ * la misma pieza sin retocarla.
+ *
+ *  - `funnel`: fondo coral tinte (#FFE8EA), texto tinta. El coral queda
+ *    como acento de fondo, nunca como color de texto — así el chip no
+ *    depende del piso de "coral solo en texto grande".
+ *  - `canal`: fondo azul tinte (#E8F0FC), texto azul.
+ *  - `resultado`: outline (borde azul, fondo transparente), texto tinta.
+ *
+ * Sin prop de tamaño ni de ícono: si un consumidor futuro necesita más,
+ * se agrega ahí, no acá por adelantado.
+ */
+interface Props {
+  variante?: 'funnel' | 'canal' | 'resultado';
+}
+
+const { variante = 'canal' } = Astro.props;
+---
+
+<span class:list={['chip', `chip-${variante}`]}>
+  <slot />
+</span>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-family: var(--font-cuerpo);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    border: 1.5px solid transparent;
+  }
+
+  .chip-funnel {
+    background-color: var(--color-coral-tinte);
+    color: var(--color-tinta);
+  }
+
+  .chip-canal {
+    background-color: var(--color-azul-tinte);
+    color: var(--color-azul);
+  }
+
+  .chip-resultado {
+    background-color: transparent;
+    border-color: var(--color-azul);
+    color: var(--color-tinta);
+  }
+</style>

@@ -1,0 +1,199 @@
+---
+/**
+ * Formulario de contacto: Nombre, Marca, E-mail, Objetivo o comentario.
+ * Envía por Web3Forms (spec, sección "6. Empezá a anunciar"). Toda la
+ * interacción (validación, estados, fetch, precarga desde el Media Kit)
+ * vive en `src/scripts/formulario.ts` — este componente es markup puro,
+ * sin `<script>` inline (regla del proyecto, ver el comentario de
+ * `index.astro`). Cada campo es un `<CampoFormulario>` (ver ese archivo).
+ *
+ * La sección entera (`Contacto.astro`) va sobre fondo azul; este
+ * formulario vive dentro de una "isla clara" (`.formulario-contacto`,
+ * mismo patrón que `.tarjeta-clara` en `Resultados.astro`) para que los
+ * campos, las etiquetas y los mensajes de error tengan fondo claro: así
+ * ningún texto de acá necesita medirse contra azul.
+ *
+ * La clave de Web3Forms sale de `PUBLIC_WEB3FORMS_KEY` (nunca hardcodeada,
+ * ver `.env.example` y el README). Si falta, no se oculta el formulario —
+ * fallar cerrado sería peor en un sitio de generación de leads — se le
+ * suma un aviso pensado para quien lo despliegue, y el envío real
+ * simplemente le va a fallar a Web3Forms del otro lado (mismo camino que
+ * cualquier otro error de red: lo cubre el estado "error" de
+ * `formulario.ts`, sin lógica extra acá).
+ *
+ * `novalidate`: apaga la validación nativa del navegador (que dispara
+ * ANTES del evento `submit` y bloquearía que `formulario.ts` llegue a
+ * mostrar sus propios mensajes en español). `required`/`type="email"`
+ * quedan igual en el HTML (ver CampoFormulario.astro): documentan la
+ * restricción y son la única validación que queda si el script no llega a
+ * correr (fallback nativo, ver comentario de cabecera de `formulario.ts`).
+ *
+ * El honeypot `botcheck` NO usa `type="hidden"` (los bots lo ignoran a
+ * propósito) ni `display:none`/`visibility:hidden` (algunos bots también
+ * saltean esos). Se oculta posicionándolo fuera de pantalla con CSS —
+ * sigue "visible" para un bot simple que no evalúa estilos — y se saca del
+ * flujo de accesibilidad con `aria-hidden="true"` en el contenedor más
+ * `tabindex="-1"` en el input: ningún usuario real, con mouse, teclado o
+ * lector de pantalla, llega a encontrarlo.
+ */
+import Boton from '../ui/Boton.astro';
+import Isotipo from '../brand/Isotipo.astro';
+import CampoFormulario from './CampoFormulario.astro';
+
+const claveWeb3Forms = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const hayClave = claveWeb3Forms.length > 0;
+
+const ASUNTO = 'Nueva consulta desde el sitio de TiendaAds';
+const REMITENTE = 'Formulario de contacto — TiendaAds';
+---
+
+<div class="formulario-contacto" data-formulario-contacto>
+  {
+    !hayClave && (
+      <p class="aviso-clave" data-aviso-clave>
+        <strong>Aviso para desarrollo:</strong> falta configurar la variable de entorno{' '}
+        <code>PUBLIC_WEB3FORMS_KEY</code>. El envío real todavía no va a funcionar — instrucciones en
+        el README.
+      </p>
+    )
+  }
+
+  <form
+    data-form-contacto
+    action="https://api.web3forms.com/submit"
+    method="POST"
+    novalidate
+    aria-busy="false"
+  >
+    <input type="hidden" name="access_key" value={claveWeb3Forms} />
+    <input type="hidden" name="subject" value={ASUNTO} />
+    <input type="hidden" name="from_name" value={REMITENTE} />
+
+    <div class="campo-honeypot" aria-hidden="true">
+      <label for="contacto-botcheck">Dejar en blanco</label>
+      <input type="text" id="contacto-botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <CampoFormulario id="contacto-nombre" name="nombre" etiqueta="Nombre" autocompletar="name" />
+    <CampoFormulario
+      id="contacto-marca"
+      name="marca"
+      etiqueta="Marca"
+      autocompletar="organization"
+    />
+    <CampoFormulario
+      id="contacto-email"
+      name="email"
+      etiqueta="E-mail"
+      tipo="email"
+      autocompletar="email"
+    />
+    <CampoFormulario
+      id="contacto-comentario"
+      name="comentario"
+      etiqueta="Objetivo o comentario"
+      autocompletar="off"
+      multilinea
+    />
+
+    <div class="formulario-acciones">
+      <Boton variante="primario" tipo="submit">
+        <span data-boton-texto>Enviar consulta</span>
+        <span class="boton-spinner" data-boton-spinner hidden>
+          <Isotipo tamano={18} variante="blanco" girando />
+        </span>
+      </Boton>
+    </div>
+  </form>
+
+  <div class="resultado-envio font-cuerpo" data-resultado-envio aria-live="polite"></div>
+</div>
+
+<style>
+  .formulario-contacto {
+    padding: 1.75rem 1.25rem;
+    border-radius: 1.5rem;
+    background-color: var(--color-off-white);
+  }
+
+  @media (min-width: 640px) {
+    .formulario-contacto {
+      padding: 2.5rem;
+    }
+  }
+
+  /* Tinta (#101828) sobre off-white: 17.01:1 — el mismo par que usa el
+     resto del sitio para texto de apoyo, medido en el README. */
+  .aviso-clave {
+    margin-bottom: 1.5rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    border: 1.5px dashed var(--color-azul-gris);
+    background-color: #fff;
+    color: var(--color-tinta);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .aviso-clave code {
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.3rem;
+    background-color: var(--color-azul-tinte);
+    font-size: 0.75rem;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  /* Honeypot: fuera de pantalla con posición absoluta (nunca
+     `display:none` ni `visibility:hidden`, que muchos bots evitan
+     rellenar), y `aria-hidden` en el contenedor + `tabindex="-1"` en el
+     input lo sacan del árbol de accesibilidad y del orden de tabulación. */
+  .campo-honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    left: -9999px;
+    top: -9999px;
+  }
+
+  .formulario-acciones {
+    margin-top: 0.25rem;
+  }
+
+  .boton-spinner {
+    display: inline-flex;
+    margin-left: 0.6rem;
+  }
+
+  .resultado-envio:empty {
+    display: none;
+  }
+
+  .resultado-envio:not(:empty) {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background-color: #fff;
+    color: var(--color-tinta);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  /* Estado de éxito: el `<form>` se reemplaza por esto (ver `mostrarExito`
+     en formulario.ts), así que se le da más presencia que a un texto de
+     error o de "enviando". Azul de marca sobre blanco: 8.04:1. */
+  .resultado-envio :global(.resultado-titulo) {
+    margin-bottom: 0.5rem;
+    color: var(--color-azul);
+    font-size: 1.375rem;
+  }
+
+  .resultado-envio :global(.resultado-titulo:focus-visible) {
+    outline-offset: 4px;
+  }
+</style>

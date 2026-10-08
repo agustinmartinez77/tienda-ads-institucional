@@ -1,0 +1,113 @@
+---
+/**
+ * Tarjeta de un pilar de "Por qué pautar en Tienda Ads" (Nosotros.astro).
+ * Título + desarrollo + un ícono SVG dibujado a mano por pilar (nada de
+ * librería de íconos ni emoji: cada `<path>`/`<circle>`/`<line>` de abajo
+ * está trazado a propósito para este sitio).
+ *
+ * Hover: la tarjeta se levanta y rota (-1.5°) y el ícono reacciona con su
+ * propio giro/escala — únicamente `transform`, con override explícito de
+ * `prefers-reduced-motion` que solo apaga la transición (el estado final
+ * sigue siendo alcanzable con el mouse, igual que en Boton.astro).
+ */
+interface Props {
+  titulo: string;
+  desarrollo: string;
+  icono: 'mindset' | 'data' | 'posicion' | 'premium';
+}
+
+const { titulo, desarrollo, icono } = Astro.props;
+
+const ATRIBUTOS_ICONO = {
+  viewBox: '0 0 48 48',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2.2',
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+} as const;
+---
+
+<article class="tarjeta-pilar">
+  <span class="icono-pilar text-azul" aria-hidden="true">
+    {
+      icono === 'mindset' && (
+        <svg {...ATRIBUTOS_ICONO}>
+          <circle cx="21" cy="24" r="15" />
+          <circle cx="21" cy="24" r="8" />
+          <circle cx="21" cy="24" r="1.8" fill="currentColor" stroke="none" />
+          <path d="M44 5L28 21" />
+          <path d="M44 5L36 6.5M44 5L42.5 13" />
+        </svg>
+      )
+    }
+    {
+      icono === 'data' && (
+        <svg {...ATRIBUTOS_ICONO}>
+          <circle cx="24" cy="24" r="17" stroke-dasharray="3 4" />
+          <circle cx="24" cy="24" r="11" />
+          <line x1="24" y1="24" x2="24" y2="15" />
+          <line x1="24" y1="24" x2="30" y2="27" />
+          <circle cx="24" cy="24" r="2" fill="currentColor" stroke="none" />
+        </svg>
+      )
+    }
+    {
+      icono === 'posicion' && (
+        <svg {...ATRIBUTOS_ICONO}>
+          <rect x="7" y="30" width="7" height="11" />
+          <rect x="18.5" y="21" width="7" height="20" />
+          <rect x="30" y="10" width="7" height="31" />
+          <line x1="33.5" y1="10" x2="33.5" y2="3" />
+          <path d="M33.5 3L43 6.5L33.5 10Z" fill="currentColor" />
+        </svg>
+      )
+    }
+    {
+      icono === 'premium' && (
+        <svg {...ATRIBUTOS_ICONO}>
+          <path d="M24 5L38 11V22C38 32 32 39 24 43C16 39 10 32 10 22V11Z" />
+          <path d="M16.5 23.5L21.5 28.5L31.5 17.5" />
+        </svg>
+      )
+    }
+  </span>
+  <h3 class="mt-5 font-display text-xl text-tinta">{titulo}</h3>
+  <p class="mt-2 font-cuerpo text-[0.95rem] leading-relaxed text-gris">{desarrollo}</p>
+</article>
+
+<style>
+  .tarjeta-pilar {
+    height: 100%;
+    border-radius: 1.25rem;
+    background-color: #fff;
+    border: 1px solid var(--color-azul-tinte);
+    padding: 1.75rem;
+    transition: transform 0.3s ease-out;
+  }
+
+  .tarjeta-pilar:hover {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+
+  .icono-pilar {
+    display: inline-flex;
+  }
+
+  .icono-pilar :global(svg) {
+    width: 40px;
+    height: 40px;
+    transition: transform 0.3s ease-out;
+  }
+
+  .tarjeta-pilar:hover .icono-pilar :global(svg) {
+    transform: rotate(8deg) scale(1.08);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta-pilar,
+    .icono-pilar :global(svg) {
+      transition: none;
+    }
+  }
+</style>

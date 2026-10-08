@@ -1,0 +1,100 @@
+---
+/**
+ * Evidencia visual del caso Avanti — Step 4 del brief: dos capturas reales
+ * del reporte de campaña, mostrando el aviso "Nuevos Ravioles Avanti" en su
+ * ubicación real dentro del sitio de Tienda Inglesa. "Valen más que una
+ * gráfica sola" (brief dixit), así que van aparte de `DesgloseAvanti` y de
+ * `LineaGiroYTD`, no en lugar de ellas.
+ *
+ * Origen: `resources/Avanti Reporte de campaña Doble Bolsa- Jun 26.pptx.pdf`,
+ * páginas 8 y 9 del render de `tools/extraer-assets.py`, recortadas por
+ * `tools/curar-casos.py` a `public/img/casos/`. Se eligieron estas dos (de
+ * las cuatro páginas con captura real: Brand Shelf Home, Banner Home Slider,
+ * Banner Home Fijo y Search) porque son las únicas sin ningún producto de un
+ * tercero en el encuadre — Banner Home Fijo trae Lysoform y Mr. Músculo en
+ * la góndola de arriba, Search trae competidores de Avanti en la lista de
+ * marcas del filtro. Detalle completo en el README, sección de marcas de
+ * terceros.
+ *
+ * Dimensiones fijas (evitan CLS) y `loading="lazy"`: esta sección está muy
+ * por debajo del pliegue.
+ */
+import { normalizarBase } from '../../lib/base';
+
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+
+const EVIDENCIAS = [
+  {
+    archivo: 'avanti-brand-shelf-home',
+    ancho: 640,
+    alto: 361,
+    alt:
+      'Captura del sitio de Tienda Inglesa: el Brand Shelf Home de "Nuevos Ravioles Avanti", ' +
+      'resaltado con un recuadro rojo, con la fila de productos Avanti debajo del banner.',
+    pie: 'Brand Shelf Home, en el Home de Tienda Inglesa',
+  },
+  {
+    archivo: 'avanti-banner-home-slider',
+    ancho: 640,
+    alto: 223,
+    alt:
+      'Captura del sitio de Tienda Inglesa: el Banner Home Slider de "Nuevos Ravioles Avanti", ' +
+      'resaltado con un recuadro rojo, en el carrusel superior del Home.',
+    pie: 'Banner Home Slider, en el Home de Tienda Inglesa',
+  },
+];
+---
+
+<div>
+  <h4 class="font-display text-xl text-tinta">Evidencia visual</h4>
+  <div class="evidencia-grid mt-6 grid gap-6">
+    {
+      EVIDENCIAS.map((e) => {
+        const src1x = `${raiz}img/casos/${e.archivo}.webp`;
+        const src2x = `${raiz}img/casos/${e.archivo}@2x.webp`;
+        return (
+          <figure class="tarjeta-evidencia">
+            <img
+              src={src1x}
+              srcset={`${src1x} 1x, ${src2x} 2x`}
+              width={e.ancho}
+              height={e.alto}
+              alt={e.alt}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="font-cuerpo text-sm text-gris">{e.pie}</figcaption>
+          </figure>
+        );
+      })
+    }
+  </div>
+</div>
+
+<style>
+  .evidencia-grid {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 700px) {
+    .evidencia-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .tarjeta-evidencia {
+    margin: 0;
+  }
+
+  .tarjeta-evidencia img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-azul-tinte);
+  }
+
+  .tarjeta-evidencia figcaption {
+    margin-top: 0.6rem;
+  }
+</style>

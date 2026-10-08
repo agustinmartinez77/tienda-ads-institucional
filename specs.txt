@@ -1,0 +1,23 @@
+# Sitio Web TiendaAds
+
+El objetivo es crear un sitio web estatico para TiendaAds.
+
+En la carpeta recursos vas a encontrar:
+- Draft de contenido del sitio - aca entiendo que lo importante
+es la estructura general y luego los textos se pueden usar como ejemplo, si bien luego se iran mejorando
+- manual de marca - esto es importante para aplicar en el disenho.
+- Presentación para proveedores: información relevante en cuanto a contenidos - esto lo podemos usar para inspirarnos
+en cuanto a contenido a presentar
+- Reporte de resultados - tambien a modo de ejemplo para generar contenido.
+
+
+## Estilo
+Estilo moderno y llamativo
+Dinamico - por ejemplo al presentar graficas o resultados es interesante que haya animaciones 
+A definicion del cliente, este sitio es "puro show" por tanto tiene que verse bien, como si fuera una publicidad
+
+## Sitios de Referencia 
+Estos sitios fueron mencionados por el cliente como sitios de refrencia que les gustan, para inspirar el disenho
+
+- https://genuinebee.com/
+- https://www.pwc.com/gx/en.html

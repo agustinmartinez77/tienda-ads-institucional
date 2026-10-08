@@ -1,0 +1,96 @@
+---
+/**
+ * Perfil del cliente + Clientes TOP y VIP: Step 4 de la sección
+ * Audiencias. Copy y cifras: docs/prompt-sitio-tiendaads.md, sección "3.
+ * Audiencias & 1st Party Data" → "Perfil del cliente" y "Clientes TOP y
+ * VIP". Todo sale de metricas.ts (perfil, clientesTop, clientesVip).
+ *
+ * `perfil.sexoInstore` se muestra como texto plano con los dos valores del
+ * array, sin asignarle etiqueta de sexo a cada número: metricas.ts deja un
+ * TODO cliente explícito porque el deck no dice a qué sexo corresponde
+ * cada porcentaje, y no se inventa esa asignación acá.
+ *
+ * Jerarquía: dos <h3> hermanos ("Perfil del cliente" y "Clientes TOP y
+ * VIP", ninguno anidado en el otro) y <h4> para las tarjetas TOP/VIP.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
+import Chip from '../ui/Chip.astro';
+import { perfil, clientesTop, clientesVip } from '../../data/metricas';
+
+const TARJETAS = [
+  { titulo: 'Clientes TOP', datos: clientesTop },
+  { titulo: 'Clientes VIP', datos: clientesVip },
+];
+---
+
+<div>
+  <h3 class="font-display text-3xl text-tinta">Perfil del cliente</h3>
+  <div class="mt-8 flex flex-wrap gap-x-10 gap-y-8">
+    <Cifra valor={perfil.abc1} sufijo="%" etiqueta="Clases media, media alta y alta (ABC1)" />
+    <Cifra valor={perfil.montevideo} sufijo="%" etiqueta="Clientes de Montevideo" />
+    <Cifra
+      valor={perfil.puntaDelEsteYAtlantida}
+      sufijo="%"
+      etiqueta="Clientes de Punta del Este y Atlántida"
+    />
+    <Cifra valor={perfil.entre35y54} sufijo="%" etiqueta="Entre 35 y 54 años" />
+  </div>
+  <p class="mt-6 font-cuerpo text-sm text-gris">
+    Distribución por sexo in-store: {perfil.sexoInstore[0]}% / {perfil.sexoInstore[1]}%.
+  </p>
+
+  <h3 class="mt-16 font-display text-3xl text-tinta">Clientes TOP y VIP</h3>
+  <div class="topvip-grid mt-8 grid gap-6">
+    {
+      TARJETAS.map((t, i) => (
+        <Revelar retraso={i * 100} desde="abajo">
+          <article class="topvip-tarjeta">
+            <h4 class="font-display text-2xl text-tinta">{t.titulo}</h4>
+            <div class="mt-4 flex flex-wrap gap-x-8 gap-y-4">
+              <Cifra valor={t.datos.porcentajeBase} sufijo="%" etiqueta="de la base" />
+              <Cifra valor={t.datos.personas} etiqueta="personas" />
+              <Cifra valor={t.datos.compranEnEcommerce} sufijo="%" etiqueta="compra en eCommerce" />
+            </div>
+            <p class="mt-5 text-sm font-semibold uppercase tracking-wide text-azul">
+              Categorías preferidas
+            </p>
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {t.datos.categoriasPreferidas.map((cat) => (
+                <li>
+                  <Chip variante="resultado">{cat}</Chip>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </Revelar>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .topvip-grid {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .topvip-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .topvip-tarjeta {
+    height: 100%;
+    border-radius: 1.25rem;
+    background-color: #fff;
+    border: 1px solid var(--color-azul-tinte);
+    padding: 1.75rem;
+  }
+
+  .topvip-tarjeta ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

@@ -1,0 +1,106 @@
+---
+/**
+ * Trama de marca: la secuencia `∧ > ∧ <` en filas alternadas y desfasadas,
+ * reconstruida como <pattern> SVG (no el bitmap) para poder tenirla y animarla.
+ * El glifo es el chevron exacto del manual de marca (pagina 6).
+ *
+ * Se pinta con currentColor: el color sale de la clase de texto del contenedor
+ * o de `clase`. Va dentro de un contenedor con `position: relative`.
+ */
+interface Props {
+  opacidad?: number;
+  animado?: boolean;
+  clase?: string;
+}
+
+const { opacidad = 0.08, animado = false, clase = '' } = Astro.props;
+
+// Geometria del manual: paso de celda 20.4, glifo de 15.6 centrado en (0,0).
+const CELDA = 20.4;
+// A 1.6 la celda mide 32.6 px: la misma densidad relativa que el manual
+// (celda de 20.4 pt sobre una lamina de 907 pt = 2.25 % del ancho).
+const ESCALA = 1.6;
+const ANCHO_TRAMA = 4 * CELDA * ESCALA;
+const ALTO_TRAMA = 2 * CELDA * ESCALA;
+
+const CHEVRON =
+  'M4.24 2.5L-0.01 -6.85L-4.28 2.5L-4.79 3.59L-6.68 7.77C-6.8 8.05 -6.98 8.21 -7.26 8.21C-7.56 8.21 -7.82 7.98 -7.82 7.7C-7.82 7.61 -7.79 7.47 -7.72 7.33L-0.82 -7.63C-0.66 -7.98 -0.43 -8.21 -0.01 -8.21L0.03 -8.21C0.45 -8.21 0.68 -7.98 0.84 -7.63L7.72 7.28C7.79 7.42 7.82 7.54 7.82 7.65C7.82 7.95 7.56 8.21 7.24 8.21C6.96 8.21 6.75 8 6.64 7.75L4.74 3.59L4.24 2.5Z';
+
+// Dos filas del mismo ciclo desfasadas un glifo: `∧ > ∧ <` / `> ∧ < ∧`.
+// El giro define el glifo: 0 = ∧, 90 = >, -90 = <.
+const GIROS = [
+  [0, 90, 0, -90],
+  [90, 0, -90, 0],
+];
+const glifos = GIROS.flatMap((fila, f) =>
+  fila.map((giro, c) => ({
+    x: (c + 0.5) * CELDA,
+    y: (f + 0.5) * CELDA,
+    giro,
+  }))
+);
+
+const id = `trama-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class:list={['patron', clase]} aria-hidden="true" style={`opacity:${opacidad}`}>
+  <svg class:list={['trama', { animado }]} xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern
+        id={id}
+        width={ANCHO_TRAMA}
+        height={ALTO_TRAMA}
+        patternUnits="userSpaceOnUse"
+      >
+        <g transform={`scale(${ESCALA})`} fill="currentColor">
+          {
+            glifos.map((g) => (
+              <path
+                d={CHEVRON}
+                transform={`translate(${g.x} ${g.y}) rotate(${g.giro})`}
+              />
+            ))
+          }
+        </g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill={`url(#${id})`} />
+  </svg>
+</div>
+
+<style define:vars={{ anchoTrama: `${ANCHO_TRAMA}px`, altoTrama: `${ALTO_TRAMA}px` }}>
+  .patron {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Sobredimensionada una baldosa para que la deriva no descubra los bordes. */
+  .trama {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% + var(--anchoTrama));
+    height: calc(100% + var(--altoTrama));
+  }
+
+  .trama.animado {
+    animation: derivar-trama 60s linear infinite;
+  }
+
+  @keyframes derivar-trama {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: translate(calc(-1 * var(--anchoTrama)), calc(-1 * var(--altoTrama)));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trama.animado {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,178 @@
+---
+/**
+ * Los tres pasos para sumarse a Tienda Ads, como secuencia que se completa
+ * al scrollear, con una línea que se dibuja entre cada paso. Copy textual:
+ * docs/prompt-sitio-tiendaads.md, sección "6. Empezá a anunciar" — la
+ * oración "contanos tu objetivo, armamos la propuesta a medida, y lanzamos
+ * tu campaña" partida en sus tres pasos, palabra por palabra del cliente.
+ *
+ * Un único consumidor (Contacto.astro): los tres pasos van fijos acá,
+ * mismo criterio que `ETAPAS` en `Funnel.astro` — es la estructura fija del
+ * proceso de alta, no un dato de negocio editable como los formatos o los
+ * casos de éxito.
+ *
+ * Un solo `<Revelar sinMovimiento>` envuelve toda la secuencia, en vez de
+ * uno por paso: mismo patrón que `LineaGiroYTD.astro`. El contenido de cada
+ * paso (número + título) sale del servidor siempre legible — nunca depende
+ * de JavaScript para poder leerse, solo para el efecto de "encendido" en
+ * cascada. `sinMovimiento` mantiene el wrapper mismo siempre visible y
+ * quieto, pero le sigue agregando `.visible` al entrar en viewport, y ESE
+ * selector (ver el bloque `:global()` de abajo) es lo que dispara, con
+ * `transition-delay` escalonado por paso, tanto el "encendido" del número
+ * como el conector hacia el siguiente.
+ *
+ * El conector es un pseudo-elemento `::after` en cada `.pasos-item`
+ * (nunca un `<span>` suelto entre los `<li>`: un `<ol>` solo admite `<li>`
+ * como hijo directo). Anima con `transform: scaleY`/`scaleX` desde un
+ * origen fijo, nunca `width`/`height`: cumple la regla de motion del sitio
+ * sin necesitar SVG ni calcular la longitud real del trazo, porque el
+ * tamaño de la línea ya lo da el layout (flex en fila o en columna).
+ */
+import Revelar from '../motion/Revelar.astro';
+
+const PASOS = ['Contanos tu objetivo', 'Armamos la propuesta a medida', 'Lanzamos tu campaña'];
+---
+
+<Revelar sinMovimiento>
+  <ol class="pasos-lista" aria-label="Los tres pasos para empezar a anunciar">
+    {
+      PASOS.map((paso, i) => (
+        <li class="pasos-item" style={`--retraso: ${i * 220}ms`}>
+          <span class="pasos-numero font-display" aria-hidden="true">
+            {i + 1}
+          </span>
+          <p class="pasos-titulo font-cuerpo">{paso}</p>
+        </li>
+      ))
+    }
+  </ol>
+</Revelar>
+
+<style>
+  .pasos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pasos-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .pasos-numero {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--color-azul);
+    font-size: 1.125rem;
+    font-weight: 700;
+    transition:
+      transform 0.4s ease-out var(--retraso, 0ms),
+      opacity 0.4s ease-out var(--retraso, 0ms);
+  }
+
+  .pasos-titulo {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* Conector vertical (mobile por defecto): del borde inferior de un
+     número al superior del siguiente, alineado con su centro (44px / 2 =
+     22px, menos 1px de la propia línea). */
+  .pasos-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 44px;
+    left: 21px;
+    width: 2px;
+    height: 2.25rem;
+    background-color: rgba(255, 255, 255, 0.4);
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 0.5s ease-out calc(var(--retraso, 0ms) + 160ms);
+  }
+
+  @media (min-width: 820px) {
+    .pasos-lista {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    .pasos-item {
+      flex: 1;
+      flex-direction: column;
+      gap: 0.85rem;
+      text-align: center;
+      padding: 0 0.5rem;
+    }
+
+    .pasos-titulo {
+      max-width: 18ch;
+    }
+
+    /* Conector horizontal (desktop): del centro de un número al centro del
+       siguiente, cruzando el hueco entre las dos celdas flex. */
+    .pasos-item:not(:last-child)::after {
+      top: 22px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+  }
+
+  /* Estado oculto inicial: solo bajo `html.js` (ver comentario de
+     Base.astro/Revelar.astro), nunca sin JavaScript. `.pasos-numero` y el
+     conector son elementos propios de este componente, así que no
+     necesitan ir dentro de `:global()` más que por la parte que sí es
+     foránea (`html.js`). */
+  :global(html.js) .pasos-numero {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  /* El "encendido" en cascada: mismo selector `.visible` que agrega
+     revelar.ts al `[data-revelar]` del `<Revelar>` envolvente al entrar en
+     viewport. Todo el ancestro foráneo (`html.js [data-revelar].visible`,
+     el `<div>` de Revelar.astro) va dentro de `:global()`; `.pasos-numero`
+     y el conector, propios de este componente, quedan afuera y sí llevan
+     el hash de scoping — la forma correcta, documentada en el brief y ya
+     usada en Funnel.astro y LineaGiroYTD.astro. */
+  :global(html.js [data-revelar].visible) .pasos-numero {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  :global(html.js [data-revelar].visible) .pasos-item::after {
+    transform: scaleY(1);
+  }
+
+  @media (min-width: 820px) {
+    :global(html.js [data-revelar].visible) .pasos-item::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pasos-numero,
+    .pasos-item::after {
+      transition: none;
+    }
+  }
+</style>

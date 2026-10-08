@@ -1,0 +1,152 @@
+---
+/**
+ * El resaltado animado sobre la ubicación de un aviso. Es la pieza que hace
+ * que el Media Kit se entienda: el pedido explícito del cliente era
+ * "con movimiento, no estático, donde los usuarios puedan entender de forma
+ * real de qué formato estamos hablando en cada caso".
+ *
+ * Lo comparten los tres componentes de mockup (`MockupOnsite`,
+ * `MockupInStore`, `MockupIlustracion`) para que el resaltado sea
+ * exactamente el mismo tratamiento en los 27 formatos: se posiciona en
+ * porcentajes sobre un contenedor `position: relative`, así que sirve igual
+ * sobre una captura de app, sobre una foto de local o sobre una ilustración
+ * SVG.
+ *
+ * Dos capas, por una razón concreta encontrada al verificar: el contorno
+ * coral solo no se ve sobre la carpa de bloqueo de cinta (el soporte de la
+ * foto ES un rectángulo rojo) ni sobre los soportes azules. Entonces el
+ * borde fijo lleva coral + un anillo blanco por dentro y otro por fuera
+ * (`box-shadow`), que lo vuelve legible sobre cualquier fondo. Encima, el
+ * `::after` es el pulso: un segundo contorno que se expande y se desvanece.
+ *
+ * Motion: solo `transform` y `opacity`, nunca medidas. El pulso tiene su
+ * propio corte bajo `prefers-reduced-motion` (no se apoya en la regla
+ * global de global.css, que solo acorta duraciones) y ahí queda como
+ * contorno fijo semitransparente: sin movimiento el resaltado igual SEÑALA
+ * la ubicación, que es lo único que no puede perderse.
+ *
+ * Decorativo de punta a punta (`aria-hidden`): la ubicación del formato ya
+ * viaja como texto en el detalle (`ubicacion`, `descripcion`) y en el `alt`
+ * de la imagen del mockup. Este componente no aporta información nueva que
+ * un lector de pantalla necesite.
+ */
+import Isotipo from '../brand/Isotipo.astro';
+import type { PiezaMockup, ZonaMockup } from '../../data/mockups';
+
+interface Props {
+  zona: ZonaMockup;
+  pieza?: PiezaMockup;
+  /** Desfasa el pulso cuando hay varias zonas, para que no latan al unísono. */
+  retraso?: number;
+}
+
+const { zona, pieza = 'ninguna', retraso = 0 } = Astro.props;
+
+const estilo = [
+  `--zona-x:${zona.x}%`,
+  `--zona-y:${zona.y}%`,
+  `--zona-ancho:${zona.ancho}%`,
+  `--zona-alto:${zona.alto}%`,
+  `--zona-retraso:${retraso}ms`,
+].join(';');
+---
+
+<span class:list={['zona', `zona--${pieza}`]} style={estilo} aria-hidden="true">
+  {
+    pieza !== 'ninguna' && (
+      <span class="pieza">
+        <Isotipo tamano={18} variante="blanco" />
+        {pieza === 'banner' && <span class="pieza-barra" />}
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .zona {
+    position: absolute;
+    left: var(--zona-x);
+    top: var(--zona-y);
+    width: var(--zona-ancho);
+    height: var(--zona-alto);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-coral);
+    /* Anillo blanco por dentro y por fuera del borde coral: lo vuelve
+       visible tanto sobre un soporte rojo como sobre uno azul. */
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.7);
+    background-color: rgba(246, 50, 62, 0.08);
+  }
+
+  .zona--circulo {
+    border-radius: 999px;
+  }
+
+  /* El pulso: un contorno que se expande hacia afuera y se desvanece. Vive
+     en un pseudo-elemento para poder escalar sin arrastrar la pieza
+     genérica de adentro. */
+  .zona::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--color-coral);
+    border-radius: inherit;
+    transform-origin: center;
+    animation: zona-pulso 2s ease-out infinite var(--zona-retraso, 0ms);
+  }
+
+  @keyframes zona-pulso {
+    0% {
+      transform: scale(1);
+      opacity: 0.85;
+    }
+    70% {
+      transform: scale(1.14);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1.14);
+      opacity: 0;
+    }
+  }
+
+  /* Pieza genérica de TiendaAds: azul de marca, acento coral e isotipo. No
+     lleva texto a propósito — en la zona más chica (un ícono de categoría)
+     mide unos 45 px de lado y cualquier texto ahí sería ilegible. */
+  .pieza {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: var(--color-azul);
+    overflow: hidden;
+  }
+
+  .zona--circulo .pieza {
+    border-radius: 999px;
+  }
+
+  .pieza-barra {
+    width: 34%;
+    max-width: 60px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--color-coral);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Sin movimiento el contorno se queda quieto y visible: el resaltado
+       sigue señalando la ubicación, que es todo el punto del mockup. */
+    .zona::after {
+      animation: none;
+      transform: none;
+      opacity: 0.55;
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+{
+  "//": "Allowlist deliberadamente chico. Solo inspeccion, los scripts concretos de package.json, y los subcomandos de docker que no ejecutan nada. Todo lo que instala paquetes, descarga codigo o borra archivos queda afuera a proposito y pide autorizacion cada vez. Si hace falta ampliarlo, agregar el subcomando exacto — nunca un comodin sobre el binario entero.",
+  "//push": "git push no esta restringido, por decision explicita del 2026-08-02: este repo se alinea con el resto de los proyectos, donde tampoco lo esta. Antes tenia un deny total y se probo reemplazarlo por patrones mas finos (abrir solo la rama de trabajo, denegar --force y las ramas protegidas). NO REINTENTAR ESO: se verifico en vivo que no protege. Los patrones matchean por PREFIJO y el comodin solo vale al final, asi que 'git push origin feat/x --force' pasa igual, y 'git push origin HEAD:main' esquiva un deny de 'git push origin main:*' por la forma refspec — el dry-run confirmo que habria creado main en el remoto. Sumado a que con bypass permissions el allow no es reja (corren comandos fuera de la lista: git remote, docker build, rm -f), la unica lista con dientes es el deny, y el deny no sabe decir 'todo menos esto'. O sea: o deny total, o nada, o un hook PreToolUse que parsee el comando entero. Se eligio 'nada'. La contencion queda del lado de la conducta, no del archivo: no force-push, no push a ramas protegidas, y preguntar antes de pushear. Ojo que todavia no existe main en el remoto, asi que un push mal apuntado la crearia de facto.",
+  "permissions": {
+    "allow": [
+      "Bash(npm run build)",
+      "Bash(npm run preview)",
+      "Bash(npm run typecheck)",
+      "Bash(npm test)",
+      "Bash(npx kill-port 4321)",
+      "Bash(docker ps:*)",
+      "Bash(docker images:*)",
+      "Bash(docker version:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker inspect:*)",
+      "Bash(docker stop:*)",
+      "Bash(curl -I http://localhost:*)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git ls-remote:*)",
+      "Bash(git branch:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(wc:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(grep:*)",
+      "Bash(node --version)",
+      "Bash(npm --version)"
+    ],
+    "//deny": "El deny de 'Bash(rm -rf:*)' se saco el 2026-08-07. Bloqueaba ese prefijo literal y nada mas: 'rm -fr', 'rm -r -f', 'rm -r' o un 'find -delete' pasaban igual, o sea que daba friccion sin proteccion. Mismo razonamiento que ya esta escrito arriba para git push. taskkill se queda: hay una regla global del usuario que prohibe matar procesos en masa, y ahi el deny si cubre la forma en que se escribe siempre.",
+    "deny": [
+      "Bash(taskkill:*)"
+    ]
+  }
+}

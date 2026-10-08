@@ -1,0 +1,234 @@
+---
+/**
+ * Dos barras: consideración (búsquedas por categoría o producto) vs.
+ * conversión (búsquedas por marca) dentro de Search. Los porcentajes y los
+ * totales llegan como props separadas — `metricas.ts` deliberadamente no
+ * carga estos números (ver el TODO cliente ahí: la versión en porcentaje,
+ * 70/30, y la versión en volumen, ~75.000/~5.000, no cierran entre sí) — el
+ * componente dibuja lo que le pasan, sin elegir ni corregir ninguna fuente.
+ *
+ * `totalConsideracion`/`totalConversion` son **opcionales** (Task 15,
+ * ronda de arreglos): 70/30 y ~75.000/~5.000 son las dos versiones
+ * incompatibles del mismo dato (dan 93,75%/6,25%, no 70/30), y mostrar las
+ * dos juntas en la página deja ver la contradicción sin ninguna nota. El
+ * llamador decide si las pasa; si no las pasa, el componente dibuja solo
+ * el split en porcentaje — sin inventar un total. La decisión de qué
+ * mostrar es del call site (`MediaKit.astro`), no de acá.
+ *
+ * Texto de apoyo tal como lo enuncia la spec (sección 4, "Estrategia
+ * Search"): la asimetría es la oportunidad para el anunciante.
+ *
+ * No es un <svg>, por el mismo motivo que `BarrasCategorias` (ver el
+ * comentario largo de ese archivo): un `viewBox` escala su contenido por
+ * igual con el ancho del contenedor, texto incluido. Acá el viewBox era de
+ * 320 unidades sobre un contenedor de 576px medidos, o sea 1.8×, y el
+ * `font-size: 13px` declarado se dibujaba a 23px. Menos grave que en la
+ * gráfica de categorías, pero el mismo defecto: las medidas en unidades de
+ * usuario mienten en cuanto el SVG se estira. En HTML el texto queda en la
+ * escala tipográfica real del sitio y la barra tiene altura fija en px.
+ *
+ * Las barras van a 14px, más gruesas que los 10px de `BarrasCategorias`:
+ * son dos filas en vez de siete, y con tan pocas una barra fina queda
+ * anémica en un contenedor ancho.
+ *
+ * La descripción de cada barra ("búsquedas por categoría o producto") pasó
+ * a ser texto visible. Antes vivía solo en el `aria-label` de un
+ * `role="img"` y en la lista `visualmente-oculto` que lo duplicaba: es
+ * justamente lo que explica qué significa cada barra, no había razón para
+ * escondérsela a quien ve la página. Ahora el contenido visible ES el
+ * contenido accesible, sin dos textos que mantener sincronizados.
+ *
+ * Barras con `transform: scaleX` desde la base, stagger de 80 ms,
+ * disparadas por `Revelar`. Coral solo en la barra de conversión (acento
+ * gráfico de relleno, no texto sobre fondo oscuro).
+ */
+import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
+
+interface Props {
+  consideracion: number;
+  conversion: number;
+  totalConsideracion?: number;
+  totalConversion?: number;
+}
+
+const { consideracion, conversion, totalConsideracion, totalConversion } = Astro.props;
+const mostrarVolumenes = totalConsideracion !== undefined && totalConversion !== undefined;
+
+const BARRAS = [
+  {
+    clave: 'consideracion',
+    etiqueta: 'Consideración',
+    descripcion: 'búsquedas por categoría o producto',
+    valor: consideracion,
+    total: totalConsideracion,
+  },
+  {
+    clave: 'conversion',
+    etiqueta: 'Conversión',
+    descripcion: 'búsquedas por marca',
+    valor: conversion,
+    total: totalConversion,
+  },
+];
+---
+
+<div class="grafica-search">
+  <Revelar sinMovimiento>
+    <ul class="filas-search">
+      {
+        BARRAS.map((b, i) => (
+          <li class="fila-search">
+            <span class="etiqueta-search">
+              <span class="nombre-search">{b.etiqueta}</span>
+              <span class="descripcion-search">{b.descripcion}</span>
+            </span>
+            <span class="pista-barra">
+              <span
+                class:list={['barra-relleno', `barra-relleno--${b.clave}`]}
+                style={`--pct:${b.valor / 100}; --retraso:${i * 80}ms;`}
+              />
+            </span>
+            <span class="valor-search">{b.valor}%</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Revelar>
+
+  {
+    mostrarVolumenes && (
+      <div class="anotaciones">
+        {
+          BARRAS.map((b) => (
+            <Cifra prefijo="~ " valor={b.total as number} etiqueta={`${b.etiqueta}: ${b.descripcion}`} />
+          ))
+        }
+      </div>
+    )
+  }
+
+  <p class="texto-oportunidad font-cuerpo text-sm text-gris">
+    Esa asimetría es oportunidad para el anunciante: la mayoría de la gente busca sin marca decidida.
+  </p>
+</div>
+
+<style>
+  .grafica-search {
+    max-width: 42rem;
+  }
+
+  .filas-search {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 16rem y no menos: con 14rem la descripción más larga ("búsquedas por
+     categoría o producto") parte en dos líneas y deja las dos filas de
+     distinta altura, que en una gráfica de dos barras se nota. */
+  .fila-search {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .etiqueta-search {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .nombre-search {
+    font-family: var(--font-cuerpo);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-tinta);
+  }
+
+  .descripcion-search {
+    font-family: var(--font-cuerpo);
+    font-size: 0.8125rem;
+    color: var(--color-gris);
+  }
+
+  /* Siempre en tinta, nunca en el color de la barra: el coral de la barra
+     de conversión mide ~3.7:1 sobre este fondo, insuficiente para texto de
+     este tamaño (falla el mínimo AA de 4,5:1 para texto normal). El acento
+     de color queda en el relleno de la barra (gráfico, permitido), no en el
+     número. */
+  .valor-search {
+    font-family: var(--font-cuerpo);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-tinta);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pista-barra {
+    display: block;
+    height: 14px;
+    border-radius: 999px;
+    background-color: var(--color-azul-tinte);
+    overflow: hidden;
+  }
+
+  .barra-relleno {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transform-origin: left center;
+    transform: scaleX(var(--pct));
+    transition: transform 1s ease-out var(--retraso, 0ms);
+  }
+
+  .barra-relleno--consideracion {
+    background-color: var(--color-azul);
+  }
+
+  .barra-relleno--conversion {
+    background-color: var(--color-coral);
+  }
+
+  :global(html.js) .barra-relleno {
+    transform: scaleX(0);
+  }
+
+  :global(html.js [data-revelar].visible) .barra-relleno {
+    transform: scaleX(var(--pct));
+  }
+
+  @media (max-width: 40rem) {
+    .fila-search {
+      grid-template-columns: minmax(0, 1fr) 3rem;
+      gap: 0.4rem 0.75rem;
+    }
+
+    .pista-barra {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .anotaciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .texto-oportunidad {
+    margin-top: 1rem;
+    max-width: 42ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barra-relleno {
+      transition: none !important;
+    }
+  }
+</style>

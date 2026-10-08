@@ -1,0 +1,150 @@
+---
+/**
+ * Barras horizontales genéricas — usadas para el desglose por formato del
+ * caso Avanti, pero sin conocer nada de "Avanti": recibe `datos` ya
+ * resueltos, un `maximo` para normalizar el largo de cada barra (a
+ * diferencia de `BarrasCategorias`, acá los valores no sumaban 100 de
+ * entrada) y un `sufijo` para el texto del valor (ej. " clicks"). La fila
+ * con `destacado` se pinta en coral (acento sobre una sola fila) en vez de
+ * azul; el resto queda en azul.
+ *
+ * No es un <svg>, por el mismo motivo que `BarrasCategorias` (ver el
+ * comentario largo de ese archivo): un `viewBox` escala su contenido por
+ * igual con el ancho del contenedor, texto incluido, así que el
+ * `font-size` declarado deja de valer en cuanto el SVG se estira. Acá el
+ * factor medido era el más bajo de las tres barras del sitio, 1.24× (11px
+ * dibujados a 13.7px), pero es el mismo defecto y la misma solución: en
+ * HTML el texto queda en la escala tipográfica real del sitio y la altura
+ * de la barra es un valor fijo en px.
+ *
+ * La columna del valor es de ancho automático, no fija como en las otras
+ * dos gráficas: acá el texto no es un porcentaje corto sino un número
+ * formateado más un sufijo libre ("12.345 clicks"), y cuánto ocupa depende
+ * de qué le pase el llamador.
+ *
+ * Barras con `transform: scaleX` desde la base, stagger de 80 ms,
+ * disparadas por `Revelar`.
+ */
+import Revelar from '../motion/Revelar.astro';
+
+interface Dato {
+  nombre: string;
+  valor: number;
+  destacado?: boolean;
+}
+
+interface Props {
+  datos: Dato[];
+  maximo: number;
+  sufijo: string;
+}
+
+const { datos, maximo, sufijo } = Astro.props;
+
+const formateador = new Intl.NumberFormat('es-UY');
+---
+
+<div class="grafica-minibarras">
+  <Revelar sinMovimiento>
+    <ul class="filas-minibarras">
+      {
+        datos.map((d, i) => (
+          <li class="fila-minibarra">
+            <span class="nombre-minibarra">{d.nombre}</span>
+            <span class="pista-barra">
+              <span
+                class:list={['barra-relleno', { 'barra-relleno--destacada': d.destacado }]}
+                style={`--pct:${maximo > 0 ? d.valor / maximo : 0}; --retraso:${i * 80}ms;`}
+              />
+            </span>
+            <span class="valor-minibarra">
+              {formateador.format(d.valor)}{sufijo}
+              {d.destacado && <span class="visualmente-oculto"> (formato destacado)</span>}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </Revelar>
+</div>
+
+<style>
+  .filas-minibarras {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fila-minibarra {
+    display: grid;
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 0.9rem;
+  }
+
+  .nombre-minibarra {
+    font-family: var(--font-cuerpo);
+    font-size: 0.875rem;
+    color: var(--color-tinta);
+  }
+
+  .valor-minibarra {
+    font-family: var(--font-cuerpo);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-gris);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .pista-barra {
+    display: block;
+    height: 9px;
+    border-radius: 999px;
+    background-color: var(--color-azul-tinte);
+    overflow: hidden;
+  }
+
+  .barra-relleno {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--color-azul);
+    transform-origin: left center;
+    transform: scaleX(var(--pct));
+    transition: transform 0.6s ease-out var(--retraso, 0ms);
+  }
+
+  .barra-relleno--destacada {
+    background-color: var(--color-coral);
+  }
+
+  :global(html.js) .barra-relleno {
+    transform: scaleX(0);
+  }
+
+  :global(html.js [data-revelar].visible) .barra-relleno {
+    transform: scaleX(var(--pct));
+  }
+
+  @media (max-width: 40rem) {
+    .fila-minibarra {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.3rem 0.75rem;
+    }
+
+    .pista-barra {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barra-relleno {
+      transition: none !important;
+    }
+  }
+</style>

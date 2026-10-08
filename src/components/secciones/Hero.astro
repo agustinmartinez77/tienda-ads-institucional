@@ -1,0 +1,180 @@
+---
+/**
+ * Hero: primera sección del sitio, la más vista y la única con <h1>.
+ * Fondo azul profundo con el patrón de marca en movimiento y blobs
+ * corales, más una banda inferior clara con las seis cifras ancla.
+ * Copy y cifras: docs/prompt-sitio-tiendaads.md, sección "1. Hero".
+ *
+ * El titular se parte por palabras (nunca en varios headings ni en
+ * pseudo-elementos, que los lectores de pantalla no leen) para el efecto
+ * de entrada escalonado: cada <span> lleva su propio `--retraso` y su
+ * transición de opacidad/transform, disparada cuando `Revelar.astro`
+ * marca `.visible` en el <div data-revelar> que envuelve todo el <h1>.
+ * No hay un IntersectionObserver propio acá: se reutiliza el que ya
+ * trae Revelar, solo se escalona la transición por palabra vía CSS.
+ *
+ * El titular NO lleva destaque coral sobre la frase final, aunque el
+ * manual lo pida. Se probaron cuatro tratamientos en vivo sobre el hero
+ * real: texto coral queda descartado de entrada (coral #F6323E sobre azul
+ * profundo #003A99 mide 2.64:1 y falla AA incluso en texto grande), y el
+ * subrayado a mano alzada que lo reemplazaba resultó peor que no tener
+ * nada: era un SVG de onda coral de 44x10px con `repeat-x` aplicado
+ * palabra por palabra, o sea una onda roja chica, de alta frecuencia y
+ * cortada en cada espacio — el dibujo exacto del subrayado del corrector
+ * ortográfico del navegador. Se leía como un error de tipeo, no como un
+ * acento de marca. Las versiones continuas sobre toda la frase (trazo
+ * único estirado, resaltador coral, subrayado recto) sí funcionaban, pero
+ * se eligió no destacar: el titular queda blanco parejo. El énfasis del
+ * manual lo sostienen el peso 800 y el tamaño, no un adorno.
+ *
+ * El titular también se acortó respecto de docs/prompt-sitio-tiendaads.md
+ * §1 ("en el momento exacto en que deciden" -> "justo cuando deciden").
+ * Con el texto original, 101 caracteres, el <h1> caía en 7 lineas a 101px
+ * y terminaba en y=910 con un viewport de 766: el titular se cortaba y los
+ * CTAs quedaban abajo del pliegue. La spec pide que las cifras ancla vayan
+ * "debajo del pliegue", lo que implica que titular + bajada + CTAs entren
+ * en una pantalla. Con 85 caracteres y el tope de 4rem son 3 lineas.
+ */
+import Patron from '../brand/Patron.astro';
+import Blobs from '../brand/Blobs.astro';
+import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
+import Boton from '../ui/Boton.astro';
+import { ecosistema, ecommerce } from '../../data/metricas';
+
+const TITULO =
+  'Conectá tu marca con los clientes de Tienda Inglesa justo cuando deciden qué comprar.';
+const BAJADA =
+  'Tienda Ads es el ecosistema de Retail Media de Tienda Inglesa y Tienda Farma: medios digitales, punto de venta y 1st party data para marcas que quieren vender más.';
+
+const palabras = TITULO.split(' ');
+---
+
+<section id="inicio" aria-labelledby="titulo-hero" class="hero">
+  <div class="hero-superior relative overflow-hidden bg-azul-profundo">
+    <Patron animado opacidad={0.1} clase="text-white" />
+    <Blobs cantidad={3} paleta="coral" />
+
+    <div class="relative mx-auto flex max-w-5xl flex-col gap-8 px-6 pb-20 pt-32 sm:px-8 sm:pt-40 lg:pt-48">
+      <Revelar retraso={0} desde="abajo" sinMovimiento>
+        <h1 id="titulo-hero" class="hero-titulo font-display text-white">
+          {
+            palabras.map((palabra, i) => (
+              <>
+                <span class="hero-palabra" style={`--retraso:${i * 70}ms`}>
+                  {palabra}
+                </span>
+                {i < palabras.length - 1 && ' '}
+              </>
+            ))
+          }
+        </h1>
+      </Revelar>
+
+      <Revelar retraso={120} desde="abajo">
+        <p class="hero-bajada font-cuerpo text-lg text-white/90 sm:text-xl">{BAJADA}</p>
+      </Revelar>
+
+      <Revelar retraso={200} desde="abajo">
+        <div class="flex flex-wrap gap-4">
+          <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
+          <Boton variante="secundario" href="#media-kit" sobreOscuro>Ver el media kit</Boton>
+        </div>
+      </Revelar>
+    </div>
+  </div>
+
+  <div class="hero-cifras bg-off-white px-6 py-10 sm:px-8">
+    <Revelar retraso={0} desde="abajo">
+      <div class="mx-auto flex max-w-5xl flex-wrap gap-x-10 gap-y-8">
+        <Cifra valor={ecosistema.clientesIdentificados} etiqueta="Clientes identificados" />
+        <Cifra valor={ecosistema.ticketsAnuales} etiqueta="Tickets anuales de fidelización" />
+        <Cifra valor={ecosistema.ticketsPorCliente} etiqueta="Tickets por cliente, en promedio" />
+        <Cifra valor={ecosistema.visitasFidelizadasAnuales} etiqueta="Visitas fidelizadas anuales" />
+        <Cifra valor={ecosistema.sucursales} etiqueta="Sucursales" />
+        <Cifra valor={ecommerce.sesiones2025} etiqueta="Sesiones en eCommerce" />
+      </div>
+    </Revelar>
+  </div>
+</section>
+
+<style>
+  /*
+     `font-weight: 800` explícito — hallazgo de la Task 15 (ronda de
+     arreglos de fuentes): Tailwind resetea `h1 { font-weight: inherit }`
+     (preflight) y nada en este archivo pedía un peso puntual, así que el
+     `<h1>` heredaba `normal` (400) del `<body>`. Como la familia
+     `Bricolage Grotesque` solo registra las variantes 700 y 800, el
+     algoritmo de font-matching de CSS resolvía ese 400 contra la más
+     cercana disponible **por arriba**, que es 700 — el `<h1>` nunca había
+     usado la variante 800 en ningún build anterior (confirmado con
+     `document.fonts`: la entrada de peso 800 quedaba `unloaded`). Como el
+     titular es el único lugar del sitio pensado para el peso más pesado
+     de la familia ("headings Bricolage Grotesque 700–800" en la spec, el
+     resto de los encabezados se queda en 700 por el mismo mecanismo), se
+     agrega acá el peso exacto para que la variante 800 recién
+     auto-hospedada se use de verdad — y para que la precarga de
+     `Base.astro` tenga sentido. */
+  /* El tope de 4rem no es decorativo: el contenedor del titular está
+     capado en `max-w-5xl` (64rem) menos el padding lateral, o sea 960px
+     fijos para cualquier viewport de 1024px para arriba. El `clamp`
+     anterior — `clamp(2.5rem, 7vw, 8rem)` — dejaba que la fuente siguiera
+     creciendo con el viewport mientras el ancho disponible ya no se movía,
+     así que a más pantalla salían más líneas, no líneas más largas: a
+     1440px renderizaba 101px y el titular caía en 7 líneas. El tope tiene
+     que existir porque el contenedor tiene tope. */
+  .hero-titulo {
+    font-size: clamp(2rem, 4.5vw, 4rem);
+    line-height: 0.98;
+    font-weight: 800;
+  }
+
+  .hero-palabra {
+    display: inline-block;
+  }
+
+  .hero-bajada {
+    max-width: 60ch;
+  }
+
+  /* El <Revelar> que envuelve el <h1> se usa solo como disparador (agrega
+     `.visible` a su <div data-revelar> al entrar en viewport, con fallo
+     abierto): el movimiento propio de ese wrapper está apagado con la prop
+     `sinMovimiento` (Revelar.astro) — mantenerlo prendido además del
+     stagger por palabra de abajo se probó en vivo (medido con muestras de
+     opacidad cada ~150ms) y se veía como dos animaciones desconectadas, no
+     una sola: el bloque llegaba a su posición final a los ~650ms, pero
+     recién ahí las palabras del final de la frase (retraso de hasta
+     1190ms) empezaban a aparecer solas contra un titular que ya estaba
+     quieto — casi 1.7s en total para que termine de entrar. El único
+     movimiento visible del titular queda en el stagger por palabra de
+     abajo; `sinMovimiento` es aditivo y no afecta los otros usos de
+     <Revelar> en este mismo archivo (bajada, CTAs, cifras). */
+
+  /* Stagger por palabra: el disparador es la clase que ya agrega
+     Revelar.astro sobre su <div data-revelar> (mismo mecanismo de
+     "fallo abierto" que el resto del sitio) — acá solo se escalona la
+     transición de cada palabra vía `--retraso`, sin observer propio.
+     Todo bajo html.js: sin JavaScript el titular se ve directo en su
+     estado final, como el resto de las animaciones de entrada. */
+  :global(html.js .hero-palabra) {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.45s ease-out var(--retraso, 0ms),
+      transform 0.45s ease-out var(--retraso, 0ms);
+  }
+
+  :global(html.js [data-revelar].visible .hero-palabra) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-palabra {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>

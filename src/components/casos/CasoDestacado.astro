@@ -1,0 +1,169 @@
+---
+/**
+ * Caso principal: Avanti — campaña "Doble Bolsa". Tratamiento completo
+ * (Steps 1 a 4 del brief de la Task 12): cabecera, impacto en negocio con el
+ * giro del acumulado, desglose por formato y evidencia visual. Es el único
+ * caso con este peso — `CasoIlustrativo.astro` es deliberadamente más chico
+ * y sin gráficas grandes, para que la diferencia se note a simple vista.
+ *
+ * Recibe el caso ya resuelto por props (no importa `casos.ts` acá adentro):
+ * mismo patrón que `TarjetaFormato.astro` con `formatos.ts` — el padre
+ * (`Resultados.astro`) es el único punto que lee el array de datos.
+ *
+ * El caso abre por el RESULTADO, no por la entrega. Las metricas de medio
+ * (impresiones/clicks/CTR) bajan a una fila secundaria bajo "Como se logro":
+ * quien compra medios busca primero cuanto vendio la categoria. Los
+ * porcentajes de impacto salen de `caso.impacto` (dato estructurado en
+ * casos.ts); antes se extraian del parrafo con un regex sobre el texto, que
+ * se rompia con cualquier cambio de redaccion.
+ *
+ * Jerarquía: `<h3>` de este caso (hijo del `<h2>` de `Resultados.astro`) y
+ * tres `<h4>` hermanos — Cómo se logró (dentro de este archivo),
+ * Desglose por formato (`DesgloseAvanti.astro`) y Evidencia visual
+ * (`EvidenciaAvanti.astro`) — sin saltos de nivel. El `<h4>Impacto en
+ * negocio</h4>` que había antes desapareció: el titular de `caso.impacto`
+ * ocupa ese rol.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
+import LineaGiroYTD from '../charts/LineaGiroYTD.astro';
+import DesgloseAvanti from './DesgloseAvanti.astro';
+import EvidenciaAvanti from './EvidenciaAvanti.astro';
+import type { Caso } from '../../data/tipos';
+import { giroAvantiYtd } from '../../data/casos';
+
+interface Props {
+  caso: Caso;
+}
+
+const { caso } = Astro.props;
+---
+
+<article aria-labelledby="titulo-caso-avanti">
+  <Revelar retraso={0} desde="abajo">
+    <h3 id="titulo-caso-avanti" class="font-display text-3xl text-tinta">
+      {caso.marca} — {caso.campana}
+    </h3>
+  </Revelar>
+
+  <Revelar retraso={80} desde="abajo">
+    <dl class="detalles-caso mt-4">
+      <div><dt>Categoría</dt><dd>{caso.categoria}</dd></div>
+      <div><dt>Período</dt><dd>{caso.periodo}</dd></div>
+      <div><dt>Objetivo</dt><dd>{caso.objetivo}</dd></div>
+    </dl>
+  </Revelar>
+
+  {
+    caso.impacto && (
+      <div class="impacto-grid mt-12 grid gap-10">
+        <div>
+          <Revelar retraso={0} desde="abajo">
+            <p class="impacto-titular font-display text-tinta">{caso.impacto.titular}</p>
+          </Revelar>
+
+          <div class="mt-8 flex flex-wrap gap-x-10 gap-y-6">
+            <Revelar retraso={0} desde="abajo">
+              <Cifra
+                valor={caso.impacto.vsMesAnterior.porcentaje}
+                prefijo={caso.impacto.vsMesAnterior.aproximado ? 'casi +' : '+'}
+                sufijo="%"
+                etiqueta="Ventas de la categoría vs. mes anterior"
+              />
+            </Revelar>
+            <Revelar retraso={80} desde="abajo">
+              <Cifra
+                valor={caso.impacto.vsAnioAnterior.porcentaje}
+                prefijo={caso.impacto.vsAnioAnterior.aproximado ? 'casi +' : '+'}
+                sufijo="%"
+                etiqueta="Ventas de la categoría vs. mismo período del año pasado"
+              />
+            </Revelar>
+          </div>
+
+          <Revelar retraso={160} desde="abajo">
+            <p class="mt-8 max-w-prose font-cuerpo text-base text-gris">{caso.resumen}</p>
+          </Revelar>
+        </div>
+
+        <div>
+          <p class="font-cuerpo text-sm text-gris">Giro del acumulado del año, Avanti en Ravioles</p>
+          <div class="mt-3">
+            <LineaGiroYTD desde={giroAvantiYtd.desde} hasta={giroAvantiYtd.hasta} />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="mt-16">
+    <h4 class="font-display text-xl text-tinta">Cómo se logró</h4>
+    <div class="mt-6 flex flex-wrap gap-x-10 gap-y-6">
+      <Revelar retraso={0} desde="abajo">
+        <Cifra valor={caso.impresiones} etiqueta="Impresiones" />
+      </Revelar>
+      <Revelar retraso={80} desde="abajo">
+        <Cifra valor={caso.clicks} etiqueta="Clicks" />
+      </Revelar>
+      <Revelar retraso={160} desde="abajo">
+        <Cifra valor={caso.ctr} sufijo="%" decimales={1} etiqueta="CTR" />
+      </Revelar>
+    </div>
+  </div>
+
+  <div class="mt-16">
+    <DesgloseAvanti
+      desglose={caso.desglose}
+      totalImpresiones={caso.impresiones}
+      totalClicks={caso.clicks}
+      totalCtr={caso.ctr}
+    />
+  </div>
+
+  <div class="mt-16">
+    <EvidenciaAvanti />
+  </div>
+</article>
+
+<style>
+  .detalles-caso {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+  }
+
+  .detalles-caso div {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .detalles-caso dt {
+    font-family: var(--font-cuerpo);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-gris);
+  }
+
+  .detalles-caso dd {
+    margin: 0;
+    font-family: var(--font-cuerpo);
+    font-size: 0.9rem;
+    color: var(--color-tinta);
+  }
+
+  .impacto-titular {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.1;
+  }
+
+  .impacto-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .impacto-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    }
+  }
+</style>

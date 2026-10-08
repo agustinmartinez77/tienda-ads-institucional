@@ -1,0 +1,139 @@
+---
+import '../styles/global.css';
+import { normalizarBase } from '../lib/base';
+import SaltarAlContenido from '../components/layout/SaltarAlContenido.astro';
+import { sitio } from '../data/sitio';
+// `?url` le pide a Vite la URL final del asset (con hash de contenido y
+// con BASE_PATH ya antepuesto) en vez del contenido del archivo — así el
+// <link rel="preload"> apunta exactamente al mismo archivo que sirve el
+// `@font-face` de `src/styles/fuentes.css`, bajo cualquier configuración
+// de base. Ver el comentario de ese archivo para el resto del contexto.
+import fuenteBricolage800 from '../fonts/bricolage-grotesque-800.woff2?url';
+import fuentePoppins400 from '../fonts/poppins-400.woff2?url';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  /** Ruta bajo `public/`, sin la base. Por defecto `og-image.png` (Task 14). */
+  imagenOg?: string;
+  /**
+   * URLs (ya resueltas con el sufijo `?url` de Vite, con hash de contenido
+   * y `BASE_PATH` antepuesto) de las dos variantes de fuente a precargar
+   * para el primer paint de esta página en particular (Task 15, ronda de
+   * arreglos). Por defecto, Bricolage 800 + Poppins 400: lo que necesita
+   * el Hero de `index.astro`, el caso común porque es la página que
+   * comparten casi todos los enlaces entrantes.
+   *
+   * La 404 es distinta: su `<h1>` no fija ningún peso puntual, así que
+   * hereda `normal` (400) de Tailwind preflight y el font-matching de CSS
+   * lo resuelve contra la variante disponible más cercana por arriba —
+   * 700, no 800 (mismo mecanismo que el resto de los encabezados del
+   * sitio, ver el comentario de `.hero-titulo` en `Hero.astro`). Precargar
+   * 800 ahí sería precargar un archivo que esa página nunca pinta (21.844
+   * bytes en camino crítico, sin uso) y dejar sin precargar el que sí
+   * usa — Chrome lo marca con la advertencia de consola "preloaded but not
+   * used". Por eso `404.astro` pasa su propio par (Bricolage 700 + Poppins
+   * 400) en vez de heredar el default pensado para el Hero.
+   */
+  precargarFuentes?: [string, string];
+}
+
+const {
+  titulo,
+  descripcion,
+  imagenOg = 'og-image.png',
+  precargarFuentes = [fuenteBricolage800, fuentePoppins400],
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const raiz = normalizarBase(base);
+
+// Canonical y OG resueltos contra `site` (astro.config.mjs: `SITE_URL`, con
+// default de desarrollo `https://tiendaads.uy` hasta que el cliente confirme
+// el dominio final — ver README, sección de pendientes). `Astro.url.pathname`
+// ya incluye `base`, así que no hay que concatenarla de nuevo.
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imagenOgUrl = new URL(`${raiz}${imagenOg}`, Astro.site);
+
+// JSON-LD `Organization`: solo datos verificables. Sin teléfono, dirección
+// ni redes sociales — el cliente no los proveyó todavía (ver README,
+// pendientes del cliente); inventarlos acá sería el peor error posible de
+// esta tarea. Si algún día se agregan, tienen que salir de `sitio.ts` /
+// `contacto.ts`, nunca tipeados a mano en este layout.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: sitio.nombre,
+  url: Astro.site?.toString(),
+  logo: new URL(`${raiz}img/marca/logo-color.svg`, Astro.site).toString(),
+  description: sitio.descripcion,
+  parentOrganization: {
+    '@type': 'Organization',
+    name: 'Tienda Inglesa',
+  },
+};
+---
+
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <!--
+      Marcador `html.js`: solo cuando JS va a llegar a revelarlo tiene
+      sentido arrancar el contenido de <Revelar> oculto. Este script inline
+      corre antes del primer paint del <body>, así que sin JavaScript el
+      marcador nunca se agrega y el CSS de Revelar.astro (que solo oculta
+      bajo `html.js`) deja todo visible en su estado final desde el arranque.
+    -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${raiz}favicon.svg`} />
+    <meta name="theme-color" content="#0047BA" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imagenOgUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="es_UY" />
+    <meta property="og:site_name" content={sitio.nombre} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={imagenOgUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+    <!--
+      Fuentes auto-hospedadas (Task 15): ya no hay `<link>` a
+      fonts.googleapis.com ni preconnect a fonts.gstatic.com — ese tercero
+      salió del camino crítico. `@font-face` vive en
+      `src/styles/fuentes.css` (importado desde global.css), con
+      `font-display: swap` en las cinco variantes (fail-open: sin la
+      fuente, el texto se ve igual con la tipografía de sistema).
+
+      Precarga deliberada de solo DOS de las seis variantes — las que
+      necesita el primer paint de la página que se está sirviendo, no las
+      seis: por defecto Bricolage Grotesque 800 (el `<h1>` del Hero, que es
+      el elemento LCP en Lighthouse) y Poppins 400 (la bajada del Hero y el
+      resto del texto de cuerpo visible sin scroll). Precargar las seis
+      cambiaría el cuello de botella de "una fuente bloqueante" a "seis
+      archivos compitiendo por ancho de banda con el CSS y el HTML", que es
+      peor. Qué par precargar es la prop `precargarFuentes` (ver el
+      frontmatter) — la 404 pasa el suyo porque su LCP no es el mismo.
+    -->
+    {precargarFuentes.map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />
+    ))}
+  </head>
+  <body>
+    <SaltarAlContenido />
+    <slot />
+  </body>
+</html>

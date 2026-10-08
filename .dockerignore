@@ -1,0 +1,15 @@
+# El build context solo necesita el sitio ya construido y la config de nginx.
+# Se excluye TODO con `*` y se dejan pasar esos dos, en vez de mantener una lista
+# de exclusiones: así el material confidencial del cliente —el deck de Publicis,
+# el reporte de campaña de Avanti y el manual de marca, en resources/— no puede
+# entrar a la imagen ni por accidente ni por olvidarse de agregarlo a la lista.
+# Tampoco entra el código fuente, ni node_modules, ni un .env del disco.
+*
+!dist
+# ─── BLOQUE TEMPORAL — comparacion de versiones ──────────────────────────
+# La version actual del sitio, compilada con BASE_PATH=/v1/. Se saca junto
+# con el COPY del Dockerfile cuando termine la revision. Ver
+# docs/superpowers/specs/2026-08-07-comparacion-versiones-design.md
+!dist-v1
+# ─── fin del bloque temporal ─────────────────────────────────────────────
+!nginx.conf

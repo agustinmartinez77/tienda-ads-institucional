@@ -1,0 +1,126 @@
+---
+/**
+ * Metodología de segmentación (RFM) + cómo se segmenta: Step 3 de la
+ * sección Audiencias. Copy y datos: docs/prompt-sitio-tiendaads.md,
+ * sección "3. Audiencias & 1st Party Data" → "Metodología de segmentación
+ * (RFM)" y "Cómo se segmenta". Las tres variables, los ocho ejes y los
+ * seis segmentos de ejemplo salen de metricas.ts, ningún texto tipeado acá
+ * salvo las dos citas (copy fijo, igual que el resto de las citas del
+ * sitio — Hero y Nosotros las tienen como const también).
+ *
+ * Jerarquía: <h3> de este bloque (hijo del <h2> de Audiencias.astro) y
+ * <h4> para las tres tarjetas RFM y para el sub-bloque de ejes/ejemplos —
+ * sin saltar de nivel.
+ *
+ * La nube de ejes usa <Chip variante="canal"> (azul tinte, informativo) y
+ * los segmentos de ejemplo usan <Chip variante="funnel"> (coral tinte):
+ * son los que tienen que "venderse solos" por lo específicos que son, así
+ * que llevan el acento de marca. Cada chip entra envuelto en su propio
+ * <Revelar desde="escala"> con un stagger corto — reutiliza el mecanismo
+ * de entrada que ya tiene todo el sitio en vez de un loop continuo propio:
+ * una nube de datos que no deja de moverse compite con la lectura: acá
+ * "animada" se resuelve como una entrada escalonada que se asienta, no
+ * como deriva infinita.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Chip from '../ui/Chip.astro';
+import { rfm, ejesSegmentacion, segmentos } from '../../data/metricas';
+
+const CITA_METODOLOGIA =
+  'Variables preestablecidas en base a metodología definida por Tienda Ads para encontrar los mejores segmentos para cada anunciante.';
+const CITA_CANALES =
+  'Conocer a nuestros usuarios nos permite estar presentes en el canal donde ellos eligen interactuar.';
+---
+
+<div>
+  <h3 class="font-display text-3xl text-tinta">Metodología de segmentación (RFM)</h3>
+
+  <div class="rfm-grid mt-8 grid gap-5">
+    {
+      rfm.map((variable, i) => (
+        <Revelar retraso={i * 80} desde="abajo">
+          <article class="rfm-tarjeta">
+            <h4 class="font-display text-xl text-tinta">{variable.nombre}</h4>
+            <p class="mt-2 font-cuerpo text-[0.95rem] text-gris">{variable.descripcion}</p>
+          </article>
+        </Revelar>
+      ))
+    }
+  </div>
+
+  <Revelar retraso={0} desde="abajo">
+    <blockquote class="cita-rfm mt-8 font-display text-xl text-azul sm:text-2xl">
+      “{CITA_METODOLOGIA}”
+    </blockquote>
+  </Revelar>
+
+  <div class="mt-14">
+    <h4 class="font-display text-2xl text-tinta">Cómo se segmenta</h4>
+    <p class="mt-3 max-w-2xl font-cuerpo text-[0.95rem] text-gris">
+      Los públicos se arman combinando estos ejes:
+    </p>
+    <ul class="chip-nube mt-4 flex flex-wrap gap-3">
+      {
+        ejesSegmentacion.map((eje, i) => (
+          <li>
+            <Revelar retraso={i * 40} desde="escala">
+              <Chip variante="canal">{eje}</Chip>
+            </Revelar>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="mt-8 text-sm font-semibold uppercase tracking-wide text-azul">
+      Ejemplos reales de segmentos
+    </p>
+    <ul class="chip-nube mt-4 flex flex-wrap gap-3">
+      {
+        segmentos.map((segmento, i) => (
+          <li>
+            <Revelar retraso={i * 40} desde="escala">
+              <Chip variante="funnel">{segmento}</Chip>
+            </Revelar>
+          </li>
+        ))
+      }
+    </ul>
+
+    <Revelar retraso={0} desde="abajo">
+      <blockquote class="cita-rfm mt-8 font-display text-xl text-azul sm:text-2xl">
+        “{CITA_CANALES}”
+      </blockquote>
+    </Revelar>
+  </div>
+</div>
+
+<style>
+  .rfm-grid {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .rfm-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .rfm-tarjeta {
+    height: 100%;
+    border-radius: 1.25rem;
+    background-color: #fff;
+    border: 1px solid var(--color-azul-tinte);
+    padding: 1.5rem;
+  }
+
+  .cita-rfm {
+    max-width: 48ch;
+    line-height: 1.3;
+  }
+
+  .chip-nube {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

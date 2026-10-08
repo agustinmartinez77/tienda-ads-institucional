@@ -1,0 +1,176 @@
+---
+/**
+ * La línea más persuasiva del sitio: se dibuja de izquierda a derecha,
+ * arranca en `desde` (negativo), cruza el cero y termina en `hasta`
+ * (positivo). El tramo negativo va gris, el positivo coral, con el punto
+ * final destacado. El eje cero queda marcado siempre, sin animación propia
+ * (es referencia estructural, no dato).
+ *
+ * El dibujado usa el atributo SVG `pathLength`: normaliza la longitud de
+ * cada segmento a 100 unidades sin tener que calcular la longitud real del
+ * trazo a mano, así que `stroke-dasharray` anima siempre entre `0 100` y
+ * `100 100` (la excepción documentada a la regla de motion). El segmento
+ * coral arranca justo cuando termina de dibujarse el gris (su
+ * `transition-delay` es la duración del gris), para que se lea como un
+ * solo trazo continuo, no dos animaciones sueltas.
+ */
+import Revelar from '../motion/Revelar.astro';
+
+interface Props {
+  desde: number;
+  hasta: number;
+}
+
+const { desde, hasta } = Astro.props;
+
+const ANCHO = 320;
+const ALTO = 170;
+const PAD_X = 16;
+// Margen vertical de 30 (no 20): dejar aire arriba para la etiqueta del
+// punto final, que ahora es más grande (20px, ver `.etiqueta-final` más
+// abajo) para calificar como "texto grande" bajo WCAG.
+const rango = Math.max(Math.abs(desde), Math.abs(hasta)) * 1.25 || 1;
+const y0 = ALTO / 2;
+const escalaY = (ALTO / 2 - 30) / rango;
+
+const y = (valor: number) => y0 - valor * escalaY;
+const xInicio = PAD_X;
+const xFin = ANCHO - PAD_X;
+const cruceT = (0 - desde) / (hasta - desde);
+const xCruce = xInicio + (xFin - xInicio) * cruceT;
+const yCruce = y0;
+
+const largoGris = Math.hypot(xCruce - xInicio, yCruce - y(desde));
+const largoCoral = Math.hypot(xFin - xCruce, y(hasta) - yCruce);
+const largoTotal = largoGris + largoCoral;
+const DURACION_TOTAL = 1400;
+const durGris = Math.round((largoGris / largoTotal) * DURACION_TOTAL);
+const durCoral = DURACION_TOTAL - durGris;
+
+const signo = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+const etiquetaAria = `Evolución del acumulado: arranca en ${signo(desde)}% y cierra en ${signo(hasta)}%, cruzando el cero.`;
+---
+
+<div class="grafica-linea">
+  <Revelar sinMovimiento>
+    <div role="img" aria-label={etiquetaAria}>
+      <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} aria-hidden="true" focusable="false">
+        <line x1={xInicio} y1={y0} x2={xFin} y2={y0} class="eje-cero" />
+        <text x={xFin} y={y0 - 6} text-anchor="end" class="etiqueta-eje">0%</text>
+
+        <path
+          d={`M ${xInicio} ${y(desde)} L ${xCruce} ${yCruce}`}
+          class="tramo tramo-negativo"
+          pathLength="100"
+          style={`--retraso:0ms; --dur:${durGris}ms;`}
+        />
+        <path
+          d={`M ${xCruce} ${yCruce} L ${xFin} ${y(hasta)}`}
+          class="tramo tramo-positivo"
+          pathLength="100"
+          style={`--retraso:${durGris}ms; --dur:${durCoral}ms;`}
+        />
+
+        <circle cx={xInicio} cy={y(desde)} r="4" class="punto-inicio" />
+        <text x={xInicio} y={y(desde) - 10} class="etiqueta-punto">{signo(desde)}%</text>
+
+        <circle cx={xFin} cy={y(hasta)} r="6" class="punto-final" style={`--retraso:${DURACION_TOTAL}ms;`} />
+        <text x={xFin - 4} y={y(hasta) - 18} text-anchor="end" class="etiqueta-punto etiqueta-final">
+          {signo(hasta)}%
+        </text>
+      </svg>
+    </div>
+  </Revelar>
+
+  <ul class="visualmente-oculto">
+    <li>Inicio del período: {signo(desde)}%</li>
+    <li>Cierre del período: {signo(hasta)}%</li>
+  </ul>
+</div>
+
+<style>
+  .grafica-linea svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .eje-cero {
+    stroke: var(--color-azul-gris);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  .etiqueta-eje,
+  .etiqueta-punto {
+    font-family: var(--font-cuerpo);
+    font-size: 11px;
+    fill: var(--color-gris);
+  }
+
+  /* Coral sobre off-white mide ~3,7:1: insuficiente para texto normal (AA
+     exige 4,5:1) pero suficiente para texto grande (AA exige 3:1) — por
+     eso este, a diferencia de `.etiqueta-punto`, es más grande y en
+     negrita (≥14pt en negrita cuenta como "texto grande" en WCAG). Es la
+     cifra más importante del gráfico, así que el tamaño mayor además
+     cumple el pedido de la spec de que el punto final quede "destacado". */
+  .etiqueta-final {
+    font-size: 20px;
+    font-weight: 700;
+    fill: var(--color-coral);
+  }
+
+  .tramo {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 100 100;
+    transition: stroke-dasharray var(--dur, 700ms) linear var(--retraso, 0ms);
+  }
+
+  .tramo-negativo {
+    stroke: var(--color-gris);
+  }
+
+  .tramo-positivo {
+    stroke: var(--color-coral);
+  }
+
+  :global(html.js) .tramo {
+    stroke-dasharray: 0 100;
+  }
+
+  :global(html.js [data-revelar].visible) .tramo {
+    stroke-dasharray: 100 100;
+  }
+
+  .punto-inicio {
+    fill: var(--color-gris);
+  }
+
+  .punto-final {
+    fill: var(--color-coral);
+    opacity: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(1);
+    transition: transform 0.4s ease-out var(--retraso, 0ms), opacity 0.4s ease-out var(--retraso, 0ms);
+  }
+
+  :global(html.js) .punto-final {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  :global(html.js [data-revelar].visible) .punto-final {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tramo,
+    .punto-final {
+      transition: none !important;
+    }
+  }
+</style>

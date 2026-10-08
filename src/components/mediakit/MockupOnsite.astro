@@ -1,0 +1,123 @@
+---
+/**
+ * Mockup de un formato onsite: la captura real de la app o de la web de
+ * Tienda Inglesa dentro de un marco de dispositivo dibujado en CSS, con el
+ * resaltado animado sobre la ubicación del aviso.
+ *
+ * El marco va en CSS y no en el bitmap a propósito: las capturas del deck
+ * venían con un marco de iPhone / MacBook quemado en la imagen, y
+ * `tools/curar-mediakit.py` lo recorta para quedarse solo con la pantalla.
+ * Así el marco escala nítido a cualquier tamaño, pesa cero, y los
+ * porcentajes del resaltado son relativos a la pantalla y no a una foto de
+ * un teléfono (que es lo que los volvía imposibles de razonar).
+ *
+ * Las creatividades de terceros del deck (AXE, Nestlé, Scotiabank) ya
+ * quedaron tapadas con azul de marca en el bitmap por el script de curado;
+ * encima, `ResaltadoZona` dibuja la pieza genérica de TiendaAds. Pintar el
+ * bitmap Y superponer el HTML es redundante a propósito: si el overlay
+ * quedara corrido, lo que asoma es azul, nunca la creatividad ajena.
+ *
+ * `width`/`height` explícitos y `loading="lazy"`: los 27 mockups viven
+ * dentro de `<dialog>` cerrados (`display: none`), así que el navegador no
+ * baja ninguna imagen hasta que se abre un detalle. Sin dimensiones eso
+ * sería un salto de layout garantizado al abrir; con ellas el hueco ya está
+ * reservado. El criterio de aceptación del proyecto es un CLS por debajo de
+ * 0,1.
+ */
+import ResaltadoZona from './ResaltadoZona.astro';
+import { normalizarBase } from '../../lib/base';
+import type { DatosMockup } from '../../data/mockups';
+
+interface Props {
+  datos: DatosMockup;
+}
+
+const { datos } = Astro.props;
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+const src1x = `${raiz}${datos.archivo}.webp`;
+const src2x = `${raiz}${datos.archivo}@2x.webp`;
+const forma = datos.forma ?? 'celular';
+---
+
+<div class:list={['marco', `marco--${forma}`]}>
+  <div class="pantalla">
+    <img
+      src={src1x}
+      srcset={`${src1x} 1x, ${src2x} 2x`}
+      width={datos.ancho}
+      height={datos.alto}
+      alt={datos.alt}
+      loading="lazy"
+      decoding="async"
+    />
+    {
+      datos.zonas.map((zona, i) => (
+        <ResaltadoZona zona={zona} pieza={datos.pieza} retraso={i * 320} />
+      ))
+    }
+  </div>
+  {forma === 'notebook' && <span class="base-notebook" aria-hidden="true" />}
+</div>
+
+<style>
+  .marco {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-inline: auto;
+  }
+
+  .pantalla {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: #fff;
+  }
+
+  .pantalla img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Marco de celular: bisel oscuro fino y esquinas muy redondeadas. La
+     muesca (dynamic island) ya viene en la propia captura, así que no se
+     redibuja acá. */
+  .marco--celular {
+    max-width: 216px;
+    padding: 7px;
+    border-radius: 1.9rem;
+    background-color: var(--color-tinta);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.18) inset,
+      0 18px 36px rgba(16, 24, 40, 0.22);
+  }
+
+  .marco--celular .pantalla {
+    border-radius: 1.45rem;
+  }
+
+  /* Marco de notebook: bisel más recto y una base gris debajo. */
+  .marco--notebook {
+    max-width: 100%;
+  }
+
+  .marco--notebook .pantalla {
+    border: 8px solid var(--color-tinta);
+    border-bottom-width: 10px;
+    border-radius: 0.6rem 0.6rem 0.2rem 0.2rem;
+    box-shadow: 0 14px 28px rgba(16, 24, 40, 0.18);
+  }
+
+  /* La base sobresale del bisel con `scaleX`, no con un ancho mayor al 100%:
+     un `width: 112%` acá desbordaba horizontalmente el diálogo (medido, no
+     supuesto). Un `transform` no participa del layout, así que ensancha
+     visualmente sin empujar nada. */
+  .base-notebook {
+    width: 100%;
+    height: 9px;
+    transform: scaleX(1.07);
+    border-radius: 0 0 0.55rem 0.55rem;
+    background: linear-gradient(180deg, #c9ced8 0%, #9aa3b2 100%);
+  }
+</style>

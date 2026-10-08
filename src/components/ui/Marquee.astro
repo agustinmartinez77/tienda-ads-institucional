@@ -1,0 +1,95 @@
+---
+/**
+ * Cinta horizontal en loop con los ítems que reciba. Genérico: no sabe qué
+ * son "categorías" — el único consumidor actual (Audiencias.astro) le pasa
+ * los nombres del negocio, ya redundantes con lo que muestran las gráficas.
+ *
+ * Loop continuo: el contenido se duplica una vez (`[...items, ...items]`) y
+ * la pista completa se desplaza `-50%` con `transform: translateX` (nunca
+ * `width`/`left`) — al llegar a la mitad el segundo tramo es idéntico al
+ * primero, así que el salto de vuelta al inicio es invisible.
+ *
+ * `overflow: hidden` en el wrapper es lo que evita que la pista —mucho más
+ * ancha que la pantalla, `width: max-content`— empuje el scroll horizontal
+ * del `<body>`; verificado con `document.body.scrollWidth` a 360px.
+ *
+ * `aria-hidden="true"` en la pista: es decorativa (el consumidor decide si
+ * el contenido ya está disponible en otro lado accesible antes de pasarlo).
+ *
+ * Pausa en `:hover` y `:focus-within` del wrapper. Nota honesta: hoy la
+ * pista es aria-hidden y no tiene nada enfocable dentro — foco dentro de
+ * contenido aria-hidden es un antipatrón de accesibilidad reconocido (un
+ * elemento invisible para lectores de pantalla no debería poder recibir
+ * foco del teclado), así que no se agregó `tabindex` a la pista solo para
+ * satisfacer la regla al pie de la letra. La regla `:focus-within` queda
+ * escrita y lista, sin disparador propio hoy; documentado para que no se
+ * "arregle" agregando foco a contenido oculto.
+ *
+ * Detenida por completo con `prefers-reduced-motion: reduce`.
+ */
+import Isotipo from '../brand/Isotipo.astro';
+
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+const duplicados = [...items, ...items];
+---
+
+<div class="marquee">
+  <div class="marquee-pista" aria-hidden="true">
+    {
+      duplicados.map((item) => (
+        <>
+          <span class="marquee-texto">{item}</span>
+          <Isotipo tamano={16} variante="marca" />
+        </>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .marquee-pista {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    gap: 1.75rem;
+    animation: marquee-desplazar 32s linear infinite;
+  }
+
+  .marquee:hover .marquee-pista,
+  .marquee:focus-within .marquee-pista {
+    animation-play-state: paused;
+  }
+
+  .marquee-texto {
+    flex: none;
+    font-family: var(--font-cuerpo);
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--color-azul);
+    white-space: nowrap;
+  }
+
+  @keyframes marquee-desplazar {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-pista {
+      animation: none;
+    }
+  }
+</style>

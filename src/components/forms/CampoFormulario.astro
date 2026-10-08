@@ -1,0 +1,105 @@
+---
+/**
+ * Un campo del formulario de contacto: `<label>` asociado (nunca un
+ * placeholder haciendo de etiqueta), el `<input>`/`<textarea>` y su propio
+ * contenedor de error, enlazados por `aria-describedby`. Extraído de
+ * FormularioContacto.astro (Task 13) porque los cuatro campos (Nombre,
+ * Marca, E-mail, Objetivo o comentario) repetían la misma estructura
+ * palabra por palabra — mismo criterio que separó `TarjetaPilar` de
+ * `Nosotros.astro` o `Chip` de `Audiencias.astro`.
+ *
+ * `formulario.ts` no necesita saber nada de este componente: le alcanza con
+ * el `name` del campo (`form.elements.namedItem(nombre)`) y con leer
+ * `aria-describedby` para encontrar su contenedor de error — ambos son
+ * atributos HTML planos, no un contrato con este archivo.
+ */
+interface Props {
+  id: string;
+  name: string;
+  etiqueta: string;
+  tipo?: 'text' | 'email';
+  autocompletar: string;
+  multilinea?: boolean;
+}
+
+const { id, name, etiqueta, tipo = 'text', autocompletar, multilinea = false } = Astro.props;
+const idError = `${id}-error`;
+---
+
+<div class="campo">
+  <label for={id} class="campo-etiqueta font-cuerpo">{etiqueta}</label>
+  {
+    multilinea ? (
+      <textarea
+        id={id}
+        name={name}
+        required
+        rows={4}
+        autocomplete={autocompletar}
+        aria-describedby={idError}
+        class="campo-input campo-textarea font-cuerpo"
+      />
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={tipo}
+        required
+        autocomplete={autocompletar}
+        aria-describedby={idError}
+        class="campo-input font-cuerpo"
+      />
+    )
+  }
+  <p id={idError} class="campo-error font-cuerpo" />
+</div>
+
+<style>
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .campo-etiqueta {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-tinta);
+  }
+
+  .campo-input {
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--color-azul-tinte);
+    background-color: #fff;
+    color: var(--color-tinta);
+    font-size: 0.9375rem;
+  }
+
+  .campo-textarea {
+    resize: vertical;
+    min-height: 6rem;
+  }
+
+  .campo-input:focus-visible {
+    border-color: var(--color-azul);
+  }
+
+  /* Coral de marca como BORDE (indicador de UI, no texto): 3.86:1 contra
+     blanco, por encima del umbral de 3:1 que exige WCAG 1.4.11 para
+     componentes de interfaz. Nunca se usa como color de texto acá. */
+  .campo-input[aria-invalid='true'] {
+    border-color: var(--color-coral);
+  }
+
+  .campo-error {
+    min-height: 1.1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-tinta);
+  }
+
+  .campo-error:empty {
+    display: none;
+  }
+</style>

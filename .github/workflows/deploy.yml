@@ -1,0 +1,90 @@
+# Deploy a GitHub Pages — DESACTIVADO del disparo automático.
+#
+# El sitio se publica en el droplet de desarrollo de imasdev, con
+# deploy-trunk.yml. Este workflow queda como alternativa, pero sin dispararse en
+# cada push a main: GitHub Pages no está habilitado en el repo (la API de Pages
+# devuelve 404), así que cada corrida terminaba en rojo sin desplegar nada.
+#
+# Para reactivarlo hay que, en este orden: habilitar Pages en Settings, apuntar
+# las variables SITE_URL y BASE_PATH del repo al dominio real, y recién ahí
+# devolverle el trigger `push`. Mientras tanto se puede correr a mano desde la
+# pestaña Actions.
+
+name: Deploy a GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    needs: security
+    runs-on: [self-hosted, on-prem]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar el sitio
+        run: npm run build
+        env:
+          BASE_PATH: ${{ vars.BASE_PATH }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          PUBLIC_WEB3FORMS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_KEY }}
+
+      - name: Subir artefacto de Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, on-prem]
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Desplegar a GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  security:
+    name: Security Checks
+    runs-on: [self-hosted, on-prem]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Verified leaked credentials block the pipeline; everything else is
+      # advisory for now.
+      - name: Secret scan (TruffleHog, verified only)
+        uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --only-verified
+
+      # HIGH/CRITICAL vulns in app dependencies land in the run summary but
+      # do not fail the build. Tighten to --exit-code 1 once the existing
+      # backlog is cleared.
+      - name: Dependency vulnerabilities (Trivy, advisory)
+        run: |
+          {
+            echo '### Trivy — HIGH/CRITICAL dependency vulnerabilities'
+            echo '```'
+            trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 .
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

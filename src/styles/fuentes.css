@@ -1,0 +1,93 @@
+/*
+ * Fuentes auto-hospedadas (Task 15, ronda de arreglos).
+ *
+ * Antes se pedían a Google Fonts (`fonts.googleapis.com` + `fonts.gstatic.com`
+ * en `Base.astro`): ese CSS es render-blocking y con `display=swap` genera un
+ * salto de layout real cuando el archivo llega (CLS 0,294 en desktop,
+ * medido en la Task 15) además de empujar el LCP mobile a 2,7 s por el
+ * DNS+TLS+CSS de un tercero antes de poder pedir el `.woff2`.
+ *
+ * Auto-hospedar saca ese tercero del camino crítico sin tocar el
+ * `font-display` (sigue en `swap`, fail-open: si la fuente no llega a
+ * tiempo el texto se ve igual con la fuente de sistema, nunca invisible).
+ *
+ * Los cinco archivos viven en `src/fonts/` (no en `public/`, a propósito:
+ * así Vite los procesa como cualquier otro asset del build, les agrega
+ * hash de contenido y les antepone `BASE_PATH` — un archivo en `public/`
+ * referenciado con ruta absoluta se rompe bajo `BASE_PATH=/tiendaads/`,
+ * que es exactamente la trampa que este archivo evita).
+ *
+ * Solo `.woff2`: todos los navegadores relevantes hoy lo soportan, y es
+ * ~30% más chico que `.woff`. Subset "latin" (Google Fonts / Fontsource):
+ * cubre Latin-1 Supplement completo (U+0000-00FF), que incluye á é í ó ú
+ * ñ Ñ ü Ü ¿ ¡ — todo lo que necesita el español rioplatense con voseo.
+ * No se trajo "latin-ext" (acentos de Europa del Este, no usados acá).
+ *
+ * Origen de los archivos: paquetes npm `@fontsource/bricolage-grotesque` y
+ * `@fontsource/poppins` (ambos MIT en su empaquetado, pero las fuentes en
+ * sí son SIL Open Font License 1.1 — ver `src/fonts/licencias/`). Se
+ * instalaron temporalmente solo para extraer los `.woff2` del subset
+ * "latin" y el archivo `LICENSE` de cada uno; no quedaron como
+ * dependencia de npm (ver README, sección de fuentes, para cómo
+ * actualizarlas si hace falta un peso o un subset distinto).
+ */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/bricolage-grotesque-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/bricolage-grotesque-800.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/poppins-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/poppins-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/poppins-600.woff2') format('woff2');
+}
+
+/* Peso 700 (Task 15, ronda de arreglos): cuatro selectores le pedían 700 a
+ * Poppins (`LineaGiroYTD.astro`, `Funnel.astro`, `DesgloseAvanti.astro`,
+ * `CasoDestacado.astro`) sin que la familia registrara esa variante, así
+ * que el font-matching de CSS resolvía contra la más pesada disponible —
+ * 600 — y esos cuatro renderizaban semibold, no bold. Inocuo en general,
+ * pero `.etiqueta-final` (`LineaGiroYTD.astro`) apoya su cumplimiento AA en
+ * calificar como "texto grande" de WCAG, que exige ≥18.66px **bold** —
+ * a 20px/600 esa calificación era dudosa aunque el estilo computado
+ * reportara 700. Se auto-hospeda igual que las otras cinco variantes
+ * (mismo origen, `@fontsource/poppins`, subset "latin"), sin preload: no
+ * está en ningún camino crítico de LCP.
+ */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/poppins-700.woff2') format('woff2');
+}

@@ -1,0 +1,114 @@
+---
+/**
+ * Dos grupos de botones de filtro (canal, funnel) + el contador vivo. Todo
+ * el comportamiento (aria-pressed, filtrado, URL) lo agrega `filtros.ts`
+ * en tiempo de ejecución — este componente solo emite el marcado de
+ * partida, con el botón "Todos"/"Todas" de cada grupo ya presionado y el
+ * contador mostrando el total real (`formatos.length`, vía `total`), así
+ * que sin JavaScript el filtro simplemente no hace nada y el contador
+ * queda estático mostrando el total correcto — nunca un número incorrecto
+ * ni un grupo de botones sin ningún `aria-pressed="true"`.
+ *
+ * Las etiquetas y el orden de las opciones salen de `lib/mediakit.ts`
+ * (`OPCIONES_CANAL`, `OPCIONES_FUNNEL`), compartido con los chips de
+ * `TarjetaFormato.astro` para que nunca diverjan.
+ */
+import { OPCIONES_CANAL, OPCIONES_FUNNEL } from '../../lib/mediakit';
+
+interface Props {
+  total: number;
+}
+
+const { total } = Astro.props;
+---
+
+<div class="filtros-mediakit" data-filtros-mediakit>
+  <div class="filtro-grupo" role="group" aria-label="Filtrar por canal">
+    {
+      OPCIONES_CANAL.map((op, i) => (
+        <button
+          type="button"
+          class="filtro-boton"
+          data-filtro-canal
+          data-valor={op.valor}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {op.etiqueta}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="filtro-grupo" role="group" aria-label="Filtrar por etapa del funnel">
+    {
+      OPCIONES_FUNNEL.map((op, i) => (
+        <button
+          type="button"
+          class="filtro-boton"
+          data-filtro-funnel
+          data-valor={op.valor}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {op.etiqueta}
+        </button>
+      ))
+    }
+  </div>
+
+  <p class="contador-formatos font-cuerpo text-sm text-tinta" data-contador-formatos aria-live="polite">
+    {total} formatos disponibles
+  </p>
+</div>
+
+<style>
+  .filtros-mediakit {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .filtro-grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .filtro-boton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-azul-tinte);
+    background-color: #fff;
+    color: var(--color-tinta);
+    font-family: var(--font-cuerpo);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out,
+      border-color 0.2s ease-out;
+  }
+
+  .filtro-boton:hover {
+    border-color: var(--color-azul-medio);
+  }
+
+  .filtro-boton[aria-pressed='true'] {
+    background-color: var(--color-azul);
+    border-color: var(--color-azul);
+    color: #fff;
+  }
+
+  .contador-formatos {
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filtro-boton {
+      transition: none;
+    }
+  }
+</style>

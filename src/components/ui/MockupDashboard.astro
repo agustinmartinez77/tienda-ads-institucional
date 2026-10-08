@@ -1,0 +1,197 @@
+---
+/**
+ * Mockup del portal de autogestión de data, dibujado en SVG/CSS. Es una
+ * ilustración, no una captura de producto: formas abstractas y bloques
+ * placeholder (nunca texto real de UI, nunca datos reales) más una
+ * etiqueta visible "Mockup ilustrativo" en la esquina, para que se lea
+ * como tal a simple vista y no se confunda con una pantalla real.
+ *
+ * Puramente decorativo, sin props ni datos: no transmite información
+ * propia (la lista real de qué incluye la plataforma la arma quien
+ * consuma este componente, con texto real y accesible — hoy,
+ * Audiencias.astro, al lado). Por eso todo el marco lleva
+ * `aria-hidden="true"`.
+ *
+ * Motion: las barras del panel principal se dibujan una vez al entrar en
+ * pantalla (`transform: scaleY`, disparado por `Revelar`, mismo patrón que
+ * el resto de las gráficas del sitio). El punto "en vivo" del header pulsa
+ * en loop continuo (`opacity`) para que se lea "animándose", con su propio
+ * corte bajo `prefers-reduced-motion`.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Isotipo from '../brand/Isotipo.astro';
+
+const ALTURAS_BARRAS = [46, 72, 34, 88, 58];
+const ANCHOS_FILA = [60, 100, 80];
+---
+
+<div class="mockup-marco" aria-hidden="true">
+  <span class="mockup-etiqueta">Mockup ilustrativo</span>
+
+  <div class="mockup-header">
+    <Isotipo tamano={16} variante="marca" />
+    <span class="mockup-header-pill" />
+    <span class="mockup-header-punto mockup-header-punto--viva" />
+    <span class="mockup-header-punto" />
+  </div>
+
+  <div class="mockup-cuerpo">
+    <div class="mockup-sidebar">
+      {Array.from({ length: 5 }).map(() => <span class="mockup-sidebar-item" />)}
+    </div>
+
+    <div class="mockup-principal">
+      <Revelar sinMovimiento>
+        <div class="mockup-barras">
+          {
+            ALTURAS_BARRAS.map((alto, i) => (
+              <span class="mockup-barra" style={`--alto:${alto}%; --retraso:${i * 80}ms;`} />
+            ))
+          }
+        </div>
+      </Revelar>
+      {ANCHOS_FILA.map((ancho) => <span class="mockup-fila" style={`width:${ancho}%`} />)}
+    </div>
+  </div>
+</div>
+
+<style>
+  .mockup-marco {
+    position: relative;
+    max-width: 480px;
+    border-radius: 1.25rem;
+    background-color: #fff;
+    border: 1px solid var(--color-azul-tinte);
+    box-shadow: 0 20px 40px rgba(16, 24, 40, 0.08);
+    padding: 1rem;
+  }
+
+  .mockup-etiqueta {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-family: var(--font-cuerpo);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    /* Gris (var(--color-gris)) sobre azul tinte mide 4,34:1 — bajo el piso
+       AA de 4,5:1 para texto de este tamaño (medido, no supuesto). Azul
+       sobre azul tinte mide 7,01:1. */
+    color: var(--color-azul);
+    background-color: var(--color-azul-tinte);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  .mockup-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-azul-tinte);
+  }
+
+  .mockup-header-pill {
+    height: 8px;
+    width: 90px;
+    border-radius: 999px;
+    background-color: var(--color-azul-tinte);
+  }
+
+  /* Solo el primer punto (el "vivo") empuja el par entero al borde
+     derecho del header; el segundo se pega a su lado con un gap fijo. */
+  .mockup-header-punto {
+    height: 8px;
+    width: 8px;
+    border-radius: 999px;
+    background-color: var(--color-azul-gris);
+    margin-left: 0.4rem;
+  }
+
+  .mockup-header-punto--viva {
+    margin-left: auto;
+    background-color: var(--color-coral);
+    animation: mockup-pulso 1.8s ease-in-out infinite;
+  }
+
+  .mockup-cuerpo {
+    display: flex;
+    gap: 0.9rem;
+    margin-top: 0.9rem;
+  }
+
+  .mockup-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .mockup-sidebar-item {
+    height: 18px;
+    width: 18px;
+    border-radius: 6px;
+    background-color: var(--color-azul-tinte);
+  }
+
+  .mockup-principal {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .mockup-barras {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    height: 90px;
+  }
+
+  .mockup-barra {
+    flex: 1;
+    height: var(--alto);
+    border-radius: 4px 4px 0 0;
+    background-color: var(--color-azul-medio);
+    transform-origin: bottom center;
+    transform: scaleY(1);
+    transition: transform 0.7s ease-out var(--retraso, 0ms);
+  }
+
+  .mockup-barra:nth-child(2) {
+    background-color: var(--color-coral);
+  }
+
+  :global(html.js) .mockup-barra {
+    transform: scaleY(0);
+  }
+
+  :global(html.js [data-revelar].visible) .mockup-barra {
+    transform: scaleY(1);
+  }
+
+  .mockup-fila {
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--color-azul-tinte);
+  }
+
+  @keyframes mockup-pulso {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mockup-barra {
+      transition: none !important;
+    }
+    .mockup-header-punto--viva {
+      animation: none;
+    }
+  }
+</style>

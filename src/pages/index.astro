@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/layout/Nav.astro';
+import Footer from '../components/layout/Footer.astro';
+import Hero from '../components/secciones/Hero.astro';
+import Nosotros from '../components/secciones/Nosotros.astro';
+import Audiencias from '../components/secciones/Audiencias.astro';
+import MediaKit from '../components/secciones/MediaKit.astro';
+import Resultados from '../components/secciones/Resultados.astro';
+import Contacto from '../components/secciones/Contacto.astro';
+import { sitio } from '../data/sitio';
+---
+
+<Base titulo={sitio.titulo} descripcion={sitio.descripcion}>
+  <Nav />
+
+  <main id="contenido" tabindex="-1" class="min-h-screen bg-off-white text-tinta">
+    <Hero />
+    <Nosotros />
+
+    <Audiencias />
+
+    <MediaKit />
+
+    <Resultados />
+
+    <Contacto />
+  </main>
+
+  <Footer />
+</Base>
+
+<script>
+  import '../scripts/revelar';
+  import '../scripts/contador';
+  import '../scripts/nav-activa';
+  import '../scripts/menu-movil';
+  import '../scripts/barras-categorias';
+  import '../scripts/filtros';
+  import '../scripts/detalle-formato';
+  import '../scripts/precarga-contacto';
+  import '../scripts/formulario';
+</script>

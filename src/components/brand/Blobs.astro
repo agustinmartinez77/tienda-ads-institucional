@@ -1,0 +1,112 @@
+---
+/**
+ * Manchas organicas decorativas para el fondo del Hero.
+ * Derivan en loop con distinta duracion y desfase; solo transform y opacity.
+ * Va dentro de un contenedor con `position: relative`.
+ */
+interface Props {
+  cantidad?: number;
+  paleta?: 'azul' | 'coral' | 'mixta';
+}
+
+const { cantidad = 3, paleta = 'mixta' } = Astro.props;
+
+// El manual admite de 2 a 4 manchas.
+const total = Math.min(4, Math.max(2, Math.round(cantidad)));
+
+// Coral solo como acento: en la paleta coral manda el tinte, no el coral pleno.
+const PALETAS = {
+  azul: ['#0047BA', '#4B86D8', '#003A99', '#E8F0FC'],
+  coral: ['#FFE8EA', '#FF8A93', '#F6323E', '#FFE8EA'],
+  mixta: ['#0047BA', '#F6323E', '#4B86D8', '#E8F0FC'],
+} as const;
+
+const FORMAS = [
+  'M176.6 108.3C180 131 180.2 153.6 165.7 166.2C151.1 178.7 111.3 190.5 89.3 183.5C67.4 176.5 44.5 142.4 34.1 124.1C23.7 105.7 19.7 90.6 26.8 73.3C33.9 56.1 56.9 27.7 76.6 20.4C96.2 13.2 128.2 15 144.9 29.6C161.5 44.2 173.1 85.5 176.6 108.3Z',
+  'M184.1 102.6C185.2 125.9 168.3 157.8 149.6 168.1C130.8 178.4 91 175.9 71.6 164.4C52.1 152.9 35.3 121.6 32.9 99.1C30.6 76.6 39 41.1 57.3 29.3C75.7 17.6 121.7 16.4 142.9 28.6C164 40.8 183 79.4 184.1 102.6Z',
+  'M183.9 93.6C181.4 112.5 166.1 143.8 152 155.6C137.9 167.4 115.2 164.6 99.3 164.4C83.3 164.2 69 165.6 56.1 154.3C43.2 143 24.9 115.1 21.8 96.6C18.8 78.1 24.9 54.8 37.8 43.1C50.7 31.5 77.7 26.8 99.2 26.6C120.7 26.4 152.8 30.8 166.9 42C181 53.1 186.3 74.6 183.9 93.6Z',
+  'M173 92.6C171.7 114 156.7 151.4 137.6 165C118.5 178.6 78.1 183.7 58.3 174.3C38.6 164.8 19.1 131 19 108.3C18.8 85.7 36.3 50.2 57.4 38.3C78.5 26.4 126.5 27.8 145.8 36.8C165.1 45.9 174.4 71.3 173 92.6Z',
+];
+
+// Posicion, tamano y ritmo de cada mancha (en % del contenedor).
+// Sangran fuera del contenedor a proposito; las opacidades son bajas para que
+// el recorte no se lea como un corte recto y para no comerle contraste al
+// texto que va encima.
+const SITIOS = [
+  { izq: -10, arriba: -14, lado: 46, opacidad: 0.26, duracion: 26, desfase: 0 },
+  { izq: 60, arriba: -4, lado: 40, opacidad: 0.2, duracion: 34, desfase: -7 },
+  { izq: 24, arriba: 48, lado: 34, opacidad: 0.16, duracion: 30, desfase: -15 },
+  { izq: 74, arriba: 56, lado: 28, opacidad: 0.14, duracion: 38, desfase: -21 },
+];
+
+const manchas = SITIOS.slice(0, total).map((sitio, i) => ({
+  ...sitio,
+  color: PALETAS[paleta][i],
+  forma: FORMAS[i],
+}));
+---
+
+<div class="blobs" aria-hidden="true">
+  {
+    manchas.map((m, i) => (
+      <svg
+        class={`mancha mancha-${i + 1}`}
+        viewBox="0 0 200 200"
+        style={`left:${m.izq}%;top:${m.arriba}%;width:${m.lado}%;opacity:${m.opacidad};animation-duration:${m.duracion}s;animation-delay:${m.desfase}s`}
+      >
+        <path d={m.forma} fill={m.color} />
+      </svg>
+    ))
+  }
+</div>
+
+<style>
+  .blobs {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .mancha {
+    position: absolute;
+    height: auto;
+    filter: blur(64px);
+    animation-name: derivar-mancha;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+
+  .mancha-2 {
+    animation-name: derivar-mancha-2;
+  }
+
+  .mancha-4 {
+    animation-name: derivar-mancha-2;
+  }
+
+  @keyframes derivar-mancha {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(6%, -8%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes derivar-mancha-2 {
+    from {
+      transform: translate3d(0, 0, 0) scale(1.08);
+    }
+    to {
+      transform: translate3d(-7%, 7%, 0) scale(0.94);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mancha {
+      animation: none;
+    }
+  }
+</style>

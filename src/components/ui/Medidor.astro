@@ -1,0 +1,101 @@
+---
+/**
+ * Medidor de nivel (visibilidad o performance de un formato). El brief
+ * describe "cuatro segmentos que se llenan según baja | media | medio-alta
+ * | alta | muy-alta" — cinco niveles en cuatro segmentos, lo que obliga a
+ * dos niveles a compartir el mismo estado de llenado y se vuelve
+ * indistinguible entre sí, justo lo que un medidor no puede permitirse.
+ *
+ * Resolución (documentada también en el reporte de la Task 10): CINCO
+ * segmentos, uno por nivel. Cada nivel llena una cantidad de segmentos
+ * única (`baja`=1 … `muy-alta`=5), así que la distinción entre niveles
+ * consecutivos no depende del tono de color sino de la cantidad de
+ * segmentos llenos — una diferencia de forma/posición, perceptible incluso
+ * en escala de grises o para daltonismo. Es la lectura más simple de la
+ * regla rectora ("todo nivel tiene que distinguirse visualmente de
+ * cualquier otro") sin inventar un tratamiento especial ad-hoc para el
+ * nivel más alto.
+ *
+ * Los segmentos son puramente decorativos (`aria-hidden`) y llevan
+ * `role="img"` + `aria-label` con el nivel en palabras en el contenedor:
+ * el brief lo pide explícitamente ("el nivel tiene que ser accesible sin
+ * distinguir tonos"). Además, al lado, la etiqueta y la palabra del nivel
+ * quedan como texto plano visible (no oculto), así que la información
+ * también llega sin depender del `aria-label` del gráfico.
+ *
+ * Elemento raíz `<span>` (no `<div>`): TarjetaFormato.astro monta este
+ * componente dentro de un `<button>`, cuyo modelo de contenido solo admite
+ * contenido de frase — un `<div>` acá adentro sería HTML inválido.
+ */
+import type { Nivel } from '../../data/tipos';
+
+interface Props {
+  etiqueta: string;
+  nivel: Nivel;
+}
+
+const { etiqueta, nivel } = Astro.props;
+
+const NIVELES: Nivel[] = ['baja', 'media', 'medio-alta', 'alta', 'muy-alta'];
+const TEXTO_NIVEL: Record<Nivel, string> = {
+  baja: 'Baja',
+  media: 'Media',
+  'medio-alta': 'Medio alta',
+  alta: 'Alta',
+  'muy-alta': 'Muy alta',
+};
+
+const indice = NIVELES.indexOf(nivel);
+const etiquetaAria = `${etiqueta}: ${TEXTO_NIVEL[nivel]}`;
+---
+
+<span class="medidor">
+  <span class="medidor-etiqueta font-cuerpo text-azul">{etiqueta}</span>
+  <span class="medidor-segmentos" role="img" aria-label={etiquetaAria}>
+    {
+      NIVELES.map((_, i) => (
+        <span class:list={['medidor-segmento', { 'medidor-segmento--lleno': i <= indice }]} aria-hidden="true" />
+      ))
+    }
+  </span>
+  <span class="medidor-nivel font-cuerpo text-tinta">{TEXTO_NIVEL[nivel]}</span>
+</span>
+
+<style>
+  .medidor {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .medidor-etiqueta {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .medidor-segmentos {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  .medidor-segmento {
+    display: block;
+    width: 14px;
+    height: 6px;
+    border-radius: 2px;
+    background-color: var(--color-azul-tinte);
+    border: 1px solid var(--color-azul-medio);
+  }
+
+  .medidor-segmento--lleno {
+    background-color: var(--color-azul);
+    border-color: var(--color-azul);
+  }
+
+  .medidor-nivel {
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+</style>

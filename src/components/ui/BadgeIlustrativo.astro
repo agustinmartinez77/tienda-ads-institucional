@@ -1,0 +1,47 @@
+---
+/**
+ * Badge de "Caso ilustrativo". Contrato del brief (Task 12, Step 5): tiene
+ * que ser texto de verdad, no solo un color ni solo un ícono — así que el
+ * texto "Caso ilustrativo" está siempre en el DOM como texto plano, nunca
+ * como `alt` de un ícono ni como contenido generado por CSS (`::before` con
+ * `content` no lo expondría igual en todos los lectores de pantalla). El
+ * punto de color es puramente decorativo (`aria-hidden`): quien no distingue
+ * colores igual lee el texto.
+ *
+ * Fondo coral tinte (#FFE8EA) con texto tinta: mismo par que ya usa
+ * `Chip.astro` en su variante `funnel`, así el coral queda como acento de
+ * fondo y nunca como color de texto.
+ *
+ * Sin props: es siempre el mismo texto, así que no hay contrato que
+ * versionar todavía.
+ */
+---
+
+<span class="badge-ilustrativo">
+  <span class="punto" aria-hidden="true"></span>
+  Caso ilustrativo
+</span>
+
+<style>
+  .badge-ilustrativo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--color-coral-tinte);
+    color: var(--color-tinta);
+    font-family: var(--font-cuerpo);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+
+  .punto {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background-color: var(--color-coral);
+    flex-shrink: 0;
+  }
+</style>

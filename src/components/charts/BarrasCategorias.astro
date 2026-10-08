@@ -1,0 +1,220 @@
+---
+/**
+ * Barras horizontales del mix de categorías, con toggle entre canales
+ * cuando `series` trae más de una. Las barras crecen desde la base con
+ * `transform: scaleX` (nunca `width`), stagger de 80 ms al entrar en
+ * pantalla — disparado por `Revelar`, usada solo como disparador vía
+ * `sinMovimiento`. Con dos series, el toggle real (`<button>`, no `<div>`)
+ * hace transicionar cada barra de un valor al otro en ~400 ms: el
+ * contraste entre canales es el insight, por eso el mismo set de barras
+ * cambia de valor en vez de mostrar dos grupos de barras aparte.
+ *
+ * `valor` se asume porcentaje 0–100 (así vienen las dos series de
+ * `metricas.ts`): por eso no hay prop `maximo` acá — a diferencia de
+ * `MiniBarras`, las dos series comparadas ya comparten esa escala.
+ *
+ * ESTA GRÁFICA NO ES UN <svg>, a diferencia del resto de las de la carpeta,
+ * y es a propósito. Antes sí lo era, con `viewBox="0 0 360 …"` y
+ * `width: 100%`, y eso resultó estar roto: un viewBox escala TODO su
+ * contenido por igual con el ancho del contenedor, texto incluido. Esta
+ * gráfica cae en la columna ancha de la sección de audiencias (1152px
+ * medidos), o sea un factor de 3.2× sobre las 360 unidades del viewBox: el
+ * `font-size: 12px` declarado se dibujaba a 38px y las barras de 14px a
+ * 45px, con la gráfica midiendo 1011px de alto ella sola. Las medidas en
+ * unidades de usuario mienten en cuanto el SVG se estira.
+ *
+ * El SVG sirve para las gráficas que son pura geometría (los anillos
+ * escalan bien, son un dibujo). Para barras horizontales con etiquetas no
+ * aporta nada: acá cada fila es una grilla de HTML, el texto usa la escala
+ * tipográfica real del sitio en `rem` y la altura de la barra es un valor
+ * fijo en px. Se ve igual a 360px que a 1600px de ancho.
+ *
+ * Como efecto lateral bueno, el contenido visible ES ahora el contenido
+ * accesible: se fue el `role="img"` con `aria-label` armado a mano y la
+ * lista `visualmente-oculto` que lo duplicaba y había que mantener
+ * sincronizada desde el script. Un lector de pantalla recorre la lista
+ * real, ítem por ítem, en vez de escuchar una sola oración larga.
+ *
+ * Fallo abierto: sin `html.js` las barras ya están en su ancho final. El
+ * toggle no hace nada sin JavaScript (no hay fallback funcional), pero eso
+ * no dificulta el contenido: la primera serie se ve completa igual.
+ *
+ * La lógica del toggle vive en `src/scripts/barras-categorias.ts` (no en
+ * un `<script>` acá adentro): mismo patrón que `Cifra.astro`/`contador.ts`
+ * y el resto de los scripts del sitio — reusable, importado una sola vez
+ * desde `index.astro`.
+ */
+import Revelar from '../motion/Revelar.astro';
+import type { SerieCategorias } from '../../lib/graficas';
+
+interface Props {
+  series: SerieCategorias[];
+}
+
+const { series } = Astro.props;
+const activa = series[0];
+
+const conToggle = series.length > 1;
+---
+
+<div class="grafica-categorias" data-barras-categorias data-series={JSON.stringify(series)}>
+  {
+    conToggle && (
+      <div class="toggle-canal" role="group" aria-label="Elegir canal">
+        {series.map((s, i) => (
+          <button type="button" data-serie-boton aria-pressed={i === 0 ? 'true' : 'false'}>
+            {s.etiqueta}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <Revelar sinMovimiento>
+    <ul class="filas-categorias">
+      {
+        activa.datos.map((d, i) => (
+          <li class="fila-categoria">
+            <span class="nombre-categoria" data-nombre>{d.nombre}</span>
+            <span class="pista-barra">
+              <span
+                class="barra-relleno"
+                data-barra
+                style={`--pct:${d.valor / 100}; --retraso:${i * 80}ms;`}
+              />
+            </span>
+            <span class="valor-categoria" data-valor>{d.valor}%</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Revelar>
+</div>
+
+<style>
+  /* Tope de ancho igual al de los párrafos de la sección (`max-w-2xl`,
+     42rem): sin esto la gráfica se estira a toda la columna — 1152px
+     medidos — y queda desalineada del texto que la introduce, con una
+     pista tan larga que los valores chicos (2%) son un muñón perdido en
+     el vacío. Es un gráfico de comparación, no un elemento full-bleed. */
+  .grafica-categorias {
+    max-width: 42rem;
+  }
+
+  .filas-categorias {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Tres columnas: etiqueta, barra elástica y valor. La columna del valor
+     es fija y con `tabular-nums` para que los porcentajes queden alineados
+     en su coma decimal imaginaria, y la de la etiqueta tiene un tope en
+     `rem` — no en porcentaje — para que el largo de la barra no cambie
+     según cuán larga sea la categoría más larga de la serie que esté
+     activa (si no, el toggle movería las barras de lugar además de
+     cambiarles el valor). */
+  .fila-categoria {
+    display: grid;
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .nombre-categoria {
+    font-family: var(--font-cuerpo);
+    font-size: 0.9375rem;
+    color: var(--color-tinta);
+  }
+
+  .valor-categoria {
+    font-family: var(--font-cuerpo);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-azul);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Altura fija en px, no en unidades de un viewBox: es el punto de todo
+     el cambio de este componente. */
+  .pista-barra {
+    display: block;
+    height: 10px;
+    border-radius: 999px;
+    background-color: var(--color-azul-tinte);
+    overflow: hidden;
+  }
+
+  .barra-relleno {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--color-azul);
+    transform-origin: left center;
+    transform: scaleX(var(--pct));
+    transition: transform 0.4s ease-out var(--retraso, 0ms);
+  }
+
+  :global(html.js) .barra-relleno {
+    transform: scaleX(0);
+  }
+
+  :global(html.js [data-revelar].visible) .barra-relleno {
+    transform: scaleX(var(--pct));
+  }
+
+  /* En pantallas angostas no hay lugar para las tres columnas: la etiqueta
+     y el valor comparten la primera fila y la barra pasa entera abajo. */
+  @media (max-width: 40rem) {
+    .fila-categoria {
+      grid-template-columns: minmax(0, 1fr) 3rem;
+      gap: 0.3rem 0.75rem;
+    }
+
+    .pista-barra {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .toggle-canal {
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    padding: 0.25rem;
+    background-color: var(--color-azul-tinte);
+    border-radius: 999px;
+  }
+
+  .toggle-canal button {
+    font-family: var(--font-cuerpo);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: none;
+    background-color: transparent;
+    color: var(--color-azul);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out;
+  }
+
+  .toggle-canal button[aria-pressed='true'] {
+    background-color: var(--color-azul);
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barra-relleno {
+      transition: none !important;
+    }
+    .toggle-canal button {
+      transition: none;
+    }
+  }
+</style>

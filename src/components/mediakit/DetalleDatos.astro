@@ -1,0 +1,161 @@
+---
+/**
+ * La ficha de datos de un formato, dentro del `<dialog>` de
+ * `DetalleFormato.astro`. Sale de acá y no del diálogo para que ninguno de
+ * los dos archivos se vuelva inmanejable: esto es una lista de definiciones
+ * larga y con muchos condicionales, y el diálogo es la estructura accesible
+ * (foco, encabezado, CTA).
+ *
+ * Todo campo que en la spec figura como "—" llega como `undefined` desde
+ * `formatos.ts` y acá simplemente no se renderiza: nunca un "0", nunca un
+ * "N/D", nunca un valor estimado. Por eso cada fila es condicional.
+ *
+ * Es un `<dl>` y no una tabla ni una lista de `<h*>`: son pares
+ * etiqueta/valor, que es exactamente el modelo de contenido de `<dl>`, y así
+ * el diálogo se queda con un solo encabezado (el nombre del formato) sin
+ * saltos de nivel.
+ *
+ * ⚠️ `resultados` llega COPIADO (`[...formato.resultados]`) desde
+ * `DetalleFormato.astro`: los 13 formatos onsite comparten por referencia el
+ * mismo array `RESULTADOS_ONSITE` de `formatos.ts`, así que cualquier
+ * operación in-place sobre él (un `.sort()` para mostrarlos ordenados, por
+ * ejemplo) mutaría los 13 a la vez y sin error. Acá solo se recorre, pero la
+ * copia queda hecha del lado del que llama para que la regla sea imposible
+ * de romper por accidente más adelante.
+ */
+import Chip from '../ui/Chip.astro';
+import Medidor from '../ui/Medidor.astro';
+import type { Formato } from '../../data/tipos';
+
+interface Props {
+  formato: Formato;
+  /** Copia de `formato.resultados`, nunca el array original. */
+  resultados: string[];
+}
+
+const { formato, resultados } = Astro.props;
+const {
+  ubicacion,
+  disponibilidad,
+  medidaWeb,
+  medidaMobile,
+  impresionesMes,
+  ctrEsperado,
+  comercializacion,
+  segmentacion,
+  visibilidad,
+  performance,
+} = formato;
+
+const filas: { etiqueta: string; valor: string }[] = [
+  { etiqueta: 'Ubicación', valor: ubicacion },
+  ...(disponibilidad ? [{ etiqueta: 'Disponibilidad', valor: disponibilidad }] : []),
+  ...(medidaWeb ? [{ etiqueta: 'Medida web', valor: `${medidaWeb} px` }] : []),
+  ...(medidaMobile ? [{ etiqueta: 'Medida mobile', valor: `${medidaMobile} px` }] : []),
+  ...(impresionesMes !== undefined
+    ? [{ etiqueta: 'Impresiones por mes', valor: `~${impresionesMes.toLocaleString('es-UY')}` }]
+    : []),
+  ...(ctrEsperado ? [{ etiqueta: 'CTR esperado', valor: ctrEsperado }] : []),
+  ...(comercializacion
+    ? [{ etiqueta: 'Formato de comercialización', valor: comercializacion }]
+    : []),
+];
+---
+
+{
+  (visibilidad || performance) && (
+    <div class="medidores">
+      {visibilidad && <Medidor etiqueta="Visibilidad" nivel={visibilidad} />}
+      {performance && <Medidor etiqueta="Performance" nivel={performance} />}
+    </div>
+  )
+}
+
+<dl class="ficha font-cuerpo">
+  {
+    filas.map((fila) => (
+      <>
+        <dt class="ficha-etiqueta text-azul">{fila.etiqueta}</dt>
+        <dd class="ficha-valor text-tinta">{fila.valor}</dd>
+      </>
+    ))
+  }
+
+  {
+    segmentacion && segmentacion.length > 0 && (
+      <>
+        <dt class="ficha-etiqueta text-azul">Segmentación</dt>
+        <dd class="ficha-valor">
+          <span class="ficha-chips">
+            {segmentacion.map((criterio) => (
+              <Chip variante="canal">{criterio}</Chip>
+            ))}
+          </span>
+        </dd>
+      </>
+    )
+  }
+
+  {
+    resultados.length > 0 && (
+      <>
+        <dt class="ficha-etiqueta text-azul">Resultados medibles</dt>
+        <dd class="ficha-valor">
+          <span class="ficha-chips">
+            {resultados.map((resultado) => (
+              <Chip variante="resultado">{resultado}</Chip>
+            ))}
+          </span>
+        </dd>
+      </>
+    )
+  }
+</dl>
+
+<style>
+  .medidores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .ficha {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.15rem 1rem;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 480px) {
+    .ficha {
+      grid-template-columns: minmax(9rem, auto) 1fr;
+      gap: 0.6rem 1.25rem;
+      align-items: baseline;
+    }
+  }
+
+  .ficha-etiqueta {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .ficha-valor {
+    margin: 0 0 0.75rem;
+  }
+
+  @media (min-width: 480px) {
+    .ficha-valor {
+      margin-bottom: 0;
+    }
+  }
+
+  .ficha-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+</style>

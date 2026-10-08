@@ -1,0 +1,81 @@
+---
+/**
+ * eCommerce: Step 5 de la sección Audiencias. Copy y cifras:
+ * docs/prompt-sitio-tiendaads.md, sección "3. Audiencias & 1st Party
+ * Data" → "eCommerce". Todo sale de metricas.ts (`ecommerce`,
+ * `categorias`); nada tipeado en el markup.
+ *
+ * `ecommerce.sexo` se muestra como texto plano con los dos valores del
+ * array, igual que `perfil.sexoInstore` en PerfilTopVip.astro: metricas.ts
+ * deja el mismo TODO cliente (no hay forma de saber a qué sexo corresponde
+ * cada número), así que no se inventa la asignación.
+ *
+ * `BarrasCategorias` recibe las dos series reales (eCommerce e in-store) —
+ * el mismo componente y el mismo toggle por teclado que ya probó la Task 8
+ * en el arnés de `index.astro`, ahora en su sección definitiva.
+ * `MiniBarras` para el corte por edad: reutiliza el componente de la Task
+ * 8 con datos nuevos (no reclama el hueco que ese componente ya tiene
+ * reservado para el desglose de Avanti en la Task 12).
+ *
+ * Jerarquía: <h3> "eCommerce" (hijo del <h2> de Audiencias.astro) y dos
+ * <h4> para los sub-bloques de esta sección.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
+import BarrasCategorias from '../charts/BarrasCategorias.astro';
+import MiniBarras from '../charts/MiniBarras.astro';
+import { ecommerce, categorias } from '../../data/metricas';
+
+const maximoEdad = Math.max(...ecommerce.edad.map((e) => e.valor));
+---
+
+<div>
+  <h3 class="font-display text-3xl text-tinta">eCommerce</h3>
+
+  <Revelar retraso={0} desde="abajo">
+    <p class="ecommerce-posicion font-display text-2xl text-coral sm:text-3xl">
+      {ecommerce.posicionMercado}
+    </p>
+  </Revelar>
+
+  <div class="mt-8 flex flex-wrap gap-x-10 gap-y-8">
+    <Cifra
+      valor={ecommerce.porcentajeVentasTotales}
+      sufijo="%"
+      etiqueta="De las ventas totales de Tienda"
+    />
+    <Cifra valor={ecommerce.sesiones2025} etiqueta="Sesiones en 2025" />
+    <Cifra valor={ecommerce.ordenes2025} etiqueta="Órdenes en 2025" />
+    <Cifra valor={ecommerce.crecimiento} prefijo="+" sufijo="%" etiqueta="De crecimiento" />
+    <Cifra valor={ecommerce.ticketPromedioSuper} prefijo="$" etiqueta="Ticket promedio Super" />
+    <Cifra valor={ecommerce.ticketPromedioExpress} prefijo="$" etiqueta="Ticket promedio Express" />
+  </div>
+
+  <h4 class="mt-14 font-display text-2xl text-tinta">Quién compra en eCommerce</h4>
+  <p class="mt-3 font-cuerpo text-sm text-gris">
+    Distribución por sexo: {ecommerce.sexo[0]}% / {ecommerce.sexo[1]}%.
+  </p>
+  <div class="mt-5 max-w-md">
+    <MiniBarras datos={ecommerce.edad} maximo={maximoEdad} sufijo="%" />
+  </div>
+
+  <h4 class="mt-14 font-display text-2xl text-tinta">Mix de categorías por canal</h4>
+  <p class="mt-3 max-w-2xl font-cuerpo text-[0.95rem] text-gris">
+    El contraste entre lo que se compra in-store y lo que se compra por eCommerce es en sí mismo un
+    dato: el mismo negocio, dos comportamientos distintos.
+  </p>
+  <div class="mt-6">
+    <BarrasCategorias
+      series={[
+        { etiqueta: 'eCommerce', datos: categorias.ecommerce },
+        { etiqueta: 'In-store', datos: categorias.instore },
+      ]}
+    />
+  </div>
+</div>
+
+<style>
+  .ecommerce-posicion {
+    max-width: 32ch;
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+/**
+ * Resultados / Casos de éxito: quinta sección del sitio, `#resultados`.
+ * Copy y cifras: docs/prompt-sitio-tiendaads.md, sección "5. Resultados /
+ * Casos de éxito" — todas las cifras salen de `casos.ts`, ninguna tipeada
+ * acá. Único punto del árbol de componentes que importa `casos.ts`: tanto
+ * `CasoDestacado` como `CasoIlustrativo` reciben el caso ya resuelto por
+ * props, mismo patrón que `MediaKit.astro` con `formatos.ts`.
+ *
+ * Jerarquía: `<h2>` único de la sección, `<h3>` para el caso Avanti (dentro
+ * de `CasoDestacado.astro`) y `<h3>` hermano para el bloque de casos
+ * ilustrativos — sin saltos de nivel. Fondo azul profundo, continuando el
+ * ritmo de alternancia de fondos del resto del sitio (off-white → azul
+ * profundo → off-white → azul → off-white → azul): esta es la quinta
+ * sección y le toca fondo oscuro.
+ *
+ * Ninguno de los componentes de `casos/` está pensado para fondo oscuro
+ * (mismo motivo que deja `Audiencias.astro` documentado: pintan texto con
+ * colores fijos para fondo claro), así que el contenido va sobre una tarjeta
+ * off-white que hace de "isla clara" dentro de la sección — no se retocan
+ * componentes ya usados en otras secciones para forzarlos a funcionar sobre
+ * azul.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Patron from '../brand/Patron.astro';
+import CasoDestacado from '../casos/CasoDestacado.astro';
+import CasoIlustrativo from '../casos/CasoIlustrativo.astro';
+import { casos } from '../../data/casos';
+
+const avanti = casos.find((c) => c.id === 'avanti')!;
+const ilustrativos = casos.filter((c) => c.ilustrativo);
+---
+
+<section
+  id="resultados"
+  aria-labelledby="titulo-resultados"
+  class="relative overflow-hidden bg-azul-profundo px-6 py-20 sm:px-8 lg:py-28"
+>
+  <Patron animado opacidad={0.08} clase="text-white" />
+
+  <div class="relative mx-auto max-w-6xl">
+    <Revelar retraso={0} desde="abajo">
+      <h2 id="titulo-resultados" class="font-display text-4xl text-white sm:text-5xl">
+        Marcas que ya venden más con Tienda Ads
+      </h2>
+    </Revelar>
+
+    <div class="tarjeta-clara mt-14">
+      <CasoDestacado caso={avanti} />
+    </div>
+
+    <div class="mt-16">
+      <Revelar retraso={0} desde="abajo">
+        <h3 class="font-display text-2xl text-white">Casos ilustrativos</h3>
+      </Revelar>
+      <div class="casos-ilustrativos-grid mt-8 grid gap-6">
+        {
+          ilustrativos.map((c, i) => (
+            <Revelar retraso={i * 100} desde="abajo">
+              <CasoIlustrativo caso={c} />
+            </Revelar>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tarjeta-clara {
+    padding: 2rem 1.25rem;
+    border-radius: 1.5rem;
+    background-color: var(--color-off-white);
+  }
+
+  @media (min-width: 700px) {
+    .tarjeta-clara {
+      padding: 3rem;
+    }
+  }
+
+  .casos-ilustrativos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 700px) {
+    .casos-ilustrativos-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

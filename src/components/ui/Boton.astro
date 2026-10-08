@@ -1,0 +1,135 @@
+---
+/**
+ * Botón/enlace del sitio. Contrato consumido por las Tasks 6, 10 y 13:
+ * variante 'primario' | 'secundario' | 'fantasma', `href` opcional (si
+ * está, renderiza <a>; si no, <button>) y `tipo` solo aplica al <button>.
+ * Nunca renderiza un <a> sin `href` ni un <div> con click handler.
+ *
+ * El primario usa `--color-coral-boton` (#DD2D38, ver global.css y el
+ * README), no el coral de marca `--color-coral` (#F6323E): ese hex con
+ * texto blanco mide 3.86:1, bajo el AA de 4.5:1 para texto normal. El
+ * coral de marca sigue intacto en cualquier otro uso.
+ *
+ * `sobreOscuro` (opcional, aditivo): el `.boton-secundario` por defecto es
+ * azul sobre transparente, pensado para fondos claros — sobre un fondo
+ * oscuro (azul profundo, azul) mide 1.28:1 y queda prácticamente
+ * invisible (hallazgo real de la Task 6, sobre el Hero). Con
+ * `sobreOscuro` el mismo `.boton-secundario` pasa a borde/texto blanco,
+ * 10.08:1 sobre azul profundo. No cambia el contrato de `variante`/`href`/
+ * `tipo`, ni el aspecto de `primario`/`fantasma`: quien no pase la prop
+ * ve exactamente lo mismo que antes.
+ *
+ * Área táctil mínima 44×44px en las tres variantes. El foco se hereda de
+ * `:focus-visible` en global.css, no se redefine acá.
+ */
+interface Props {
+  variante?: 'primario' | 'secundario' | 'fantasma';
+  href?: string;
+  tipo?: 'button' | 'submit';
+  sobreOscuro?: boolean;
+}
+
+const { variante = 'primario', href, tipo = 'button', sobreOscuro = false } = Astro.props;
+
+const clases = `boton boton-${variante}${sobreOscuro ? ' boton-sobre-oscuro' : ''}`;
+---
+
+{
+  href ? (
+    <a href={href} class={clases}>
+      <slot />
+    </a>
+  ) : (
+    <button type={tipo} class={clases}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.75rem 1.75rem;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    font-family: var(--font-cuerpo);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out,
+      border-color 0.2s ease-out;
+  }
+
+  .boton-primario {
+    background-color: var(--color-coral-boton);
+    color: #fff;
+  }
+
+  .boton-primario:hover {
+    background-color: var(--color-coral-boton-hover);
+  }
+
+  .boton-secundario {
+    background-color: transparent;
+    border-color: var(--color-azul);
+    color: var(--color-azul);
+  }
+
+  .boton-secundario:hover {
+    background-color: var(--color-azul);
+    color: #fff;
+  }
+
+  /* Variante para fondos oscuros (azul profundo, azul): ver comentario de
+     `sobreOscuro` en el frontmatter. El hover no cambia — pasa a fondo
+     azul sólido en cualquier caso, así que ya es legible sobre cualquier
+     fondo detrás del botón. */
+  .boton-secundario.boton-sobre-oscuro {
+    border-color: #fff;
+    color: #fff;
+  }
+
+  .boton-fantasma {
+    position: relative;
+    background-color: transparent;
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+    color: var(--color-azul);
+  }
+
+  .boton-fantasma::after {
+    content: '';
+    position: absolute;
+    left: 0.375rem;
+    right: 0.375rem;
+    bottom: 0.4rem;
+    height: 2px;
+    background-color: var(--color-coral);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease-out;
+  }
+
+  .boton-fantasma:hover::after,
+  .boton-fantasma:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .boton {
+      transition: none;
+    }
+
+    .boton-fantasma::after {
+      transition: none;
+    }
+  }
+</style>

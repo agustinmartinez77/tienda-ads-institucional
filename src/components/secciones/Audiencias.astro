@@ -1,0 +1,190 @@
+---
+/**
+ * Audiencias & 1st Party Data: tercera sección del sitio, `#audiencias`.
+ * La sección más densa en datos de todo el sitio. Copy y cifras:
+ * docs/prompt-sitio-tiendaads.md, sección "3. Audiencias & 1st Party
+ * Data" — todas las cifras salen de metricas.ts, ninguna tipeada acá.
+ *
+ * Los cuatro bloques más densos (concentración, metodología
+ * RFM/segmentación, perfil/TOP/VIP y eCommerce) viven en sub-componentes
+ * propios bajo `src/components/audiencias/`, cada uno con una sola
+ * responsabilidad — el archivo entero pasaría largo de las ~200 líneas si
+ * quedara todo acá.
+ *
+ * Fondo off-white en toda la sección, sin banda oscura: las cinco
+ * gráficas de la Task 8 (`AnillosConcentracion`, `BarrasCategorias`,
+ * `MiniBarras`) pintan su texto con colores fijos pensados para fondo
+ * claro (`var(--color-tinta)`, no `currentColor`), así que no se pueden
+ * usar sobre un fondo oscuro sin retocarlas — y esta tarea no toca
+ * componentes ya cerrados.
+ *
+ * Jerarquía: <h2> único de esta sección, <h3> por cada bloque temático
+ * (siete en total, uno por paso del brief) y <h4> para las subdivisiones
+ * dentro de cada sub-componente — sin saltos, documentado en cada archivo.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
+import Isotipo from '../brand/Isotipo.astro';
+import Patron from '../brand/Patron.astro';
+import Marquee from '../ui/Marquee.astro';
+import MockupDashboard from '../ui/MockupDashboard.astro';
+import PrincipioConcentracion from '../audiencias/PrincipioConcentracion.astro';
+import MetodologiaRfm from '../audiencias/MetodologiaRfm.astro';
+import PerfilTopVip from '../audiencias/PerfilTopVip.astro';
+import EcommerceAudiencias from '../audiencias/EcommerceAudiencias.astro';
+import { ecosistema, plataformaData } from '../../data/metricas';
+
+// Lista fija del marquee decorativo (spec, sección "Motion", punto 5): no
+// vive en metricas.ts porque no es una cifra ni un dato de negocio que
+// pueda cambiar — es el nombre de las categorías, ya presentes y
+// accesibles en BarrasCategorias más arriba en esta misma sección.
+const CATEGORIAS_MARQUEE = [
+  'Frescos',
+  'Almacén',
+  'Bebidas',
+  'Limpieza & Perfumería',
+  'Lácteos',
+  'Electros',
+  'Congelados',
+];
+
+const CITA_PLATAFORMA =
+  'Acercamos la data de negocio para tomar decisiones de marca en un portal de autogestión.';
+---
+
+<section
+  id="audiencias"
+  aria-labelledby="titulo-audiencias"
+  class="relative overflow-hidden bg-off-white px-6 py-20 sm:px-8 lg:py-28"
+>
+  <Patron animado opacidad={0.06} clase="text-azul" />
+
+  <div class="relative mx-auto max-w-6xl">
+    <Revelar retraso={0} desde="abajo">
+      <h2 id="titulo-audiencias" class="font-display text-4xl text-tinta sm:text-5xl">
+        Audiencias &amp; 1st Party Data
+      </h2>
+    </Revelar>
+
+    <!-- Step 1: datos concretos del ecosistema -->
+    <div class="mt-16">
+      <h3 class="font-display text-3xl text-tinta">Datos concretos del ecosistema</h3>
+      <!-- Tickets por cliente y visitas fidelizadas subieron al Hero (Task
+           4) y se sacaron de acá para no duplicar esas dos. El resto se
+           queda: esta sección tiene su propio encuadre ("datos concretos",
+           con etiquetas más específicas que las del Hero) y repetirlas
+           ayuda a quien lee en detalle, en una landing larga.
+           flex-wrap, no grid-cols-N — Cifra.astro documenta por qué (número
+           de 10 dígitos vs. pista angosta de grid fijo). -->
+      <div class="mt-8 flex flex-wrap gap-x-10 gap-y-8">
+        {
+          [
+            { valor: ecosistema.clientesIdentificados, etiqueta: 'Clientes identificados dentro de planes de fidelización' },
+            { valor: ecosistema.ticketsAnuales, etiqueta: 'Tickets anuales de fidelización' },
+            { valor: ecosistema.facturacionPromedioPorCliente, prefijo: '$', etiqueta: 'Facturación promedio por cliente' },
+            { valor: ecosistema.sucursales, etiqueta: 'Sucursales en las principales zonas comerciales del país' },
+          ].map((d, i) => (
+            <Revelar retraso={i * 80} desde="abajo">
+              <Cifra valor={d.valor} prefijo={d.prefijo} etiqueta={d.etiqueta} />
+            </Revelar>
+          ))
+        }
+        <!--
+          "Mayor ticket del mercado" no es un número: es una afirmación
+          cualitativa del deck, sin cifra ni porcentaje asociado. Inventar
+          un valor para forzarlo dentro de <Cifra> (que exige
+          `valor: number`) violaría la regla de no inventar cifras, así que
+          se muestra con el mismo ritmo visual de la grilla pero sin
+          componente Cifra ni contador.
+        -->
+        <Revelar retraso={320} desde="abajo">
+          <div class="dato-mercado flex items-start gap-2">
+            <Isotipo tamano={22} variante="marca" />
+            <p class="font-display text-2xl text-tinta">El mayor ticket promedio del mercado</p>
+          </div>
+        </Revelar>
+      </div>
+    </div>
+
+    <!-- Step 2: el principio de concentración (dato estrella) -->
+    <div class="mt-20">
+      <PrincipioConcentracion />
+    </div>
+
+    <div class="mt-20">
+      <MetodologiaRfm />
+    </div>
+
+    <div class="mt-20">
+      <PerfilTopVip />
+    </div>
+
+    <div class="mt-20">
+      <EcommerceAudiencias />
+    </div>
+
+    <!-- Step 6: marquee decorativo de categorías -->
+    <div class="my-20">
+      <Marquee items={CATEGORIAS_MARQUEE} />
+    </div>
+
+    <!--
+      Step 7: mockup de la plataforma de data. MockupDashboard es
+      puramente decorativo (aria-hidden, sin props): la lista real de qué
+      incluye la plataforma —contenido de verdad, accesible— se arma acá
+      al lado, con los diez ítems de `plataformaData`.
+    -->
+    <div>
+      <h3 class="font-display text-3xl text-tinta">Plataforma de data</h3>
+      <Revelar retraso={0} desde="abajo">
+        <blockquote class="mt-4 max-w-2xl font-display text-xl text-azul sm:text-2xl">
+          “{CITA_PLATAFORMA}”
+        </blockquote>
+      </Revelar>
+      <div class="plataforma-grid mt-10 grid gap-10">
+        <MockupDashboard />
+        <ul class="plataforma-lista">
+          {
+            plataformaData.map((item) => (
+              <li>
+                <Isotipo tamano={16} variante="marca" />
+                <span class="font-cuerpo text-[0.95rem] text-tinta">{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dato-mercado {
+    max-width: 260px;
+  }
+
+  .plataforma-grid {
+    grid-template-columns: 1fr;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .plataforma-grid {
+      grid-template-columns: minmax(0, 480px) 1fr;
+    }
+  }
+
+  .plataforma-lista {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .plataforma-lista li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+</style>

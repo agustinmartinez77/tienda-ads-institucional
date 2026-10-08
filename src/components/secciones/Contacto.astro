@@ -1,0 +1,56 @@
+---
+/**
+ * Empezá a anunciar: sexta sección del sitio, `#contacto` — el último
+ * bloque de contenido antes del footer. Copy: docs/prompt-sitio-tiendaads.md,
+ * sección "6. Empezá a anunciar", palabra por palabra del cliente.
+ *
+ * Fondo azul (no azul profundo): así lo pide la Task 13 explícitamente,
+ * continuando el ritmo de alternancia de fondos (…→ off-white → azul →
+ * off-white → azul, siendo esta la sexta sección). El formulario en sí
+ * vive dentro de una "isla clara" (ver FormularioContacto.astro), así que
+ * ningún texto de ese componente necesita medirse contra azul.
+ *
+ * Jerarquía: `<h2>` único de la sección — ni `Pasos.astro` ni
+ * `FormularioContacto.astro` agregan un heading propio (cada campo usa
+ * `<label>`, no headings), así que no hay riesgo de saltos de nivel.
+ *
+ * `white/90` para la bajada: 6.83:1 sobre azul (#0047BA), mismo criterio
+ * que usa `Hero.astro` para su bajada sobre azul profundo. Blanco sólido
+ * para el título (8.04:1, medido en el README).
+ */
+import Revelar from '../motion/Revelar.astro';
+import Patron from '../brand/Patron.astro';
+import Pasos from '../ui/Pasos.astro';
+import FormularioContacto from '../forms/FormularioContacto.astro';
+
+const TEXTO =
+  'Sumate a Tienda Ads en 3 pasos: contanos tu objetivo, armamos la propuesta a medida, y lanzamos tu campaña.';
+---
+
+<section
+  id="contacto"
+  aria-labelledby="titulo-contacto"
+  class="relative overflow-hidden bg-azul px-6 py-20 sm:px-8 lg:py-28"
+>
+  <Patron animado opacidad={0.08} clase="text-white" />
+
+  <div class="relative mx-auto max-w-5xl">
+    <Revelar retraso={0} desde="abajo">
+      <h2 id="titulo-contacto" class="font-display text-4xl text-white sm:text-5xl">
+        Empezá a anunciar
+      </h2>
+    </Revelar>
+
+    <Revelar retraso={80} desde="abajo">
+      <p class="mt-6 max-w-2xl font-cuerpo text-lg text-white/90">{TEXTO}</p>
+    </Revelar>
+
+    <div class="mt-14 max-w-3xl">
+      <Pasos />
+    </div>
+
+    <div class="mt-16 max-w-2xl">
+      <FormularioContacto />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,70 @@
+---
+/**
+ * Caso ilustrativo — Step 5 del brief. Deliberadamente más liviano que
+ * `CasoDestacado.astro`: tarjeta chica, sin `<Cifra>` (nada cuenta desde 0)
+ * y sin ninguna gráfica grande — las tres cifras de resumen son texto plano,
+ * más chico que los titulares del caso Avanti, y el desglose por formato ni
+ * se muestra. El contraste de peso es a propósito: es la única señal visual
+ * (además del badge) de que esto no es un caso real.
+ *
+ * `BadgeIlustrativo` va primero en el DOM, arriba de la marca, para que
+ * tanto quien lee en diagonal como quien usa lector de pantalla lo
+ * encuentre antes que cualquier cifra.
+ */
+import BadgeIlustrativo from '../ui/BadgeIlustrativo.astro';
+import type { Caso } from '../../data/tipos';
+
+interface Props {
+  caso: Caso;
+}
+
+const { caso } = Astro.props;
+
+const numero = new Intl.NumberFormat('es-UY');
+const ctrTexto = `${new Intl.NumberFormat('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(caso.ctr)}%`;
+---
+
+<article class="tarjeta-ilustrativa" aria-labelledby={`titulo-${caso.id}`}>
+  <BadgeIlustrativo />
+
+  <h4 id={`titulo-${caso.id}`} class="mt-3 font-display text-xl text-tinta">{caso.marca}</h4>
+  <p class="mt-1 font-cuerpo text-sm text-gris">{caso.categoria} · {caso.periodo} · {caso.objetivo}</p>
+  <p class="mt-3 font-cuerpo text-sm text-gris">{caso.resumen}</p>
+
+  <dl class="mt-4 stats-compactas">
+    <div><dt>Impresiones</dt><dd>{numero.format(caso.impresiones)}</dd></div>
+    <div><dt>Clicks</dt><dd>{numero.format(caso.clicks)}</dd></div>
+    <div><dt>CTR</dt><dd>{ctrTexto}</dd></div>
+  </dl>
+</article>
+
+<style>
+  .tarjeta-ilustrativa {
+    max-width: 26rem;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background-color: #fff;
+    border: 1px solid var(--color-azul-tinte);
+  }
+
+  .stats-compactas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .stats-compactas dt {
+    font-family: var(--font-cuerpo);
+    font-size: 0.75rem;
+    color: var(--color-gris);
+  }
+
+  .stats-compactas dd {
+    margin: 0;
+    font-family: var(--font-cuerpo);
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--color-tinta);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

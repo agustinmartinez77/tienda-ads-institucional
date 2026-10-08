@@ -1,0 +1,55 @@
+---
+/**
+ * Página 404. A diferencia de `index.astro` (un único <h1>, en el Hero),
+ * esta es una página separada y puede tener el suyo propio.
+ *
+ * El link de vuelta al inicio resuelve contra `normalizarBase()`, igual que
+ * `Logo.astro` y `Nav.astro`: bajo `BASE_PATH=/tiendaads/` tiene que apuntar
+ * a `/tiendaads/`, no a `/`. Verificado en el build de la Task 14 abriendo
+ * `dist/404.html` bajo las dos configuraciones de base (ver README).
+ */
+import Base from '../layouts/Base.astro';
+import Boton from '../components/ui/Boton.astro';
+import Patron from '../components/brand/Patron.astro';
+import Isotipo from '../components/brand/Isotipo.astro';
+import { normalizarBase } from '../lib/base';
+// Par de fuentes a precargar propio de esta página (Task 15, ronda de
+// arreglos): el `<h1>` de acá abajo no fija ningún peso puntual, así que
+// hereda 400 y el font-matching de CSS lo resuelve contra 700 (mismo
+// mecanismo que el resto de los encabezados sin peso explícito del sitio),
+// no contra 800 como el `<h1>` del Hero. Precargar el default de
+// `Base.astro` (pensado para esa otra página) le bajaría un archivo que
+// nunca pinta y dejaría sin precargar el que sí. Ver el comentario de la
+// prop `precargarFuentes` en `Base.astro`.
+import fuenteBricolage700 from '../fonts/bricolage-grotesque-700.woff2?url';
+import fuentePoppins400 from '../fonts/poppins-400.woff2?url';
+
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+---
+
+<Base
+  titulo="Página no encontrada — TiendaAds"
+  descripcion="La página que buscás no existe o se movió. Volvé al inicio de TiendaAds."
+  precargarFuentes={[fuenteBricolage700, fuentePoppins400]}
+>
+  <main
+    id="contenido"
+    tabindex="-1"
+    class="pagina-404 relative flex min-h-screen items-center overflow-hidden bg-azul-profundo"
+  >
+    <Patron opacidad={0.1} clase="text-white" />
+
+    <div class="relative mx-auto flex max-w-2xl flex-col items-start gap-6 px-6 py-24 sm:px-8">
+      <Isotipo tamano={48} variante="blanco" />
+
+      <h1 class="font-display text-5xl text-white sm:text-6xl">Página no encontrada</h1>
+
+      <p class="font-cuerpo text-lg text-white/90 sm:text-xl">
+        La página que buscás no existe o cambió de dirección. Revisá el enlace o volvé al
+        inicio para encontrar lo que necesitás.
+      </p>
+
+      <Boton variante="secundario" href={raiz} sobreOscuro>Volver al inicio</Boton>
+    </div>
+  </main>
+</Base>

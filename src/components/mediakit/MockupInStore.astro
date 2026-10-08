@@ -1,0 +1,82 @@
+---
+/**
+ * Mockup de un formato in-store: la foto real del local, con el mismo
+ * resaltado animado que los onsite, puesto sobre el soporte publicitario.
+ *
+ * Las ocho fotos van SIN retoque, por decisión explícita del cliente: el
+ * valor de este material es el soporte físico y no hay forma de reproducirlo
+ * con una ilustración. Eso implica que quedan visibles creatividades de
+ * marcas de terceros (Colgate en la vidriera, Sprite en el cubre alarmas,
+ * Schweppes y Kenneth Cole en los estandartes, entre otras). La lista
+ * completa está en el README, para que la decisión quede documentada y sea
+ * revisable antes de publicar.
+ *
+ * A diferencia de `MockupOnsite` no hay marco de dispositivo: la foto se
+ * presenta como foto, en un recuadro redondeado con sombra. Sí comparte el
+ * `ResaltadoZona`, así que el tratamiento del resaltado es idéntico en los
+ * 27 formatos.
+ *
+ * `width`/`height` explícitos y `loading="lazy"` por el mismo motivo que en
+ * `MockupOnsite`: la imagen se baja recién al abrir el `<dialog>` y el hueco
+ * tiene que estar reservado de antes.
+ */
+import ResaltadoZona from './ResaltadoZona.astro';
+import { normalizarBase } from '../../lib/base';
+import type { DatosMockup } from '../../data/mockups';
+
+interface Props {
+  datos: DatosMockup;
+}
+
+const { datos } = Astro.props;
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+const src1x = `${raiz}${datos.archivo}.webp`;
+const src2x = `${raiz}${datos.archivo}@2x.webp`;
+
+// Relación de aspecto de la foto, para acotar el alto de las verticales sin
+// medir nada en JS (ver el comentario de `.foto` en los estilos).
+const relacion = datos.ancho / datos.alto;
+---
+
+<div class="foto" style={`--relacion:${relacion.toFixed(4)}`}>
+  <img
+    src={src1x}
+    srcset={`${src1x} 1x, ${src2x} 2x`}
+    width={datos.ancho}
+    height={datos.alto}
+    alt={datos.alt}
+    loading="lazy"
+    decoding="async"
+  />
+  {
+    datos.zonas.map((zona, i) => (
+      <ResaltadoZona zona={zona} pieza={datos.pieza} retraso={i * 320} />
+    ))
+  }
+</div>
+
+<style>
+  /* Cinco de las ocho fotos in-store son verticales (hasta 380×844). A ancho
+     completo de la columna del diálogo quedaban de más de 800 px de alto y
+     obligaban a scrollear el panel entero para verlas. El tope de ancho se
+     deriva de la relación de aspecto (`--relacion`, que pasa el componente),
+     así que en la práctica lo que se acota es el ALTO —a ~58vh— sin usar
+     `max-height` sobre la imagen, que rompería el `width: 100%`. En las
+     horizontales el cálculo da más que el 100% y no acota nada. */
+  .foto {
+    position: relative;
+    width: 100%;
+    max-width: min(100%, max(240px, calc(58vh * var(--relacion, 1))));
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: var(--color-azul-tinte);
+    box-shadow: 0 14px 28px rgba(16, 24, 40, 0.16);
+  }
+
+  .foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

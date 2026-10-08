@@ -1,0 +1,69 @@
+---
+/**
+ * El principio de concentración: Step 2 de la sección Audiencias, el dato
+ * estrella según el brief (la brecha entre 30% de los clientes y 87% de la
+ * facturación es "el argumento de venta más potente del sitio"). Copy y
+ * cifras: docs/prompt-sitio-tiendaads.md, sección "3. Audiencias & 1st
+ * Party Data" → "El principio de concentración". Los seis números (dos
+ * ternas, total y eCommerce) salen de `metricas.ts`.
+ *
+ * Dos instancias de `AnillosConcentracion` (Task 8, sin retocar): una con
+ * la terna del total (`ecosistema.concentracion`) y otra con la de
+ * eCommerce (`ecommerce.concentracion`), cada una con su propio <h4>.
+ *
+ * Jerarquía: <h3> de este bloque (hijo del <h2> de Audiencias.astro) y dos
+ * <h4> hermanos, uno por instancia de la gráfica.
+ */
+import AnillosConcentracion from '../charts/AnillosConcentracion.astro';
+import { ecosistema, ecommerce } from '../../data/metricas';
+
+// Armadas acá (no línea por línea en el markup) para que la interpolación
+// de números no dependa de cómo Astro colapsa espacios entre líneas de
+// plantilla — mismo texto de la spec, con los tres números de cada terna
+// leídos de metricas.ts.
+const TEXTO_TOTAL = `Los clientes de RFM 4 y 5 son el ${ecosistema.concentracion.clientes}% de los clientes y explican el ${ecosistema.concentracion.facturacion}% de la facturación y el ${ecosistema.concentracion.tickets}% de los tickets.`;
+const TEXTO_ECOMMERCE = `En eCommerce el mismo patrón: ${ecommerce.concentracion.clientes}% de los clientes generan el ${ecommerce.concentracion.facturacion}% de la facturación y el ${ecommerce.concentracion.tickets}% de los tickets.`;
+---
+
+<div>
+  <h3 class="font-display text-3xl text-tinta">El principio de concentración</h3>
+  <p class="mt-4 max-w-3xl font-cuerpo text-lg text-gris">{TEXTO_TOTAL}</p>
+  <p class="mt-2 max-w-3xl font-cuerpo text-lg text-gris">{TEXTO_ECOMMERCE}</p>
+
+  <div class="anillos-grid mt-10 grid gap-10">
+    <div>
+      <h4 class="font-display text-xl text-tinta">Total Tienda Inglesa</h4>
+      <div class="mt-4">
+        <AnillosConcentracion
+          clientes={ecosistema.concentracion.clientes}
+          facturacion={ecosistema.concentracion.facturacion}
+          tickets={ecosistema.concentracion.tickets}
+          titulo="RFM 4 y 5, sobre el total"
+        />
+      </div>
+    </div>
+    <div>
+      <h4 class="font-display text-xl text-tinta">Solo eCommerce</h4>
+      <div class="mt-4">
+        <AnillosConcentracion
+          clientes={ecommerce.concentracion.clientes}
+          facturacion={ecommerce.concentracion.facturacion}
+          tickets={ecommerce.concentracion.tickets}
+          titulo="RFM 4 y 5, en eCommerce"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .anillos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 900px) {
+    .anillos-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

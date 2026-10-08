@@ -1,0 +1,236 @@
+---
+/**
+ * Tres anillos concéntricos: el principio de concentración (RFM 4 y 5).
+ * Cada anillo se traza animando `stroke-dasharray` de 0 al porcentaje que
+ * representa, con stagger de 80 ms, disparado por `Revelar` (usada acá solo
+ * como disparador vía `sinMovimiento`: el wrapper no se mueve, pero sigue
+ * agregando `.visible` al entrar en viewport). Orden y color de serie según
+ * la paleta mandatada: clientes → azul, facturación → coral, tickets →
+ * azul medio.
+ *
+ * El anillo de "clientes" (30%) queda visiblemente casi vacío junto a los
+ * otros dos (87% y 84%, casi llenos): esa es la brecha que tiene que leerse
+ * de un golpe. `stroke-dasharray` es la excepción documentada a la regla de
+ * motion (repinta, nunca reflow); todo lo demás en este componente anima
+ * solo `transform`/`opacity`.
+ *
+ * Fallo abierto: sin JavaScript (sin `html.js`) cada anillo ya se renderiza
+ * en su arco final — nunca queda en blanco. Con `prefers-reduced-motion`
+ * queda igual, completo y sin transición.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
+
+interface Props {
+  clientes: number;
+  facturacion: number;
+  tickets: number;
+  titulo: string;
+}
+
+const { clientes, facturacion, tickets, titulo } = Astro.props;
+
+const RADIO = 80;
+const ANCHO_TRAZO = 18;
+const CENTRO = 100;
+
+const ANILLOS = [
+  { clave: 'clientes', valor: clientes, radio: RADIO, color: 'var(--color-azul)', etiqueta: 'Clientes' },
+  {
+    clave: 'facturacion',
+    valor: facturacion,
+    radio: RADIO - (ANCHO_TRAZO + 6),
+    color: 'var(--color-coral)',
+    etiqueta: 'Facturación',
+  },
+  {
+    clave: 'tickets',
+    valor: tickets,
+    radio: RADIO - (ANCHO_TRAZO + 6) * 2,
+    color: 'var(--color-azul-medio)',
+    etiqueta: 'Tickets',
+  },
+].map((anillo, i) => {
+  const circunferencia = 2 * Math.PI * anillo.radio;
+  const arco = (anillo.valor / 100) * circunferencia;
+  return { ...anillo, circunferencia, arco, retraso: i * 80 };
+});
+
+const etiquetaAria = `Concentración de clientes: el ${clientes}% de los clientes genera el ${facturacion}% de la facturación y el ${tickets}% de los tickets.`;
+---
+
+<div class="grafica-anillos">
+  <p class="grafica-titulo font-cuerpo text-sm font-semibold uppercase tracking-wide text-azul">
+    {titulo}
+  </p>
+
+  <div class="anillos-cuerpo">
+    <Revelar sinMovimiento>
+      <div class="anillos-lienzo">
+        <div role="img" aria-label={etiquetaAria}>
+          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+            {
+              ANILLOS.map((a) => (
+                <circle
+                  cx={CENTRO}
+                  cy={CENTRO}
+                  r={a.radio}
+                  fill="none"
+                  stroke="var(--color-azul-tinte)"
+                  stroke-width={ANCHO_TRAZO}
+                />
+              ))
+            }
+            {
+              ANILLOS.map((a) => (
+                <circle
+                  class="anillo-arco"
+                  cx={CENTRO}
+                  cy={CENTRO}
+                  r={a.radio}
+                  fill="none"
+                  stroke={a.color}
+                  stroke-width={ANCHO_TRAZO}
+                  stroke-linecap="round"
+                  transform={`rotate(-90 ${CENTRO} ${CENTRO})`}
+                  style={`--circ:${a.circunferencia}px; --arco:${a.arco}px; --retraso:${a.retraso}ms;`}
+                />
+              ))
+            }
+          </svg>
+        </div>
+        <div class="anillos-centro">
+          <Cifra valor={facturacion} sufijo="%" etiqueta="de la facturación" />
+        </div>
+      </div>
+    </Revelar>
+
+    <ul class="anillos-leyenda">
+      {
+        ANILLOS.map((a) => (
+          <li>
+            <span class="punto" style={`background-color:${a.color}`} aria-hidden="true" />
+            <span class="font-cuerpo text-sm text-tinta">{a.etiqueta}</span>
+            <span class="font-cuerpo text-sm font-semibold text-tinta">{a.valor}%</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <!--
+    Lista (no tabla) para los valores ocultos: un <table class="visualmente-oculto">
+    ignora `width: 1px` con `table-layout: auto` (el default) y se expande
+    a su ancho mínimo de contenido — causaba scroll horizontal a 360px
+    (hallazgo real de esta misma Task). Una lista es un elemento de bloque
+    común, sin esa particularidad de las tablas.
+  -->
+  <ul class="visualmente-oculto">
+    <li>{titulo}</li>
+    {ANILLOS.map((a) => <li>{a.etiqueta}: {a.valor}%</li>)}
+  </ul>
+</div>
+
+<style>
+  .anillos-cuerpo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 1.25rem;
+  }
+
+  .anillos-lienzo {
+    position: relative;
+    width: min(280px, 100%);
+    flex: none;
+  }
+
+  .anillos-lienzo svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .anillos-centro {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /*
+    Contraste del rótulo central (hallazgo de la Task 15).
+
+    El hueco del anillo interno mide 23 unidades de viewBox de radio — 32 px
+    con el lienzo a 280 px. El grupo de <Cifra /> mide 120 × 56 px, así que
+    ni el número ni la etiqueta caben adentro: muestreando el bounding box en
+    una grilla de 21 × 9, el 46 % de los puntos de la etiqueta y el 43 % de
+    los del número caen sobre la banda del anillo interno (#4B86D8 dibujado,
+    #E8F0FC de pista). La etiqueta venía en gris #667085 desde `Cifra.astro`,
+    que sobre #4B86D8 mide 1,35:1 — ilegible. En tinta #101828 el peor caso
+    de las cuatro superficies posibles pasa AA de texto normal:
+      #101828 sobre #4B86D8 → 4,82:1
+      #101828 sobre #F6323E → 4,60:1 (solo la rozan las esquinas)
+      #101828 sobre #E8F0FC → 15,47:1
+      #101828 sobre #FBFAF8 → 17,01:1
+    El número ya venía en tinta y por eso no fallaba.
+
+    `:global(...)` en la parte descendiente es obligatorio: `.cifra-grupo` y
+    su <p> los emite `Cifra.astro`, otro componente, y sin `:global` Astro le
+    cuelga a ese selector el hash de ESTE componente y la regla no matchea
+    nunca (trampa ya pisada tres veces en el proyecto). El ancestro
+    `.anillos-centro` sí es de acá, así que queda hasheado y la regla no se
+    escapa a las otras <Cifra /> del sitio.
+  */
+  .anillos-centro :global(.cifra-grupo > p + p) {
+    color: var(--color-tinta);
+  }
+
+  /* Estado por defecto: el arco ya dibujado en su valor final — así se ve
+     completo sin JavaScript. */
+  .anillo-arco {
+    stroke-dasharray: var(--arco) var(--circ);
+    transition: stroke-dasharray 1s ease-out var(--retraso, 0ms);
+  }
+
+  /* Solo bajo html.js el arco arranca en cero, listo para dibujarse. */
+  :global(html.js .anillo-arco) {
+    stroke-dasharray: 0 var(--circ);
+  }
+
+  :global(html.js [data-revelar].visible .anillo-arco) {
+    stroke-dasharray: var(--arco) var(--circ);
+  }
+
+  .anillos-leyenda {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .anillos-leyenda li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .anillos-leyenda .punto {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    flex: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anillo-arco {
+      transition: none !important;
+    }
+  }
+</style>

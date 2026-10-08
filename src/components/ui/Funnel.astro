@@ -1,0 +1,146 @@
+---
+/**
+ * Las cuatro etapas del funnel (Awareness → Consideración → Conversión →
+ * Fidelización) como secuencia visual, con la cita de la spec (sección 4)
+ * sobre el enfoque full funnel. Un único consumidor (MediaKit.astro), así
+ * que las cuatro etapas van fijas acá — no son "datos" de negocio que
+ * puedan cambiar (como sí lo son los 27 formatos de `formatos.ts`), son la
+ * estructura fija del funnel que ya define `EtapaFunnel` en `tipos.ts`.
+ *
+ * "Se ilumina en cascada al entrar en pantalla": cada etapa es un
+ * `<Revelar>` con un `retraso` creciente (stagger de 150 ms), igual patrón
+ * que el resto del sitio (Cifra en Audiencias, TarjetaPilar en Nosotros) —
+ * sin script propio. El número de cada etapa además cambia de fondo
+ * (azul-tinte → azul) al mismo tiempo que `Revelar` le agrega `.visible`,
+ * reusando ese selector para que el "iluminado" ocurra en el mismo momento
+ * que la aparición, no antes ni después.
+ *
+ * "Responde al hover": solo con CSS (`:hover`), sin JS — no hace falta
+ * estado ni memoria, cada etapa reacciona de forma independiente.
+ */
+import Revelar from '../motion/Revelar.astro';
+
+const ETAPAS = ['Awareness', 'Consideración', 'Conversión', 'Fidelización'];
+
+const CITA =
+  'El enfoque full funnel nos permite acompañar al usuario en cada etapa de su recorrido: desde la generación de awareness y consideración, hasta la conversión y fidelización. De esta forma, las marcas no solo logran mayor visibilidad, sino también impactar en el momento adecuado, potenciar la decisión de compra y construir relaciones duraderas que generan valor a largo plazo.';
+---
+
+<div class="funnel">
+  <Revelar retraso={0} desde="abajo">
+    <blockquote class="funnel-cita font-display text-xl text-azul sm:text-2xl">
+      “{CITA}”
+    </blockquote>
+  </Revelar>
+
+  <div class="funnel-etapas mt-10">
+    {
+      ETAPAS.map((etapa, i) => (
+        <>
+          <Revelar retraso={i * 150} desde="abajo">
+            <div class="funnel-etapa">
+              <span class="funnel-numero font-display">{i + 1}</span>
+              <span class="funnel-nombre font-cuerpo text-tinta">{etapa}</span>
+            </div>
+          </Revelar>
+          {i < ETAPAS.length - 1 && (
+            <span class="funnel-flecha" aria-hidden="true">
+              →
+            </span>
+          )}
+        </>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .funnel-cita {
+    max-width: 56ch;
+  }
+
+  .funnel-etapas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .funnel-etapa {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+    transition: transform 0.3s ease-out;
+  }
+
+  .funnel-etapa:hover {
+    transform: translateY(-4px);
+  }
+
+  .funnel-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    background-color: var(--color-azul-tinte);
+    color: var(--color-azul);
+    transition:
+      background-color 0.4s ease-out,
+      color 0.4s ease-out,
+      transform 0.3s ease-out;
+  }
+
+  .funnel-etapa:hover .funnel-numero {
+    transform: scale(1.12);
+  }
+
+  /* El "iluminado" en cascada: mismo selector `.visible` que agrega
+     revelar.ts al entrar en viewport (ver Revelar.astro), reusado acá para
+     que el número pase de azul-tinte a azul en el instante en que la
+     etapa aparece — nunca antes de tiempo. */
+  /* Todo el selector adentro de `:global()`, no solo `html.js`: el
+     `[data-revelar]` de acá es el de `Revelar.astro`, un componente
+     distinto, así que nunca va a llevar el hash de scoping de este
+     archivo. Si solo `html.js` fuera global (como en Revelar.astro, que sí
+     apunta a su propio `[data-revelar]`), Astro igual le agrega el hash de
+     Funnel.astro a `[data-revelar].visible` y la regla no matchea nunca
+     — bug real, encontrado al verificar en navegador. */
+  :global(html.js [data-revelar].visible .funnel-numero) {
+    background-color: var(--color-azul);
+    color: #fff;
+  }
+
+  .funnel-nombre {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .funnel-flecha {
+    color: var(--color-azul-medio);
+    font-size: 1.25rem;
+    flex: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .funnel-etapa,
+    .funnel-numero {
+      transition: none;
+    }
+
+    .funnel-etapa:hover {
+      transform: none;
+    }
+
+    .funnel-etapa:hover .funnel-numero {
+      transform: none;
+    }
+  }
+</style>

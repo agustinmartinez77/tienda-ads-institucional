@@ -1,0 +1,137 @@
+# Deploy al droplet de desarrollo compartido de imasdev (162.243.77.63),
+# detrás del proxy nginx `ai-dev-proxy`, en https://tiendaads.imasdev.com
+#
+# El pipeline es: construir el sitio → meterlo en una imagen → subirla a GHCR →
+# entrar por SSH al droplet y correr su deploy.sh (que hace pull, up y recarga
+# el proxy). Generado siguiendo el comando /ia-deploy-trunk.
+
+name: Deploy Trunk
+
+on:
+  push:
+    branches: [main]
+  # Para redesplegar sin tener que empujar un commit vacío.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# Todas las actions van clavadas al SHA del commit, no al tag.
+#
+# Un tag de git es movible: quien controla el repo de la action puede
+# reapuntar `v1` a otro commit sin que nadie lo note, y a partir del run
+# siguiente correria codigo distinto con los mismos permisos. Acá eso importa
+# mas que en un pipeline cualquiera: appleboy/ssh-action recibe SSH_PRIVATE_KEY,
+# que es acceso root al droplet 162.243.77.63 — una maquina COMPARTIDA donde
+# viven otras 19 apps de la empresa. El radio de daño de esa clave no es este
+# proyecto, es el servidor entero.
+#
+# El comentario al lado de cada SHA dice a que version corresponde. Para
+# actualizar: `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`.
+
+jobs:
+  build-and-deploy:
+    runs-on: [self-hosted, on-prem]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # OJO: este paso NO es opcional ni redundante con el Dockerfile.
+      #
+      # El Dockerfile no construye el sitio: hace `COPY dist`, esperando que ya
+      # exista. Y `dist/` está en .gitignore, así que el checkout no lo trae.
+      # Sin este paso el build de la imagen falla con "dist: not found".
+      #
+      # Además, Astro hornea SITE_URL y BASE_PATH en el HTML acá adentro —
+      # canonical, Open Graph, JSON-LD y sitemap. La imagen queda atada a esta
+      # URL: no se cambia con `docker run -e`, hay que reconstruirla.
+      #
+      # Van inline y no como `vars` del repo a propósito: las variables del repo
+      # (SITE_URL=https://imasdev-org.github.io, BASE_PATH=/TiendaAds/) son las
+      # de GitHub Pages, y una variable a nivel repo no puede servir a dos
+      # destinos de publicación a la vez.
+      - name: Compilar el sitio
+        run: npm run build
+        env:
+          SITE_URL: https://tiendaads.imasdev.com
+          BASE_PATH: /
+          # Si el secret no está cargado, el build NO falla: el formulario
+          # renderiza un aviso visible de que falta configurarlo y los envíos no
+          # salen. Se agrega con `gh secret set PUBLIC_WEB3FORMS_KEY` y un push,
+          # sin rehacer nada del deploy.
+          PUBLIC_WEB3FORMS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_KEY }}
+
+      # ─── BLOQUE TEMPORAL — comparacion de versiones ────────────────────
+      # Compila la version actual del sitio en /v1/ para poder compararla
+      # contra la nueva durante la revision. Se saca entero cuando termine;
+      # ver docs/superpowers/specs/2026-08-07-comparacion-versiones-design.md
+      #
+      # El ref va clavado al SHA y NO a `main` a proposito: cuando el trabajo
+      # nuevo se mergee, `main` pasa a ser la version nueva y este paso
+      # compilaria lo mismo que la raiz, sin fallar y sin avisar.
+      #
+      # `path: referencia` es obligatorio: sin el, el segundo checkout pisa el
+      # working directory y se lleva puesto el dist/ del paso anterior.
+      - name: Checkout de la version de referencia
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 2840e0838825559ca15460a5dcd7867d6bcc4e04
+          path: referencia
+
+      - name: Instalar dependencias de la referencia
+        run: npm ci
+        working-directory: referencia
+
+      - name: Compilar la version de referencia
+        run: npm run build
+        working-directory: referencia
+        env:
+          SITE_URL: https://tiendaads.imasdev.com
+          BASE_PATH: /v1/
+          PUBLIC_WEB3FORMS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_KEY }}
+
+      # El .dockerignore deja pasar dist-v1 y nada mas: referencia/dist no
+      # entraria al contexto de build.
+      - name: Mover la referencia a dist-v1
+        run: mv referencia/dist dist-v1
+      # ─── fin del bloque temporal ───────────────────────────────────────
+
+      - name: Login en GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # El tag va hardcodeado en minúsculas y NO como ghcr.io/${{ github.repository }}:
+      # este repo es `imasdev-org/TiendaAds`, con mayúsculas, y Docker rechaza
+      # nombres de repositorio que no sean todo minúsculas.
+      #
+      # El contexto es la raíz, pero el .dockerignore excluye TODO con `*` y solo
+      # deja pasar dist/ y nginx.conf, así que ni el código fuente ni el material
+      # confidencial del cliente en resources/ entran a la imagen.
+      - name: Construir y subir la imagen
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/imasdev-org/tiendaads/web:latest
+
+      - name: Desplegar en el droplet
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: bash /opt/tiendaads/deploy.sh

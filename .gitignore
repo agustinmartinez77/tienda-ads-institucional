@@ -1,0 +1,26 @@
+# Dependencias y build
+node_modules/
+dist/
+# Build de la version de referencia servida en /v1/ (bloque temporal de la
+# comparacion de versiones). Se genera con BASE_PATH=/v1/ desde otro commit;
+# es artefacto, no fuente.
+dist-v1/
+.astro/
+.vercel/
+
+# Entorno
+.env
+.env.local
+.env.*.local
+
+# Extracción intermedia de assets desde los PDFs (se cura a mano, no se versiona)
+.tmp_extract/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Caché de Python (tools/*.py)
+__pycache__/
+*.pyc

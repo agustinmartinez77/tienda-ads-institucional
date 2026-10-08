@@ -1,0 +1,328 @@
+---
+/**
+ * Nav sticky: logo a la izquierda, las cuatro anclas de navegacion.ts al
+ * centro, CTA primario a la derecha. En mobile con JS, botón hamburguesa
+ * que abre un panel a pantalla completa (focus trap: ver
+ * `src/scripts/menu-movil.ts`, importado desde `index.astro`). Sin JS, el
+ * hamburguesa queda oculto y las mismas anclas se muestran en línea (ver
+ * el bloque `html:not(.js)` del `<style>` de abajo) — nunca un botón
+ * inerte sin forma de navegar en mobile.
+ *
+ * El fondo es sólido off-white con el logo a color por default, SIN
+ * condicionar nada a JS: ese es el estado seguro (fallo abierto), legible
+ * sobre cualquier sección — incluido el Hero azul profundo. La consigna
+ * original (Task 5) pedía que el nav naciera transparente sobre el Hero y
+ * ganara fondo sólido + sombra al scrollear; hacer eso el default literal
+ * falla cerrado: si `nav-activa.ts` no llega a correr, el nav quedaría
+ * transparente con el logo blanco sobre secciones claras, invisible. Por
+ * eso el default sigue siendo sólido, y es `nav-activa.ts` el que agrega
+ * `.nav--sobre-hero` como opt-in, recién después de confirmar que la
+ * página tiene un Hero (`.hero-superior`) y que el nav sigue en el tope
+ * (scrollY <= 8 — mismo umbral y mismo listener que `.nav--con-fondo`,
+ * son complementarios: nunca las dos clases a la vez). Esa clase vuelve
+ * el fondo transparente y cambia el logo a la variante blanca (dos <span>
+ * con las dos variantes de `Logo`, nunca un recoloreo). `.nav--con-fondo`
+ * solo suma `box-shadow` al scrollear — realce decorativo, no condición
+ * de legibilidad. Mismo motivo, los enlaces (`.nav-enlace`, tinta por
+ * defecto) y las líneas del hamburguesa pasan a blanco bajo
+ * `.nav--sobre-hero`: si no, quedarían tinta-sobre-azul-profundo, casi
+ * invisibles (contraste AA de texto, no solo del logo). El umbral fijo
+ * (en vez de medir hasta dónde llega el Hero) es deliberado: ver el
+ * comentario de cabecera de `nav-activa.ts` para el motivo (una vez se
+ * descartó una versión geométrica que producía superposición visual con
+ * las propias CTA del Hero en anchos angostos).
+ */
+import Logo from '../brand/Logo.astro';
+import Boton from '../ui/Boton.astro';
+import { navegacion } from '../../data/navegacion';
+import { normalizarBase } from '../../lib/base';
+
+const base = import.meta.env.BASE_URL;
+const raiz = normalizarBase(base);
+---
+
+<header data-nav class="nav">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href={raiz} class="flex items-center" aria-label="TiendaAds, ir al inicio">
+      <span class="nav-logo nav-logo--color">
+        <Logo alto={28} />
+      </span>
+      <span class="nav-logo nav-logo--blanco">
+        <Logo alto={28} variante="blanco" />
+      </span>
+    </a>
+
+    <nav aria-label="Navegación principal" class="nav-enlaces hidden md:block">
+      <ul class="flex flex-wrap items-center gap-x-8 gap-y-3">
+        {
+          navegacion.map((item) => (
+            <li>
+              <a
+                href={item.ancla}
+                data-nav-link
+                class="nav-enlace font-cuerpo text-sm text-tinta"
+              >
+                {item.etiqueta}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hidden md:block">
+      <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
+    </div>
+
+    <button
+      type="button"
+      class="nav-hamburguesa flex flex-col items-center justify-center md:hidden"
+      data-menu-boton
+      aria-expanded="false"
+      aria-controls="menu-movil"
+      aria-label="Abrir menú"
+    >
+      <span class="nav-hamburguesa-linea"></span>
+      <span class="nav-hamburguesa-linea"></span>
+      <span class="nav-hamburguesa-linea"></span>
+    </button>
+  </div>
+
+  <div
+    id="menu-movil"
+    class="menu-movil"
+    data-menu-panel
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menú de navegación"
+    hidden
+  >
+    <div class="flex items-center justify-between px-6 pt-4">
+      <span class="flex items-center">
+        <Logo alto={26} />
+      </span>
+      <button
+        type="button"
+        class="menu-movil-cerrar"
+        data-cerrar-menu
+        aria-label="Cerrar menú"
+      >
+        <span class="menu-movil-cerrar-linea"></span>
+        <span class="menu-movil-cerrar-linea"></span>
+      </button>
+    </div>
+
+    <ul class="flex flex-1 flex-col items-start justify-center gap-6 px-8">
+      {
+        navegacion.map((item) => (
+          <li>
+            <a
+              href={item.ancla}
+              data-cerrar-menu
+              class="font-display text-3xl text-tinta"
+            >
+              {item.etiqueta}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="px-8 pb-10" data-cerrar-menu>
+      <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: var(--color-off-white);
+    box-shadow: none;
+    transition:
+      background-color 0.25s ease-out,
+      box-shadow 0.25s ease-out;
+  }
+
+  .nav.nav--con-fondo {
+    box-shadow: 0 4px 16px rgba(16, 24, 40, 0.08);
+  }
+
+  /* Opt-in agregado por nav-activa.ts, nunca el default (ver comentario
+     de cabecera): transparente mientras el nav está sobre el bloque
+     azul profundo del Hero. Sin sombra propia — si además ya se pasaron
+     los 8px de `.nav--con-fondo`, se anula abajo para no mostrar una
+     sombra sin fondo sólido detrás. */
+  .nav.nav--sobre-hero {
+    background-color: transparent;
+  }
+
+  .nav.nav--sobre-hero.nav--con-fondo {
+    box-shadow: none;
+  }
+
+  .nav-logo {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav-logo--blanco {
+    display: none;
+  }
+
+  .nav.nav--sobre-hero .nav-logo--color {
+    display: none;
+  }
+
+  .nav.nav--sobre-hero .nav-logo--blanco {
+    display: inline-flex;
+  }
+
+  /* Con `.nav--sobre-hero` el fondo es transparente y detrás queda el
+     azul profundo del Hero: los enlaces (`text-tinta`, tinta oscura) y las
+     líneas del hamburguesa (mismo tinta) quedarían prácticamente
+     invisibles sobre ese fondo. Blanco sobre azul profundo mide 10.08:1
+     (mismo par ya medido para el titular del Hero). El subrayado de
+     sección activa sigue siendo coral, es un adorno gráfico, no texto. */
+  .nav.nav--sobre-hero .nav-enlace,
+  .nav.nav--sobre-hero .nav-enlace[aria-current='true'] {
+    color: #fff;
+  }
+
+  .nav.nav--sobre-hero .nav-hamburguesa-linea {
+    background-color: #fff;
+  }
+
+  .nav-enlace {
+    position: relative;
+    padding-bottom: 2px;
+  }
+
+  .nav-enlace[aria-current='true'] {
+    color: var(--color-azul);
+    font-weight: 600;
+  }
+
+  .nav-enlace[aria-current='true']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background-color: var(--color-coral);
+  }
+
+  /*
+    Sin `display` acá a propósito: el layout hidden/flex de este botón lo
+    controla Tailwind (`md:hidden flex ...` en el markup). Si se fijara acá
+    con un selector de clase simple, el scoping de Astro le agrega un
+    atributo `data-astro-cid-*` que sube su especificidad por encima de la
+    utilidad `.md\:hidden` de Tailwind y el botón nunca se llegaría a
+    ocultar en desktop.
+  */
+  .nav-hamburguesa {
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .nav-hamburguesa-linea {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: var(--color-tinta);
+    transition:
+      transform 0.25s ease-out,
+      opacity 0.25s ease-out;
+  }
+
+  .nav-hamburguesa[aria-expanded='true'] .nav-hamburguesa-linea:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-hamburguesa[aria-expanded='true'] .nav-hamburguesa-linea:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-hamburguesa[aria-expanded='true'] .nav-hamburguesa-linea:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .menu-movil {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-off-white);
+    overflow-y: auto;
+  }
+
+  .menu-movil[hidden] {
+    display: none;
+  }
+
+  .menu-movil-cerrar {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .menu-movil-cerrar-linea {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 2px;
+    background-color: var(--color-tinta);
+  }
+
+  .menu-movil-cerrar-linea:nth-child(1) {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .menu-movil-cerrar-linea:nth-child(2) {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav,
+    .nav-hamburguesa-linea {
+      transition: none;
+    }
+  }
+
+  /*
+    Fallback sin JS: `Base.astro` agrega la clase `js` a <html> con un
+    script inline que corre antes del primer paint. Si nunca corre (JS
+    deshabilitado o falló antes de tiempo), el hamburguesa quedaría
+    inerte — así que en su lugar lo ocultamos y mostramos las mismas
+    anclas del desktop nav en línea, para que mobile nunca se quede sin
+    forma de navegar rápido.
+
+    Especificidad: el atributo de scoping que Astro agrega a estos
+    selectores (`[data-astro-cid-*]`) les suma una clase de especificidad
+    por sobre las utilidades Tailwind de una sola clase (`.hidden`,
+    `.md\:hidden`, `.md\:block`), así que estas reglas ganan sobre ellas
+    sin necesidad de `!important`. Ya se pisó este mismo problema una vez
+    con `display` en `.nav-hamburguesa` (ver comentario más arriba) — acá
+    es intencional en la dirección contraria: queremos pisar el `hidden`
+    de Tailwind cuando no hay JS, en cualquier ancho de viewport.
+  */
+  html:not(.js) .nav-hamburguesa {
+    display: none;
+  }
+
+  html:not(.js) .nav-enlaces {
+    display: block;
+  }
+</style>

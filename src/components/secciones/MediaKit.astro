@@ -1,0 +1,167 @@
+---
+/**
+ * Media Kit: cuarta sección del sitio, `#media-kit`. El catálogo
+ * interactivo de los 27 formatos (spec, sección 4). Todo formato sale de
+ * `formatos.ts`, ninguno tipeado acá; el copy de la intro y del bloque
+ * Search sale de docs/prompt-sitio-tiendaads.md, sección 4.
+ *
+ * Jerarquía: `<h2>` único de la sección, dos `<h3>` hermanos ("Catálogo de
+ * formatos" y "Estrategia Search") — sin saltos. `Funnel.astro` no agrega
+ * ningún encabezado propio (ver su comentario), y las tarjetas tampoco
+ * (ver TarjetaFormato.astro): ninguna de las dos cosas necesita ser un
+ * punto de navegación por encabezados.
+ *
+ * El mensaje de "sin resultados" vive acá (no en FiltrosMediaKit.astro):
+ * `filtros.ts` lo destapa (`hidden = false`) cuando una combinación
+ * canal+etapa no matchea ninguna tarjeta — los tests de la Task 3
+ * garantizan que ninguna etapa sola queda vacía, pero una combinación sí
+ * puede (por ejemplo canal=data + funnel=awareness sigue dando 1 resultado
+ * porque la Plataforma de Data es transversal, pero canal=directa +
+ * funnel=conversion da cero: ningún formato de comunicación directa está
+ * en esa etapa). El botón "Limpiar filtros" es un `<button>` nativo
+ * propio, no `<Boton>`: ese componente no reenvía atributos arbitrarios
+ * (`Astro.props` fijo, sin spread), así que no hay forma de darle el
+ * `data-limpiar-filtros` que `filtros.ts` necesita para encontrarlo sin
+ * tocar un componente cerrado.
+ */
+import Revelar from '../motion/Revelar.astro';
+import Patron from '../brand/Patron.astro';
+import BarrasSearch from '../charts/BarrasSearch.astro';
+import Funnel from '../ui/Funnel.astro';
+import FiltrosMediaKit from '../mediakit/FiltrosMediaKit.astro';
+import TarjetaFormato from '../mediakit/TarjetaFormato.astro';
+import { formatos } from '../../data/formatos';
+import { splitSearch } from '../../data/search';
+
+const INTRO =
+  'Desde el punto de venta hasta la pantalla del celular: armaremos una estrategia la cual será visible mediante formatos que conectarán de la mejor forma con tu objetivo de marca.';
+
+const ESTRATEGIA_SEARCH =
+  'En base a las búsquedas de los clientes dentro de Tienda Inglesa eCommerce armamos la mejor estrategia posible para las búsquedas de la categoría.';
+---
+
+<section
+  id="media-kit"
+  aria-labelledby="titulo-media-kit"
+  class="relative overflow-hidden bg-off-white px-6 py-20 sm:px-8 lg:py-28"
+>
+  <Patron animado opacidad={0.06} clase="text-azul" />
+
+  <div class="relative mx-auto max-w-6xl">
+    <Revelar retraso={0} desde="abajo">
+      <h2 id="titulo-media-kit" class="font-display text-4xl text-tinta sm:text-5xl">Media Kit</h2>
+    </Revelar>
+    <Revelar retraso={80} desde="abajo">
+      <p class="mt-6 max-w-2xl font-cuerpo text-lg text-gris">{INTRO}</p>
+    </Revelar>
+
+    <div class="mt-16">
+      <Funnel />
+    </div>
+
+    <div class="mt-20">
+      <h3 class="font-display text-3xl text-tinta">Catálogo de formatos</h3>
+
+      <div class="mt-8">
+        <FiltrosMediaKit total={formatos.length} />
+      </div>
+
+      <ul class="grilla-formatos mt-10 grid gap-6" data-grilla-formatos>
+        {formatos.map((formato) => <TarjetaFormato formato={formato} />)}
+      </ul>
+
+      <p class="mensaje-vacio font-cuerpo text-gris" data-mensaje-vacio hidden>
+        Ningún formato coincide con esa combinación de filtros.
+        <button type="button" class="boton-limpiar-filtros" data-limpiar-filtros>
+          Limpiar filtros
+        </button>
+      </p>
+    </div>
+
+    <div class="mt-24">
+      <h3 class="font-display text-3xl text-tinta">Estrategia Search</h3>
+      <Revelar retraso={0} desde="abajo">
+        <p class="mt-4 max-w-2xl font-cuerpo text-gris">{ESTRATEGIA_SEARCH}</p>
+      </Revelar>
+      <div class="mt-8 max-w-xl">
+        <!--
+          Task 15 (ronda de arreglos): ya no se pasan `totalConsideracion`/
+          `totalConversion`. El deck da dos versiones incompatibles del
+          mismo dato — 70%/30% acá, y ~75.000/~5.000 búsquedas (que dan
+          93,75%/6,25%, no 70/30) si se mostraran los volúmenes — y
+          mostrar las dos juntas sin ninguna nota deja ver la
+          contradicción a quien lea el sitio. Se elige narrar una sola
+          versión, la de porcentaje (70/30), que es la que la spec
+          desarrolla en prosa en esta misma sección. Los volúmenes siguen
+          cargados en `splitSearch` (`src/data/search.ts`), con su
+          `TODO cliente` intacto: es un cambio de qué se muestra, no un
+          borrado de dato — listos para volver a pasarse acá el día que
+          el cliente reconcilie las dos versiones.
+        -->
+        <BarrasSearch
+          consideracion={splitSearch.consideracion}
+          conversion={splitSearch.conversion}
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grilla-formatos {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .grilla-formatos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .grilla-formatos {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .mensaje-vacio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .mensaje-vacio[hidden] {
+    display: none;
+  }
+
+  .boton-limpiar-filtros {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--color-azul);
+    background-color: transparent;
+    color: var(--color-azul);
+    font-family: var(--font-cuerpo);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      color 0.2s ease-out;
+  }
+
+  .boton-limpiar-filtros:hover {
+    background-color: var(--color-azul);
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .boton-limpiar-filtros {
+      transition: none;
+    }
+  }
+</style>

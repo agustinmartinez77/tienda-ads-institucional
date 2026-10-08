@@ -1,0 +1,28 @@
+---
+/**
+ * Logotipo TiendaAds. Los dos SVG salen vectorizados del manual de marca
+ * (paths exactos del PDF original), asi que no hay que retocarlos.
+ *
+ * Logo intocable: solo las dos variantes permitidas por el manual.
+ *  - "color": azul #0047BA + petalos coral #F6323E, unicamente sobre fondo blanco.
+ *  - "blanco": todo blanco, unicamente sobre fondo azul #0047BA.
+ */
+import { normalizarBase } from '../../lib/base';
+
+interface Props {
+  variante?: 'color' | 'blanco';
+  alto?: number;
+}
+
+const { variante = 'color', alto = 32 } = Astro.props;
+
+// Relacion del bbox original del logo: 414.18 / 64.54
+const RELACION = 6.4176;
+const ancho = Math.round(alto * RELACION);
+
+const base = import.meta.env.BASE_URL;
+const raiz = normalizarBase(base);
+const src = `${raiz}img/marca/logo-${variante}.svg`;
+---
+
+<img src={src} alt="TiendaAds" width={ancho} height={alto} decoding="async" />
