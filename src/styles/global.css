@@ -66,7 +66,7 @@ body {
 }
 
 html[data-theme='dark'] .bg-white {
-  background-color: var(--superficie);
+  background-color: var(--superficie) !important;
 }
 
 html[data-theme='dark'] [class~="bg-[#FCFDFF]"] {
