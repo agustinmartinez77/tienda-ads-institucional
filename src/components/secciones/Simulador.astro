@@ -9,7 +9,7 @@ const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
 const homeMobile = `${raiz}img/referencias/home-mobile-ref.webp`;
 
 const zonasWebHome: Record<string, { x: number; y: number; ancho: number; alto: number }[]> = {
-  'banner-home-slider-full': [{ x: 0.8, y: 13.2, ancho: 98.4, alto: 40.5 }],
+  'banner-home-slider-full': [{ x: 0, y: 14.3, ancho: 100, alto: 47.9 }],
   'banner-home-doble-full': [
     { x: 2.4, y: 63, ancho: 46.2, alto: 24 },
     { x: 51.4, y: 63, ancho: 46.2, alto: 24 },
@@ -23,7 +23,7 @@ const zonasWebHome: Record<string, { x: number; y: number; ancho: number; alto: 
 };
 
 const zonasMobileFallback: Record<string, { x: number; y: number; ancho: number; alto: number }[]> = {
-  'banner-home-slider-full': [{ x: 0.8, y: 17, ancho: 98.4, alto: 18 }],
+  'banner-home-slider-full': [{ x: 0, y: 21, ancho: 100, alto: 23 }],
   'banner-home-doble-full': [
     { x: 2.5, y: 18, ancho: 46, alto: 25 },
     { x: 51.5, y: 18, ancho: 46, alto: 25 },
@@ -35,6 +35,13 @@ const zonasMobileFallback: Record<string, { x: number; y: number; ancho: number;
   ],
   'banner-home-fijo-full': [{ x: 2, y: 31, ancho: 96, alto: 10 }],
 };
+
+const formatosHomeConReferencia = new Set([
+  'banner-home-slider-full',
+  'banner-home-doble-full',
+  'banner-home-triple-full',
+  'banner-home-fijo-full',
+]);
 
 const simulables = formatos
   .filter((formato) => {
@@ -62,10 +69,14 @@ const simulables = formatos
         medida: formato.medidaWeb,
         nota: 'Pieza web',
         forma: 'notebook',
-        archivo: mockup.forma === 'notebook' ? archivoNativo : homeWeb,
-        zonas: mockup.forma === 'notebook'
-          ? mockup.zonas
-          : (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }]),
+        archivo: formatosHomeConReferencia.has(formato.id)
+          ? homeWeb
+          : (mockup.forma === 'notebook' ? archivoNativo : homeWeb),
+        zonas: formatosHomeConReferencia.has(formato.id)
+          ? (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }])
+          : (mockup.forma === 'notebook'
+              ? mockup.zonas
+              : (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }])),
         pieza: mockup.pieza,
       };
 
@@ -75,10 +86,14 @@ const simulables = formatos
         medida: formato.medidaMobile,
         nota: 'Pieza mobile',
         forma: 'celular',
-        archivo: mockup.forma === 'celular' ? archivoNativo : homeMobile,
-        zonas: mockup.forma === 'celular'
-          ? mockup.zonas
-          : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }]),
+        archivo: formatosHomeConReferencia.has(formato.id)
+          ? homeMobile
+          : (mockup.forma === 'celular' ? archivoNativo : homeMobile),
+        zonas: formatosHomeConReferencia.has(formato.id)
+          ? (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])
+          : (mockup.forma === 'celular'
+              ? mockup.zonas
+              : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])),
         pieza: mockup.pieza,
       };
     } else if (tieneMobile) {
@@ -88,10 +103,14 @@ const simulables = formatos
         medida: formato.medidaMobile,
         nota: 'Pieza mobile',
         forma: 'celular',
-        archivo: mockup.forma === 'celular' ? archivoNativo : homeMobile,
-        zonas: mockup.forma === 'celular'
-          ? mockup.zonas
-          : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }]),
+        archivo: formatosHomeConReferencia.has(formato.id)
+          ? homeMobile
+          : (mockup.forma === 'celular' ? archivoNativo : homeMobile),
+        zonas: formatosHomeConReferencia.has(formato.id)
+          ? (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])
+          : (mockup.forma === 'celular'
+              ? mockup.zonas
+              : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])),
         pieza: mockup.pieza,
       };
     } else if (tieneWeb && mockup.forma === 'celular') {
