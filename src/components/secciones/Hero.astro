@@ -1,180 +1,337 @@
 ---
-/**
- * Hero: primera sección del sitio, la más vista y la única con <h1>.
- * Fondo azul profundo con el patrón de marca en movimiento y blobs
- * corales, más una banda inferior clara con las seis cifras ancla.
- * Copy y cifras: docs/prompt-sitio-tiendaads.md, sección "1. Hero".
- *
- * El titular se parte por palabras (nunca en varios headings ni en
- * pseudo-elementos, que los lectores de pantalla no leen) para el efecto
- * de entrada escalonado: cada <span> lleva su propio `--retraso` y su
- * transición de opacidad/transform, disparada cuando `Revelar.astro`
- * marca `.visible` en el <div data-revelar> que envuelve todo el <h1>.
- * No hay un IntersectionObserver propio acá: se reutiliza el que ya
- * trae Revelar, solo se escalona la transición por palabra vía CSS.
- *
- * El titular NO lleva destaque coral sobre la frase final, aunque el
- * manual lo pida. Se probaron cuatro tratamientos en vivo sobre el hero
- * real: texto coral queda descartado de entrada (coral #F6323E sobre azul
- * profundo #003A99 mide 2.64:1 y falla AA incluso en texto grande), y el
- * subrayado a mano alzada que lo reemplazaba resultó peor que no tener
- * nada: era un SVG de onda coral de 44x10px con `repeat-x` aplicado
- * palabra por palabra, o sea una onda roja chica, de alta frecuencia y
- * cortada en cada espacio — el dibujo exacto del subrayado del corrector
- * ortográfico del navegador. Se leía como un error de tipeo, no como un
- * acento de marca. Las versiones continuas sobre toda la frase (trazo
- * único estirado, resaltador coral, subrayado recto) sí funcionaban, pero
- * se eligió no destacar: el titular queda blanco parejo. El énfasis del
- * manual lo sostienen el peso 800 y el tamaño, no un adorno.
- *
- * El titular también se acortó respecto de docs/prompt-sitio-tiendaads.md
- * §1 ("en el momento exacto en que deciden" -> "justo cuando deciden").
- * Con el texto original, 101 caracteres, el <h1> caía en 7 lineas a 101px
- * y terminaba en y=910 con un viewport de 766: el titular se cortaba y los
- * CTAs quedaban abajo del pliegue. La spec pide que las cifras ancla vayan
- * "debajo del pliegue", lo que implica que titular + bajada + CTAs entren
- * en una pantalla. Con 85 caracteres y el tope de 4rem son 3 lineas.
- */
-import Patron from '../brand/Patron.astro';
-import Blobs from '../brand/Blobs.astro';
 import Revelar from '../motion/Revelar.astro';
-import Cifra from '../ui/Cifra.astro';
 import Boton from '../ui/Boton.astro';
+import Isotipo from '../brand/Isotipo.astro';
 import { ecosistema, ecommerce } from '../../data/metricas';
+import { normalizarBase } from '../../lib/base';
 
-const TITULO =
-  'Conectá tu marca con los clientes de Tienda Inglesa justo cuando deciden qué comprar.';
-const BAJADA =
-  'Tienda Ads es el ecosistema de Retail Media de Tienda Inglesa y Tienda Farma: medios digitales, punto de venta y 1st party data para marcas que quieren vender más.';
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+const bannerHome = `${raiz}img/onsite/banner-home-slider-full@2x.webp`;
 
-const palabras = TITULO.split(' ');
+const metricas = [
+  { valor: ecosistema.clientesIdentificados, sufijo: '', etiqueta: 'clientes identificados' },
+  { valor: ecommerce.sesiones2025, sufijo: '', etiqueta: 'sesiones en eCommerce' },
+  { valor: ecosistema.sucursales, sufijo: '', etiqueta: 'sucursales' },
+  { valor: ecosistema.ticketsAnuales, sufijo: '', etiqueta: 'tickets anuales' },
+];
+
+const formatear = (valor: number) => {
+  if (valor >= 1_000_000) return `${Math.round(valor / 1_000_000)} M`;
+  if (valor >= 1_000) return `${Math.round(valor / 1_000)} mil`;
+  return String(valor);
+};
 ---
 
-<section id="inicio" aria-labelledby="titulo-hero" class="hero">
-  <div class="hero-superior relative overflow-hidden bg-azul-profundo">
-    <Patron animado opacidad={0.1} clase="text-white" />
-    <Blobs cantidad={3} paleta="coral" />
+<section id="inicio" aria-labelledby="titulo-hero" class="hero bg-white">
+  <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-16 sm:px-8 lg:grid-cols-[1.02fr_.98fr] lg:pb-20 lg:pt-24">
+    <div>
+      <Revelar retraso={0} desde="abajo">
+        <p class="mb-5 flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.14em] text-azul">
+          <Isotipo tamano={22} variante="marca" />
+          Retail Media de Tienda Inglesa
+        </p>
+      </Revelar>
 
-    <div class="relative mx-auto flex max-w-5xl flex-col gap-8 px-6 pb-20 pt-32 sm:px-8 sm:pt-40 lg:pt-48">
-      <Revelar retraso={0} desde="abajo" sinMovimiento>
-        <h1 id="titulo-hero" class="hero-titulo font-display text-white">
-          {
-            palabras.map((palabra, i) => (
-              <>
-                <span class="hero-palabra" style={`--retraso:${i * 70}ms`}>
-                  {palabra}
-                </span>
-                {i < palabras.length - 1 && ' '}
-              </>
-            ))
-          }
+      <Revelar retraso={60} desde="abajo">
+        <h1 id="titulo-hero" class="hero-titulo font-display text-tinta">
+          Conectá tu marca con los clientes de Tienda Inglesa
+          <span class="text-azul"> justo cuando deciden qué comprar.</span>
         </h1>
       </Revelar>
 
       <Revelar retraso={120} desde="abajo">
-        <p class="hero-bajada font-cuerpo text-lg text-white/90 sm:text-xl">{BAJADA}</p>
+        <p class="mt-7 max-w-xl font-cuerpo text-lg leading-8 text-gris">
+          Combinamos 1st party data, eCommerce y puntos de venta para que las marcas aparezcan
+          en momentos reales de decisión, con audiencias construidas a partir de comportamiento de compra.
+        </p>
       </Revelar>
 
-      <Revelar retraso={200} desde="abajo">
-        <div class="flex flex-wrap gap-4">
+      <Revelar retraso={180} desde="abajo">
+        <div class="mt-8 flex flex-wrap gap-3">
           <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
-          <Boton variante="secundario" href="#media-kit" sobreOscuro>Ver el media kit</Boton>
+          <Boton variante="secundario" href="#media-kit">Explorar Media Kit</Boton>
         </div>
       </Revelar>
     </div>
-  </div>
 
-  <div class="hero-cifras bg-off-white px-6 py-10 sm:px-8">
-    <Revelar retraso={0} desde="abajo">
-      <div class="mx-auto flex max-w-5xl flex-wrap gap-x-10 gap-y-8">
-        <Cifra valor={ecosistema.clientesIdentificados} etiqueta="Clientes identificados" />
-        <Cifra valor={ecosistema.ticketsAnuales} etiqueta="Tickets anuales de fidelización" />
-        <Cifra valor={ecosistema.ticketsPorCliente} etiqueta="Tickets por cliente, en promedio" />
-        <Cifra valor={ecosistema.visitasFidelizadasAnuales} etiqueta="Visitas fidelizadas anuales" />
-        <Cifra valor={ecosistema.sucursales} etiqueta="Sucursales" />
-        <Cifra valor={ecommerce.sesiones2025} etiqueta="Sesiones en eCommerce" />
+    <Revelar retraso={120} desde="derecha">
+      <div class="escena-dispositivos" aria-label="Vista ilustrativa del eCommerce de Tienda en desktop y mobile">
+        <div class="halo" aria-hidden="true"></div>
+
+        <div class="laptop">
+          <div class="laptop-pantalla">
+            <div class="browser-bar">
+              <span></span><span></span><span></span>
+              <div class="browser-url">tiendainglesa.com.uy</div>
+            </div>
+            <div class="tienda-ui">
+              <div class="tienda-header">
+                <strong>Tienda</strong>
+                <div class="busqueda"></div>
+                <div class="acciones"></div>
+              </div>
+              <img src={bannerHome} alt="" class="banner-preview" loading="eager" />
+              <div class="productos">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <div class="laptop-base"></div>
+        </div>
+
+        <div class="telefono">
+          <div class="telefono-isla"></div>
+          <div class="telefono-pantalla">
+            <div class="mobile-header"><strong>Tienda</strong><span></span></div>
+            <img src={bannerHome} alt="" class="mobile-banner" loading="eager" />
+            <div class="mobile-grid"><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
       </div>
     </Revelar>
+  </div>
+
+  <div class="border-y border-[#DCE5F4] bg-[#FCFDFF]">
+    <div class="mx-auto max-w-6xl px-6 py-10 sm:px-8">
+      <Revelar retraso={0} desde="abajo">
+        <p class="mb-7 font-display text-xl text-tinta sm:text-2xl">
+          Escala para construir audiencias y acompañar el recorrido de compra.
+        </p>
+      </Revelar>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {metricas.map((metrica, i) => (
+          <Revelar retraso={i * 60} desde="abajo">
+            <div class="metrica">
+              <strong class="font-display text-4xl text-azul">{formatear(metrica.valor)}{metrica.sufijo}</strong>
+              <span class="mt-2 block text-sm leading-6 text-gris">{metrica.etiqueta}</span>
+            </div>
+          </Revelar>
+        ))}
+      </div>
+
+      <Revelar retraso={220} desde="abajo">
+        <p class="mt-5 text-sm font-medium text-azul">{ecommerce.posicionMercado}</p>
+      </Revelar>
+    </div>
   </div>
 </section>
 
 <style>
-  /*
-     `font-weight: 800` explícito — hallazgo de la Task 15 (ronda de
-     arreglos de fuentes): Tailwind resetea `h1 { font-weight: inherit }`
-     (preflight) y nada en este archivo pedía un peso puntual, así que el
-     `<h1>` heredaba `normal` (400) del `<body>`. Como la familia
-     `Bricolage Grotesque` solo registra las variantes 700 y 800, el
-     algoritmo de font-matching de CSS resolvía ese 400 contra la más
-     cercana disponible **por arriba**, que es 700 — el `<h1>` nunca había
-     usado la variante 800 en ningún build anterior (confirmado con
-     `document.fonts`: la entrada de peso 800 quedaba `unloaded`). Como el
-     titular es el único lugar del sitio pensado para el peso más pesado
-     de la familia ("headings Bricolage Grotesque 700–800" en la spec, el
-     resto de los encabezados se queda en 700 por el mismo mecanismo), se
-     agrega acá el peso exacto para que la variante 800 recién
-     auto-hospedada se use de verdad — y para que la precarga de
-     `Base.astro` tenga sentido. */
-  /* El tope de 4rem no es decorativo: el contenedor del titular está
-     capado en `max-w-5xl` (64rem) menos el padding lateral, o sea 960px
-     fijos para cualquier viewport de 1024px para arriba. El `clamp`
-     anterior — `clamp(2.5rem, 7vw, 8rem)` — dejaba que la fuente siguiera
-     creciendo con el viewport mientras el ancho disponible ya no se movía,
-     así que a más pantalla salían más líneas, no líneas más largas: a
-     1440px renderizaba 101px y el titular caía en 7 líneas. El tope tiene
-     que existir porque el contenedor tiene tope. */
   .hero-titulo {
-    font-size: clamp(2rem, 4.5vw, 4rem);
+    max-width: 15ch;
+    font-size: clamp(2.55rem, 5.3vw, 5.25rem);
     line-height: 0.98;
     font-weight: 800;
+    letter-spacing: -0.045em;
   }
 
-  .hero-palabra {
-    display: inline-block;
+  .escena-dispositivos {
+    position: relative;
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .hero-bajada {
-    max-width: 60ch;
+  .halo {
+    position: absolute;
+    inset: 8% 2% 8% 2%;
+    border-radius: 46% 54% 60% 40% / 43% 39% 61% 57%;
+    background: #eef4ff;
+    transform: rotate(-7deg);
   }
 
-  /* El <Revelar> que envuelve el <h1> se usa solo como disparador (agrega
-     `.visible` a su <div data-revelar> al entrar en viewport, con fallo
-     abierto): el movimiento propio de ese wrapper está apagado con la prop
-     `sinMovimiento` (Revelar.astro) — mantenerlo prendido además del
-     stagger por palabra de abajo se probó en vivo (medido con muestras de
-     opacidad cada ~150ms) y se veía como dos animaciones desconectadas, no
-     una sola: el bloque llegaba a su posición final a los ~650ms, pero
-     recién ahí las palabras del final de la frase (retraso de hasta
-     1190ms) empezaban a aparecer solas contra un titular que ya estaba
-     quieto — casi 1.7s en total para que termine de entrar. El único
-     movimiento visible del titular queda en el stagger por palabra de
-     abajo; `sinMovimiento` es aditivo y no afecta los otros usos de
-     <Revelar> en este mismo archivo (bajada, CTAs, cifras). */
-
-  /* Stagger por palabra: el disparador es la clase que ya agrega
-     Revelar.astro sobre su <div data-revelar> (mismo mecanismo de
-     "fallo abierto" que el resto del sitio) — acá solo se escalona la
-     transición de cada palabra vía `--retraso`, sin observer propio.
-     Todo bajo html.js: sin JavaScript el titular se ve directo en su
-     estado final, como el resto de las animaciones de entrada. */
-  :global(html.js .hero-palabra) {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 0.45s ease-out var(--retraso, 0ms),
-      transform 0.45s ease-out var(--retraso, 0ms);
+  .laptop {
+    position: relative;
+    width: min(100%, 520px);
+    z-index: 2;
+    transform: translateX(-3%);
   }
 
-  :global(html.js [data-revelar].visible .hero-palabra) {
-    opacity: 1;
-    transform: translateY(0);
+  .laptop-pantalla {
+    border: 10px solid #111827;
+    border-bottom-width: 14px;
+    border-radius: 14px 14px 7px 7px;
+    background: white;
+    overflow: hidden;
+    box-shadow: 0 24px 55px rgba(16, 24, 40, 0.18);
+    aspect-ratio: 16 / 10;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .hero-palabra {
-      opacity: 1 !important;
-      transform: none !important;
-      transition: none !important;
-    }
+  .browser-bar {
+    height: 28px;
+    background: #eef1f5;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 9px;
+  }
+
+  .browser-bar > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #b8c0ce;
+  }
+
+  .browser-url {
+    margin-left: 6px;
+    height: 15px;
+    flex: 1;
+    max-width: 180px;
+    border-radius: 999px;
+    background: white;
+    font-size: 7px;
+    color: #98a2b3;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+  }
+
+  .tienda-ui {
+    padding: 12px;
+  }
+
+  .tienda-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-azul);
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .busqueda {
+    height: 14px;
+    flex: 1;
+    border-radius: 999px;
+    background: #f0f3f8;
+  }
+
+  .acciones {
+    width: 34px;
+    height: 10px;
+    border-radius: 999px;
+    background: #edf1f6;
+  }
+
+  .banner-preview {
+    width: 100%;
+    height: 44%;
+    min-height: 110px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 4px;
+  }
+
+  .productos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .productos span,
+  .mobile-grid span {
+    display: block;
+    border-radius: 5px;
+    background: linear-gradient(#f2f4f7 62%, #e5eaf1 62%);
+    aspect-ratio: .82;
+  }
+
+  .laptop-base {
+    width: 112%;
+    height: 16px;
+    margin-left: -6%;
+    border-radius: 3px 3px 18px 18px;
+    background: linear-gradient(#c9cdd3, #747b86);
+    box-shadow: 0 12px 18px rgba(16, 24, 40, .18);
+  }
+
+  .telefono {
+    position: absolute;
+    z-index: 3;
+    width: 132px;
+    right: 0;
+    bottom: 18px;
+    border: 7px solid #171b22;
+    border-radius: 25px;
+    background: #171b22;
+    box-shadow: 0 18px 35px rgba(16, 24, 40, .28);
+  }
+
+  .telefono-isla {
+    position: absolute;
+    z-index: 2;
+    top: 7px;
+    left: 50%;
+    width: 34px;
+    height: 7px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #171b22;
+  }
+
+  .telefono-pantalla {
+    overflow: hidden;
+    aspect-ratio: 9 / 19;
+    border-radius: 18px;
+    background: white;
+    padding: 15px 7px 8px;
+  }
+
+  .mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-azul);
+    font-size: 8px;
+    margin-bottom: 7px;
+  }
+
+  .mobile-header span {
+    width: 20px;
+    height: 5px;
+    border-radius: 999px;
+    background: #e9edf3;
+  }
+
+  .mobile-banner {
+    width: 100%;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+
+  .mobile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .metrica {
+    min-height: 126px;
+    border: 1px solid #dce5f4;
+    border-radius: 18px;
+    background: white;
+    padding: 20px;
+  }
+
+  @media (max-width: 1023px) {
+    .hero-titulo { max-width: 18ch; }
+    .escena-dispositivos { min-height: 360px; }
+    .laptop { width: min(86%, 500px); }
+    .telefono { right: 5%; }
+  }
+
+  @media (max-width: 640px) {
+    .escena-dispositivos { min-height: 300px; }
+    .laptop { width: 92%; transform: translateX(-3%); }
+    .telefono { width: 94px; right: 0; bottom: 8px; border-width: 5px; border-radius: 20px; }
+    .telefono-pantalla { border-radius: 14px; padding: 12px 5px 6px; }
+    .mobile-banner { height: 50px; }
+    .metrica { min-height: 110px; }
   }
 </style>
