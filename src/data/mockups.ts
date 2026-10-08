@@ -68,12 +68,12 @@ const z = (x: number, y: number, ancho: number, alto: number): ZonaMockup => ({ 
 export const MOCKUPS: Record<string, DatosMockup> = {
   // ── Onsite / eCommerce ────────────────────────────────────────────────
   'banner-home-slider-full': {
-    archivo: 'img/onsite/banner-home-slider-full',
-    ancho: 360,
-    alto: 762,
+    archivo: 'img/referencias/home-mobile-ref',
+    ancho: 280,
+    alto: 495,
     forma: 'celular',
-    alt: 'Home de la app de Tienda Inglesa con el carrusel superior de banners resaltado.',
-    zonas: [z(0, 13.23, 100, 20.64)],
+    alt: 'Home móvil de Tienda Inglesa con el banner principal del encabezado resaltado.',
+    zonas: [z(0, 21, 100, 23)],
     pieza: 'banner',
   },
   'banner-home-doble-full': {
@@ -97,10 +97,10 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   'banner-home-fijo-full': {
     archivo: 'img/onsite/banner-home-fijo-full',
     ancho: 360,
-    alto: 762,
+    alto: 470,
     forma: 'celular',
     alt: 'Home de la app de Tienda Inglesa con la franja del banner fijo fino resaltada.',
-    zonas: [z(2.23, 46.97, 95.29, 13.6)],
+    zonas: [z(2.23, 44.23, 95.29, 22.04)],
     pieza: 'banner',
   },
   'category-brand-home': {
