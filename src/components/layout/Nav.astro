@@ -122,8 +122,11 @@ const raiz = normalizarBase(base);
     hidden
   >
     <div class="flex items-center justify-between px-6 pt-4">
-      <span class="flex items-center">
+      <span class="menu-logo menu-logo--color">
         <Logo alto={26} />
+      </span>
+      <span class="menu-logo menu-logo--blanco">
+        <Logo alto={26} variante="blanco" />
       </span>
       <button
         type="button"
@@ -366,6 +369,23 @@ const raiz = normalizarBase(base);
 
   .nav-hamburguesa[aria-expanded='true'] .nav-hamburguesa-linea:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .menu-logo {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .menu-logo--blanco {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .menu-logo--color {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .menu-logo--blanco {
+    display: inline-flex;
   }
 
   .menu-movil {
