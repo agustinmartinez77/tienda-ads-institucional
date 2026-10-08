@@ -146,7 +146,7 @@ const formatear = (valor: number) => {
     background: white;
     overflow: hidden;
     box-shadow: 0 24px 55px rgba(16, 24, 40, 0.18);
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 640 / 286;
   }
 
 
@@ -177,17 +177,17 @@ const formatear = (valor: number) => {
   }
 
   .slot-ad--web {
-    left: 1.5%;
-    top: 13%;
-    width: 97%;
-    height: 13%;
+    left: 0;
+    top: 14.3%;
+    width: 100%;
+    height: 47.9%;
   }
 
   .slot-ad--mobile {
-    left: 2%;
-    top: 17%;
-    width: 96%;
-    height: 12%;
+    left: 0;
+    top: 21%;
+    width: 100%;
+    height: 23%;
   }
 
   .browser-bar {
@@ -325,7 +325,7 @@ const formatear = (valor: number) => {
   .telefono-pantalla {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 9 / 18;
+    aspect-ratio: 280 / 495;
     border-radius: 18px;
     background: white;
   }
@@ -369,9 +369,9 @@ const formatear = (valor: number) => {
 
   .metrica {
     min-height: 126px;
-    border: 1px solid #dce5f4;
+    border: 1px solid var(--borde-suave, #dce5f4);
     border-radius: 18px;
-    background: white;
+    background: var(--superficie, #fff);
     padding: 20px;
   }
 
@@ -386,7 +386,7 @@ const formatear = (valor: number) => {
     .escena-dispositivos { min-height: 300px; }
     .laptop { width: 92%; transform: translateX(-3%); }
     .telefono { width: 94px; right: 0; bottom: 8px; border-width: 5px; border-radius: 20px; }
-    .telefono-pantalla { border-radius: 14px; padding: 12px 5px 6px; }
+    .telefono-pantalla { border-radius: 14px; padding: 0; }
     .mobile-banner { height: 50px; }
     .metrica { min-height: 110px; }
   }
