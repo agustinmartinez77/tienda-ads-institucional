@@ -1,191 +1,76 @@
 ---
-/**
- * Nosotros / El ecosistema: segunda sección del sitio, `#nosotros`.
- * Copy: docs/prompt-sitio-tiendaads.md, sección "2. Nosotros / El
- * ecosistema". Las tres cifras que esta sección mostraba para Tienda
- * Inglesa (clientes identificados, tickets anuales, sucursales) se sacaron
- * de acá: ya viven en la banda de escala del Hero y estaban duplicadas.
- *
- * Jerarquía de headings: <h2> de sección (única en esta sección) y <h3>
- * para cada pilar — sin niveles intermedios. Los logos del ecosistema no
- * llevan heading propio: la afirmación de omnicanalidad ya cumple ese rol.
- */
 import Revelar from '../motion/Revelar.astro';
-import TarjetaPilar from '../ui/TarjetaPilar.astro';
-import Patron from '../brand/Patron.astro';
+import Isotipo from '../brand/Isotipo.astro';
 
-const TEXTO_PRINCIPAL =
-  'Tienda Ads es el área que ayuda a las marcas a encontrar los momentos perfectos para que sus productos se crucen con el momento de compra de los usuarios compradores dentro de Tienda Inglesa y Tienda Farma. Generamos estrategias concretas en todos los canales publicitarios de Tienda para que tus marcas tengan mayores oportunidades de impactar a tus compradores reales.';
-
-const TEXTO_APOYO =
-  'Somos la unidad de negocio de Tienda Inglesa que comercializa los espacios para que las marcas tengan mayores oportunidades. Centralizamos la publicidad como hub de audiencias para Tienda Inglesa y sus negocios anexos, captando diferentes segmentos en públicos masivos y personalizados.';
-
-const PILARES = [
-  {
-    titulo: 'Mindset de compra',
-    desarrollo:
-      'Los usuarios de Tienda tienen el mayor ticket promedio del mercado. Estar presente en la cabeza del cliente en el momento exacto de la decisión.',
-    icono: 'mindset' as const,
-  },
+const pilares = [
   {
     titulo: '1st party data',
-    desarrollo:
-      'Más de 10 años de historial de compra real. No solo encontramos un segmento e impactamos: conocemos a tus clientes.',
-    icono: 'data' as const,
+    texto: 'Más de 10 años de historial de compra para construir audiencias a partir de comportamiento real.',
   },
   {
-    titulo: 'Posicionamiento',
-    desarrollo:
-      'La posibilidad de ganarle a la competencia los principales espacios dentro de las categorías objetivo.',
-    icono: 'posicion' as const,
+    titulo: 'Hábitos de compra',
+    texto: 'Entendemos qué compran los clientes, con qué frecuencia y cómo se relacionan con cada categoría.',
   },
   {
-    titulo: 'Entorno premium y brand safe',
-    desarrollo: 'Un entorno seguro, curado y con percepción de calidad.',
-    icono: 'premium' as const,
+    titulo: 'Afinidad por categorías',
+    texto: 'Identificamos públicos con mayor afinidad para que cada marca encuentre a sus compradores más relevantes.',
+  },
+  {
+    titulo: 'Segmentación de audiencias',
+    texto: 'Transformamos comportamiento de compra en segmentos masivos o específicos según cada objetivo.',
   },
 ];
-
-// Los negocios del ecosistema, en el orden en que los agrupa la lamina 7 del
-// deck. Los .webp salen de tools/extraer-logos.py.
-//
-// TODO cliente: no hay metricas por negocio, asi que los logos van sin dato
-// al lado. El borrador de contenido pedia "logos y algun dato de cada uno".
-const ECOSISTEMA = [
-  { nombre: 'Tienda Inglesa', archivo: 'tienda-inglesa', ancho: 189, alto: 96 },
-  { nombre: 'Tienda Farma', archivo: 'tienda-farma', ancho: 242, alto: 96 },
-  { nombre: 'Tienda Inglesa Smart', archivo: 'tienda-inglesa-smart', ancho: 206, alto: 96 },
-  { nombre: 'Click&Go', archivo: 'click-and-go', ancho: 286, alto: 96 },
-  { nombre: 'Tienda Express', archivo: 'tienda-express', ancho: 309, alto: 96 },
-];
-
-const OMNICANAL =
-  'Una sola campaña impacta al mismo cliente en la góndola, en la web, en la app y en el delivery. No son medios sueltos: es el mismo comprador, identificado, en cada momento en que decide.';
 ---
 
-<section id="nosotros" aria-labelledby="titulo-nosotros">
-  <div class="bg-off-white px-6 py-20 sm:px-8 lg:py-28">
-    <div class="mx-auto max-w-4xl">
-      <Revelar retraso={0} desde="abajo">
-        <h2 id="titulo-nosotros" class="font-display text-4xl text-tinta sm:text-5xl">Nosotros</h2>
-      </Revelar>
-      <Revelar retraso={80} desde="abajo">
-        <p class="mt-6 font-display text-2xl text-tinta sm:text-3xl">{TEXTO_PRINCIPAL}</p>
-      </Revelar>
-      <Revelar retraso={140} desde="abajo">
-        <p class="mt-6 max-w-3xl font-cuerpo text-lg text-gris">{TEXTO_APOYO}</p>
-      </Revelar>
-    </div>
-
-    <div class="mx-auto mt-16 max-w-6xl">
-      <Revelar retraso={0} desde="abajo">
-        <p class="text-sm font-semibold uppercase tracking-wide text-azul">
-          Por qué pautar en Tienda Ads
-        </p>
-      </Revelar>
-      <div class="pilares-grid mt-8 grid gap-6">
-        {
-          PILARES.map((pilar, i) => (
-            <Revelar retraso={i * 80} desde="abajo">
-              <TarjetaPilar titulo={pilar.titulo} desarrollo={pilar.desarrollo} icono={pilar.icono} />
-            </Revelar>
-          ))
-        }
+<section id="nosotros" aria-labelledby="titulo-nosotros" class="bg-off-white px-6 py-20 sm:px-8 lg:py-28">
+  <div class="mx-auto max-w-6xl">
+    <div class="grid gap-10 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
+      <div>
+        <Revelar retraso={0} desde="abajo">
+          <p class="text-sm font-semibold uppercase tracking-[0.14em] text-coral">Nuestro diferencial</p>
+        </Revelar>
+        <Revelar retraso={60} desde="abajo">
+          <h2 id="titulo-nosotros" class="mt-4 max-w-sm font-display text-4xl text-tinta sm:text-5xl">
+            Conocemos a quienes compran.
+          </h2>
+        </Revelar>
+        <Revelar retraso={120} desde="abajo">
+          <p class="mt-6 max-w-md text-base leading-8 text-gris">
+            Transformamos señales de compra en audiencias relevantes para que cada marca pueda llegar
+            a clientes con mayor afinidad con sus productos.
+          </p>
+        </Revelar>
       </div>
-    </div>
 
-    <div class="mx-auto mt-20 max-w-6xl">
-      <Revelar retraso={0} desde="abajo">
-        <p class="text-sm font-semibold uppercase tracking-wide text-azul">
-          Omnicanalidad 360°
-        </p>
-      </Revelar>
-      <Revelar retraso={80} desde="abajo">
-        <p class="omnicanal-frase mt-4 max-w-4xl font-display text-tinta">{OMNICANAL}</p>
-      </Revelar>
-
-      <div class="tira-logos mt-10">
-        {
-          ECOSISTEMA.map((negocio, i) => (
-            <Revelar retraso={i * 80} desde="abajo">
-              <div class="logo-negocio">
-                <img
-                  src={`/img/marca/ecosistema/${negocio.archivo}.webp`}
-                  alt={negocio.nombre}
-                  width={negocio.ancho}
-                  height={negocio.alto}
-                  loading="lazy"
-                  decoding="async"
-                />
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {pilares.map((pilar, i) => (
+          <Revelar retraso={i * 70} desde="abajo">
+            <article class="pilar">
+              <div class="mb-6 inline-flex rounded-2xl bg-azul-tinte p-3">
+                <Isotipo tamano={31} variante="marca" />
               </div>
-            </Revelar>
-          ))
-        }
+              <h3 class="font-display text-xl text-tinta">{pilar.titulo}</h3>
+              <p class="mt-4 text-sm leading-7 text-gris">{pilar.texto}</p>
+            </article>
+          </Revelar>
+        ))}
       </div>
-    </div>
-  </div>
-
-  <div class="cierre-nosotros relative overflow-hidden bg-azul">
-    <Patron animado opacidad={0.12} clase="text-white" />
-    <div class="relative mx-auto flex min-h-[55vh] max-w-4xl items-center justify-center px-6 py-24 text-center sm:px-8">
-      <Revelar retraso={0} desde="escala">
-        <p class="cierre-frase font-display text-white">
-          Tienda Ads genera influencia directa sobre la compra real.
-        </p>
-      </Revelar>
     </div>
   </div>
 </section>
 
 <style>
-  .pilares-grid {
-    grid-template-columns: 1fr;
+  .pilar {
+    height: 100%;
+    min-height: 300px;
+    border: 1px solid #e1e7f0;
+    border-radius: 20px;
+    background: #fff;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(16, 24, 40, 0.035);
   }
 
-  @media (min-width: 768px) {
-    .pilares-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .pilares-grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  .omnicanal-frase {
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-    line-height: 1.15;
-  }
-
-  .tira-logos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  /* Fondo blanco puro, no off-white: los logos son JPEG con fondo blanco
-     horneado (solo el de Farma tiene alfa). Sobre #FBFAF8 se veria el
-     recuadro de cada uno. La tarjeta blanca lo hace invisible y ademas
-     cumple la regla de marca: logo institucional sobre blanco. */
-  .logo-negocio {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem 1.5rem;
-    border-radius: 1rem;
-    background-color: #fff;
-  }
-
-  .logo-negocio img {
-    height: 48px;
-    width: auto;
-  }
-
-  .cierre-frase {
-    font-size: clamp(1.75rem, 5vw, 4rem);
-    line-height: 1.08;
+  @media (max-width: 1279px) {
+    .pilar { min-height: 250px; }
   }
 </style>
