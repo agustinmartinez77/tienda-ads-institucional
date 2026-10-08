@@ -120,9 +120,9 @@ const grupos = [
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     padding: 6px;
-    border: 1px solid #dce5f4;
+    border: 1px solid var(--borde-suave, #dce5f4);
     border-radius: 24px;
-    background: #fff;
+    background: var(--superficie, #fff);
   }
 
   .selector-boton {
@@ -146,7 +146,7 @@ const grupos = [
   }
 
   .selector-boton:hover {
-    background: #f7faff;
+    background: var(--superficie-alt, #f7faff);
   }
 
   .selector-boton[aria-selected='true'] {
@@ -191,9 +191,9 @@ const grupos = [
 
   .panel-grupo {
     margin-top: 28px;
-    border: 1px solid #dce5f4;
+    border: 1px solid var(--borde-suave, #dce5f4);
     border-radius: 24px;
-    background: #fff;
+    background: var(--superficie, #fff);
     padding: 26px;
     overflow: hidden;
   }
@@ -219,8 +219,8 @@ const grupos = [
     width: 44px;
     height: 44px;
     border-radius: 999px;
-    border: 1px solid #b9c9df;
-    background: #fff;
+    border: 1px solid var(--borde-suave, #b9c9df);
+    background: var(--superficie, #fff);
     color: var(--color-azul);
     font-size: 1.25rem;
     line-height: 1;
