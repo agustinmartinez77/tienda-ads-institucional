@@ -1,0 +1,102 @@
+---
+interface Props {
+  tipo: 'data' | 'habitos' | 'categorias' | 'segmentacion' | 'sucursales' | 'sesiones' | 'formatos';
+  tamano?: number;
+}
+
+const { tipo, tamano = 32 } = Astro.props;
+
+const attrs = {
+  viewBox: '0 0 48 48',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2.2',
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+  width: tamano,
+  height: tamano,
+  'aria-hidden': 'true',
+} as const;
+---
+
+<span class="icono-comercial text-azul">
+  {tipo === 'data' && (
+    <svg {...attrs}>
+      <ellipse cx="24" cy="11" rx="13" ry="5" />
+      <path d="M11 11v9c0 2.8 5.8 5 13 5s13-2.2 13-5v-9" />
+      <path d="M11 20v9c0 2.8 5.8 5 13 5s13-2.2 13-5v-9" />
+      <path d="M11 29v8c0 2.8 5.8 5 13 5s13-2.2 13-5v-8" />
+    </svg>
+  )}
+
+  {tipo === 'habitos' && (
+    <svg {...attrs}>
+      <path d="M8 13h5l3 20h21l4-14H17" />
+      <circle cx="21" cy="39" r="2.5" />
+      <circle cx="34" cy="39" r="2.5" />
+      <path d="M23 14c0-4 3-7 7-7" />
+      <path d="M30 7c4 0 7 3 7 7" />
+    </svg>
+  )}
+
+  {tipo === 'categorias' && (
+    <svg {...attrs}>
+      <rect x="7" y="8" width="14" height="14" rx="3" />
+      <rect x="27" y="8" width="14" height="14" rx="3" />
+      <rect x="7" y="28" width="14" height="14" rx="3" />
+      <path d="M30 35h8" />
+      <path d="M34 31v8" />
+      <circle cx="34" cy="35" r="7" />
+    </svg>
+  )}
+
+  {tipo === 'segmentacion' && (
+    <svg {...attrs}>
+      <circle cx="18" cy="17" r="6" />
+      <circle cx="32" cy="18" r="5" />
+      <path d="M7 38c1-7 5-11 11-11s10 4 11 11" />
+      <path d="M27 29c2-3 5-5 9-5 5 0 8 3 9 9" />
+      <path d="M34 34l3 3 6-7" />
+    </svg>
+  )}
+
+  {tipo === 'sucursales' && (
+    <svg {...attrs}>
+      <path d="M7 19h34l-4-9H11z" />
+      <path d="M10 19v20h28V19" />
+      <path d="M18 39V27h12v12" />
+      <path d="M7 19c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0" />
+    </svg>
+  )}
+
+  {tipo === 'sesiones' && (
+    <svg {...attrs}>
+      <rect x="7" y="8" width="34" height="26" rx="4" />
+      <path d="M18 40h12" />
+      <path d="M24 34v6" />
+      <path d="M15 16h18" />
+      <path d="M15 22h12" />
+      <path d="M15 28h8" />
+    </svg>
+  )}
+
+  {tipo === 'formatos' && (
+    <svg {...attrs}>
+      <rect x="8" y="9" width="25" height="30" rx="4" />
+      <path d="M15 17h12M15 23h12M15 29h8" />
+      <rect x="29" y="15" width="11" height="18" rx="3" />
+    </svg>
+  )}
+</span>
+
+<style>
+  .icono-comercial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icono-comercial svg {
+    display: block;
+  }
+</style>
