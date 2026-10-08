@@ -1,23 +1,27 @@
 ---
 import Revelar from '../motion/Revelar.astro';
-import Isotipo from '../brand/Isotipo.astro';
+import IconoComercial from '../ui/IconoComercial.astro';
 
 const pilares = [
   {
     titulo: '1st party data',
     texto: 'Más de 10 años de historial de compra para construir audiencias a partir de comportamiento real.',
+    icono: 'data' as const,
   },
   {
     titulo: 'Hábitos de compra',
     texto: 'Entendemos qué compran los clientes, con qué frecuencia y cómo se relacionan con cada categoría.',
+    icono: 'habitos' as const,
   },
   {
     titulo: 'Afinidad por categorías',
     texto: 'Identificamos públicos con mayor afinidad para que cada marca encuentre a sus compradores más relevantes.',
+    icono: 'categorias' as const,
   },
   {
     titulo: 'Segmentación de audiencias',
     texto: 'Transformamos comportamiento de compra en segmentos masivos o específicos según cada objetivo.',
+    icono: 'segmentacion' as const,
   },
 ];
 ---
@@ -46,8 +50,8 @@ const pilares = [
         {pilares.map((pilar, i) => (
           <Revelar retraso={i * 70} desde="abajo">
             <article class="pilar">
-              <div class="mb-6 inline-flex rounded-2xl bg-azul-tinte p-3">
-                <Isotipo tamano={31} variante="marca" />
+              <div class="icono-pilar">
+                <IconoComercial tipo={pilar.icono} tamano={34} />
               </div>
               <h3 class="font-display text-xl text-tinta">{pilar.titulo}</h3>
               <p class="mt-4 text-sm leading-7 text-gris">{pilar.texto}</p>
@@ -68,6 +72,17 @@ const pilares = [
     background: #fff;
     padding: 24px;
     box-shadow: 0 12px 30px rgba(16, 24, 40, 0.035);
+  }
+
+  .icono-pilar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 24px;
+    border-radius: 17px;
+    background: var(--color-azul-tinte);
   }
 
   @media (max-width: 1279px) {
