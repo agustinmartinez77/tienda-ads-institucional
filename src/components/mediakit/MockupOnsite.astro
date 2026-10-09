@@ -35,7 +35,6 @@ interface Props {
 const { datos } = Astro.props;
 const raiz = normalizarBase(import.meta.env.BASE_URL);
 const src1x = `${raiz}${datos.archivo}.webp`;
-const src2x = `${raiz}${datos.archivo}@2x.webp`;
 const forma = datos.forma ?? 'celular';
 ---
 
@@ -43,7 +42,6 @@ const forma = datos.forma ?? 'celular';
   <div class="pantalla">
     <img
       src={src1x}
-      srcset={`${src1x} 1x, ${src2x} 2x`}
       width={datos.ancho}
       height={datos.alto}
       alt={datos.alt}
@@ -84,7 +82,7 @@ const forma = datos.forma ?? 'celular';
      muesca (dynamic island) ya viene en la propia captura, así que no se
      redibuja acá. */
   .marco--celular {
-    max-width: 216px;
+    max-width: 236px;
     padding: 7px;
     border-radius: 1.9rem;
     background-color: #171b22;
@@ -136,7 +134,7 @@ const forma = datos.forma ?? 'celular';
   }
   @media (max-width: 859px) {
     .marco--celular {
-      width: min(310px, 84vw);
+      width: min(286px, 78vw);
       max-width: none;
       padding: 6px;
       border-radius: 2rem;
