@@ -109,11 +109,18 @@ const forma = datos.forma ?? 'celular';
   }
 
   .marco--notebook .pantalla {
-    aspect-ratio: auto;
+    aspect-ratio: 16 / 9;
     border: 8px solid #171b22;
     border-bottom-width: 10px;
     border-radius: 0.6rem 0.6rem 0.2rem 0.2rem;
     box-shadow: 0 14px 28px rgba(16, 24, 40, 0.18);
+  }
+
+  .marco--notebook .pantalla img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
   }
 
   /* La base sobresale del bisel con `scaleX`, no con un ancho mayor al 100%:
@@ -129,7 +136,7 @@ const forma = datos.forma ?? 'celular';
   }
   @media (max-width: 859px) {
     .marco--celular {
-      width: min(280px, 78vw);
+      width: min(310px, 84vw);
       max-width: none;
       padding: 6px;
       border-radius: 2rem;
@@ -145,8 +152,9 @@ const forma = datos.forma ?? 'celular';
 
     .marco--notebook .pantalla img {
       width: 100%;
-      height: auto;
-      object-fit: contain;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
     }
   }
 </style>
