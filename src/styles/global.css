@@ -53,9 +53,15 @@ html[data-theme='dark'] {
 
 html {
   scroll-behavior: smooth;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background-color: var(--color-off-white);
   color: var(--color-tinta);
   font-family: var(--font-cuerpo);
