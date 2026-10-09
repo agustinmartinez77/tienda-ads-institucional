@@ -142,7 +142,7 @@ const raiz = normalizarBase(base);
     <ul class="flex flex-1 flex-col items-start justify-center gap-6 px-8">
       {
         navegacion.map((item) => (
-          <li>
+          <li class:list={[item.ancla === '#simulador' && 'nav-item-simulador']}>
             <a
               href={item.ancla}
               data-cerrar-menu
@@ -426,6 +426,12 @@ const raiz = normalizarBase(base);
 
   .menu-movil-cerrar-linea:nth-child(2) {
     transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  @media (max-width: 767px) {
+    .nav-item-simulador {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
