@@ -93,18 +93,23 @@ function conectarSelectorMockup(dialogo: HTMLDialogElement): void {
   const botones = selector.querySelectorAll<HTMLButtonElement>('[data-mockup-vista]');
   const paneles = versiones.querySelectorAll<HTMLElement>('[data-mockup-panel]');
 
+  const aplicarVista = (vista: 'web' | 'mobile') => {
+    botones.forEach((boton) => {
+      boton.setAttribute('aria-pressed', boton.dataset.mockupVista === vista ? 'true' : 'false');
+    });
+
+    paneles.forEach((panel) => {
+      panel.hidden = panel.dataset.mockupPanel !== vista;
+    });
+  };
+
+  // Desktop abre en versión web; mobile abre en versión mobile.
+  aplicarVista(window.matchMedia('(min-width: 860px)').matches ? 'web' : 'mobile');
+
   botones.forEach((boton) => {
     boton.addEventListener('click', () => {
       const vista = boton.dataset.mockupVista;
-      if (!vista) return;
-
-      botones.forEach((otro) => {
-        otro.setAttribute('aria-pressed', otro === boton ? 'true' : 'false');
-      });
-
-      paneles.forEach((panel) => {
-        panel.hidden = panel.dataset.mockupPanel !== vista;
-      });
+      if (vista === 'web' || vista === 'mobile') aplicarVista(vista);
     });
   });
 }
