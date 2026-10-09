@@ -55,13 +55,14 @@ html {
   scroll-behavior: smooth;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
+  position: relative;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--color-off-white);
   color: var(--color-tinta);
   font-family: var(--font-cuerpo);
@@ -233,5 +234,23 @@ body:has(.pagina-404) .saltar-al-contenido:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+main,
+section,
+footer,
+header {
+  max-width: 100%;
+}
+
+main {
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  [data-revelar] {
+    max-width: 100%;
   }
 }
