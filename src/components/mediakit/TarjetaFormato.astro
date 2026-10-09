@@ -57,11 +57,19 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
       box-shadow 0.25s ease-out;
   }
 
-  .tarjeta-formato-boton:hover,
-  .tarjeta-formato-boton:focus-visible {
+  .tarjeta-formato-boton:hover {
     transform: translateY(-4px);
     border-color: #a8c3ed;
     box-shadow: 0 14px 30px rgba(16, 24, 40, 0.075);
+  }
+
+  .tarjeta-formato-boton:focus-visible {
+    outline: none;
+    transform: none;
+    border-color: var(--color-azul);
+    box-shadow:
+      0 0 0 3px var(--color-azul-tinte) inset,
+      0 10px 26px rgba(16, 24, 40, 0.055);
   }
 
   .tarjeta-formato-encabezado {
@@ -99,8 +107,7 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
     transition: transform 0.2s ease-out;
   }
 
-  .tarjeta-formato-boton:hover .tarjeta-formato-flecha,
-  .tarjeta-formato-boton:focus-visible .tarjeta-formato-flecha {
+  .tarjeta-formato-boton:hover .tarjeta-formato-flecha {
     transform: translateX(4px);
   }
 
