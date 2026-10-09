@@ -109,6 +109,50 @@ function conectarSelectorMockup(dialogo: HTMLDialogElement): void {
   });
 }
 
+function conectarGestoCierre(dialogo: HTMLDialogElement): void {
+  const caja = dialogo.querySelector<HTMLElement>('.detalle-caja');
+  if (!caja) return;
+
+  let inicioX = 0;
+  let inicioY = 0;
+  let desdeArriba = false;
+  let desdeAbajo = false;
+
+  caja.addEventListener('touchstart', (evento) => {
+    if (evento.touches.length !== 1) return;
+    const toque = evento.touches[0];
+    inicioX = toque.clientX;
+    inicioY = toque.clientY;
+
+    const maxScroll = Math.max(0, caja.scrollHeight - caja.clientHeight);
+    desdeArriba = caja.scrollTop <= 2;
+    desdeAbajo = caja.scrollTop >= maxScroll - 2;
+  }, { passive: true });
+
+  caja.addEventListener('touchend', (evento) => {
+    if (!window.matchMedia('(max-width: 859px) and (pointer: coarse)').matches) return;
+    const toque = evento.changedTouches[0];
+    if (!toque) return;
+
+    const deltaX = toque.clientX - inicioX;
+    const deltaY = toque.clientY - inicioY;
+
+    // Solo cuenta como gesto de cierre si fue claramente vertical.
+    if (Math.abs(deltaY) < 120 || Math.abs(deltaY) <= Math.abs(deltaX) * 1.25) return;
+
+    // En el borde superior: arrastrar hacia abajo cierra.
+    if (desdeArriba && deltaY > 0) {
+      dialogo.close();
+      return;
+    }
+
+    // En el borde inferior: arrastrar hacia arriba cierra.
+    if (desdeAbajo && deltaY < 0) {
+      dialogo.close();
+    }
+  }, { passive: true });
+}
+
 function conectarTarjeta(tarjeta: HTMLElement): void {
   const id = tarjeta.dataset.formato;
   const boton = tarjeta.querySelector<HTMLElement>('[data-abrir-detalle]');
@@ -116,6 +160,7 @@ function conectarTarjeta(tarjeta: HTMLElement): void {
   if (!boton || !dialogo) return;
 
   conectarSelectorMockup(dialogo);
+  conectarGestoCierre(dialogo);
   boton.addEventListener('click', () => abrir(dialogo, boton, tarjeta));
 
   // `close` cubre los tres caminos, incluido el `Escape` nativo, que no pasa
