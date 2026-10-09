@@ -257,6 +257,37 @@ const piePieza = SIN_UBICACION_DE_AVISO.has(id)
     border-top: 1px solid var(--color-azul-tinte);
   }
 
+  @media (max-width: 859px) {
+    .detalle {
+      width: min(100vw - 1rem, 42rem);
+      max-height: calc(100dvh - 1rem);
+      border-radius: 1.1rem;
+    }
+
+    .detalle-caja {
+      max-height: calc(100dvh - 1rem);
+      padding: 1.25rem;
+    }
+
+    .detalle-grilla {
+      gap: 1.5rem;
+    }
+
+    .detalle-mockup {
+      width: 100%;
+      padding: 0.25rem 0 0.5rem;
+    }
+
+    .detalle-pie-mockup {
+      max-width: 34ch;
+      line-height: 1.5;
+    }
+
+    .detalle-acciones {
+      margin-top: 1.5rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .detalle-cerrar {
       transition: none;
