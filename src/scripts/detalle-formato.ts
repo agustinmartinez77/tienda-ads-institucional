@@ -85,12 +85,37 @@ function abrir(dialogo: HTMLDialogElement, boton: HTMLElement, tarjeta: HTMLElem
   bloquearScrollDeFondo(true);
 }
 
+function conectarSelectorMockup(dialogo: HTMLDialogElement): void {
+  const selector = dialogo.querySelector<HTMLElement>('[data-mockup-selector]');
+  const versiones = dialogo.querySelector<HTMLElement>('[data-mockup-versiones]');
+  if (!selector || !versiones) return;
+
+  const botones = selector.querySelectorAll<HTMLButtonElement>('[data-mockup-vista]');
+  const paneles = versiones.querySelectorAll<HTMLElement>('[data-mockup-panel]');
+
+  botones.forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const vista = boton.dataset.mockupVista;
+      if (!vista) return;
+
+      botones.forEach((otro) => {
+        otro.setAttribute('aria-pressed', otro === boton ? 'true' : 'false');
+      });
+
+      paneles.forEach((panel) => {
+        panel.hidden = panel.dataset.mockupPanel !== vista;
+      });
+    });
+  });
+}
+
 function conectarTarjeta(tarjeta: HTMLElement): void {
   const id = tarjeta.dataset.formato;
   const boton = tarjeta.querySelector<HTMLElement>('[data-abrir-detalle]');
   const dialogo = tarjeta.querySelector<HTMLDialogElement>(`[data-detalle="${id}"]`);
   if (!boton || !dialogo) return;
 
+  conectarSelectorMockup(dialogo);
   boton.addEventListener('click', () => abrir(dialogo, boton, tarjeta));
 
   // `close` cubre los tres caminos, incluido el `Escape` nativo, que no pasa
