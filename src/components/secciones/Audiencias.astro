@@ -2,7 +2,6 @@
 import Revelar from '../motion/Revelar.astro';
 import Boton from '../ui/Boton.astro';
 import IconoComercial from '../ui/IconoComercial.astro';
-import { ecosistema, ecommerce } from '../../data/metricas';
 import { normalizarBase } from '../../lib/base';
 
 const raiz = normalizarBase(import.meta.env.BASE_URL);
@@ -17,38 +16,30 @@ const instore = [
 
 <section id="audiencias" aria-labelledby="titulo-audiencias" class="bg-white px-6 py-20 sm:px-8 lg:py-28">
   <div class="mx-auto max-w-6xl">
-    <div class="grid gap-10 lg:grid-cols-[.72fr_1.28fr] lg:items-start">
+    <div class="grid gap-10 lg:grid-cols-1 lg:items-start">
       <div>
         <Revelar retraso={0} desde="abajo">
           <p class="text-sm font-semibold uppercase tracking-[0.14em] text-azul">Omnicanalidad 360°</p>
         </Revelar>
         <Revelar retraso={60} desde="abajo">
-          <h2 id="titulo-audiencias" class="mt-4 max-w-sm font-display text-4xl text-tinta sm:text-5xl">
+          <h2 id="titulo-audiencias" class="mt-4 max-w-2xl font-display text-4xl text-tinta sm:text-5xl">
             Estamos donde están tus clientes.
           </h2>
         </Revelar>
         <Revelar retraso={120} desde="abajo">
-          <p class="mt-6 max-w-md text-base leading-8 text-gris">
+          <p class="mt-6 max-w-2xl text-base leading-8 text-gris">
             Una estrategia puede combinar punto de venta, eCommerce y app para acompañar distintos
             momentos del recorrido de compra con una misma lógica de audiencia.
           </p>
         </Revelar>
       </div>
 
-      <Revelar retraso={90} desde="derecha">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <article class="dato-omni">
-            <div class="icono"><IconoComercial tipo="sucursales" tamano={30} /></div>
-            <strong class="font-display text-3xl text-tinta">{ecosistema.sucursales}</strong>
-            <span class="mt-1 block text-sm leading-6 text-gris">sucursales en el país</span>
-          </article>
-          <article class="dato-omni">
-            <div class="icono"><IconoComercial tipo="sesiones" tamano={30} /></div>
-            <strong class="font-display text-3xl text-tinta">{Math.round(ecommerce.sesiones2025 / 1_000_000)} M</strong>
-            <span class="mt-1 block text-sm leading-6 text-gris">sesiones anuales en eCommerce</span>
-          </article>
-        </div>
-      </Revelar>
+      <!--
+        Métricas de escala omitidas intencionalmente en este bloque.
+        Ya aparecen antes en la Home y repetirlas acá recarga la narrativa:
+        - cantidad de sucursales
+        - sesiones anuales de eCommerce
+      -->
     </div>
 
     <Revelar retraso={160} desde="abajo">
