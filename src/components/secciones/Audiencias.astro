@@ -402,8 +402,35 @@ const instore = [
       grid-template-columns: 1fr;
     }
 
+    .mini-escena {
+      min-height: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      padding: 20px 18px 26px;
+    }
+
+    .mini-laptop {
+      width: 100%;
+      max-width: none;
+    }
+
+    .mini-screen {
+      width: 100%;
+      aspect-ratio: 640 / 286;
+    }
+
+    .mini-base {
+      margin-inline: -3%;
+    }
+
     .mini-phone {
-      right: 5%;
+      position: relative;
+      right: auto;
+      bottom: auto;
+      width: 112px;
+      align-self: flex-end;
+      margin-right: 3%;
     }
 
     .cta-mediakit {
