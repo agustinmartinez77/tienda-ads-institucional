@@ -1,443 +1,125 @@
 ---
+import Patron from '../brand/Patron.astro';
+import Blobs from '../brand/Blobs.astro';
 import Revelar from '../motion/Revelar.astro';
+import Cifra from '../ui/Cifra.astro';
 import Boton from '../ui/Boton.astro';
-import Isotipo from '../brand/Isotipo.astro';
 import { ecosistema, ecommerce } from '../../data/metricas';
-import { normalizarBase } from '../../lib/base';
 
-const raiz = normalizarBase(import.meta.env.BASE_URL);
-const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
-const homeMobile = `${raiz}img/referencias/home-mobile-ref.webp`;
-const metricas = [
-  { valor: ecosistema.clientesIdentificados, sufijo: '', etiqueta: 'clientes identificados' },
-  { valor: ecommerce.sesiones2025, sufijo: '', etiqueta: 'sesiones en eCommerce' },
-  { valor: ecosistema.sucursales, sufijo: '', etiqueta: 'sucursales' },
-  { valor: ecosistema.ticketsAnuales, sufijo: '', etiqueta: 'tickets anuales' },
-];
+const TITULO =
+  'Conectá tu marca con los clientes de Tienda Inglesa justo cuando deciden qué comprar.';
+const BAJADA =
+  'Tienda Ads es el ecosistema de Retail Media de Tienda Inglesa y Tienda Farma: medios digitales, punto de venta y 1st party data para marcas que quieren vender más.';
 
-const formatear = (valor: number) => {
-  if (valor >= 1_000_000) return `${Math.round(valor / 1_000_000)} M`;
-  if (valor >= 1_000) return `${Math.round(valor / 1_000)} mil`;
-  return String(valor);
-};
+const palabras = TITULO.split(' ');
 ---
 
-<section id="inicio" aria-labelledby="titulo-hero" class="hero bg-white">
-  <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-16 sm:px-8 lg:grid-cols-[1.02fr_.98fr] lg:pb-20 lg:pt-24">
-    <div>
-      <Revelar retraso={0} desde="abajo">
-        <p class="mb-5 flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.14em] text-azul">
-          <Isotipo tamano={22} variante="marca" />
-          Retail Media de Tienda Inglesa
-        </p>
-      </Revelar>
+<section id="inicio" aria-labelledby="titulo-hero" class="hero">
+  <div class="hero-superior relative overflow-hidden bg-azul-profundo">
+    <Patron animado opacidad={0.1} clase="text-white" />
+    <Blobs cantidad={3} paleta="coral" />
 
-      <Revelar retraso={60} desde="abajo">
-        <h1 id="titulo-hero" class="hero-titulo font-display text-tinta">
-          Conectá tu marca con los clientes de Tienda Inglesa
-          <span class="text-azul"> justo cuando deciden qué comprar.</span>
+    <div class="relative mx-auto flex max-w-5xl flex-col gap-8 px-6 pb-20 pt-32 sm:px-8 sm:pt-40 lg:pt-48">
+      <Revelar retraso={0} desde="abajo" sinMovimiento>
+        <h1 id="titulo-hero" class="hero-titulo font-display text-white">
+          {
+            palabras.map((palabra, i) => (
+              <>
+                <span class="hero-palabra" style={`--retraso:${i * 70}ms`}>
+                  {palabra}
+                </span>
+                {i < palabras.length - 1 && ' '}
+              </>
+            ))
+          }
         </h1>
       </Revelar>
 
       <Revelar retraso={120} desde="abajo">
-        <p class="mt-7 max-w-xl font-cuerpo text-lg leading-8 text-gris">
-          Combinamos 1st party data, eCommerce y puntos de venta para que las marcas aparezcan
-          en momentos reales de decisión, con audiencias construidas a partir de comportamiento de compra.
-        </p>
+        <p class="hero-bajada font-cuerpo text-lg text-white/90 sm:text-xl">{BAJADA}</p>
       </Revelar>
 
-      <Revelar retraso={180} desde="abajo">
-        <div class="mt-8 flex flex-wrap gap-3">
+      <Revelar retraso={200} desde="abajo">
+        <div class="flex flex-wrap gap-4">
           <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
-          <Boton variante="secundario" href="#media-kit">Explorar Media Kit</Boton>
+          <Boton variante="secundario" href="#media-kit" sobreOscuro>Ver el media kit</Boton>
         </div>
       </Revelar>
     </div>
-
-    <Revelar retraso={120} desde="derecha">
-      <div class="escena-dispositivos" aria-label="Vista ilustrativa del eCommerce de Tienda en desktop y mobile">
-        <div class="halo" aria-hidden="true"></div>
-
-        <div class="laptop">
-          <div class="laptop-pantalla">
-            <img src={homeWeb} alt="" class="captura-home captura-home--web" loading="eager" />
-            <div class="slot-ad slot-ad--web" aria-hidden="true">
-              <span>ADS</span>
-            </div>
-          </div>
-          <div class="laptop-base"></div>
-        </div>
-
-        <div class="telefono">
-          <div class="telefono-pantalla">
-            <img src={homeMobile} alt="" class="captura-home captura-home--mobile" loading="eager" />
-            <div class="slot-ad slot-ad--mobile" aria-hidden="true">
-              <span>ADS</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Revelar>
   </div>
 
-  <div class="border-y border-[#DCE5F4] bg-[#FCFDFF]">
-    <div class="mx-auto max-w-6xl px-6 py-10 sm:px-8">
-      <Revelar retraso={0} desde="abajo">
-        <p class="mb-7 font-display text-xl text-tinta sm:text-2xl">
-          Escala para construir audiencias y acompañar el recorrido de compra.
-        </p>
-      </Revelar>
-
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {metricas.map((metrica, i) => (
-          <Revelar retraso={i * 60} desde="abajo">
-            <div class="metrica">
-              <strong class="font-display text-4xl text-azul">{formatear(metrica.valor)}{metrica.sufijo}</strong>
-              <span class="mt-2 block text-sm leading-6 text-gris">{metrica.etiqueta}</span>
-            </div>
-          </Revelar>
-        ))}
+  <div class="hero-cifras bg-off-white px-6 py-10 sm:px-8">
+    <Revelar retraso={0} desde="abajo">
+      <div class="mx-auto flex max-w-5xl flex-wrap gap-x-10 gap-y-8">
+        <Cifra valor={ecosistema.clientesIdentificados} etiqueta="Clientes identificados" />
+        <Cifra valor={ecosistema.ticketsAnuales} etiqueta="Tickets anuales de fidelización" />
+        <Cifra valor={ecosistema.ticketsPorCliente} etiqueta="Tickets por cliente, en promedio" />
+        <Cifra valor={ecosistema.visitasFidelizadasAnuales} etiqueta="Visitas fidelizadas anuales" />
+        <Cifra valor={ecosistema.sucursales} etiqueta="Sucursales" />
+        <Cifra valor={ecommerce.sesiones2025} etiqueta="Sesiones en eCommerce" />
       </div>
-
-      <Revelar retraso={220} desde="abajo">
-        <p class="mt-5 text-sm font-medium text-azul">{ecommerce.posicionMercado}</p>
-      </Revelar>
-    </div>
+    </Revelar>
   </div>
 </section>
 
 <style>
   .hero-titulo {
     max-width: 15ch;
-    font-size: clamp(2.55rem, 5.3vw, 5.25rem);
+    font-size: clamp(2.7rem, 5.4vw, 5.25rem);
     line-height: 0.98;
     font-weight: 800;
     letter-spacing: -0.045em;
   }
 
-  .escena-dispositivos {
-    position: relative;
-    min-height: 430px;
-    overflow-x: clip;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .hero-palabra {
+    display: inline-block;
   }
 
-  .halo {
-    position: absolute;
-    inset: 8% 2% 8% 2%;
-    border-radius: 46% 54% 60% 40% / 43% 39% 61% 57%;
-    background: #eef4ff;
-    transform: rotate(-7deg);
+  .hero-bajada {
+    max-width: 60ch;
   }
 
-  .laptop {
-    position: relative;
-    width: min(100%, 520px);
-    z-index: 2;
-    transform: translateX(-3%);
+  :global(html.js .hero-palabra) {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.45s ease-out var(--retraso, 0ms),
+      transform 0.45s ease-out var(--retraso, 0ms);
   }
 
-  .laptop-pantalla {
-    position: relative;
-    border: 10px solid #111827;
-    border-bottom-width: 14px;
-    border-radius: 14px 14px 7px 7px;
-    background: white;
-    overflow: hidden;
-    box-shadow: 0 24px 55px rgba(16, 24, 40, 0.18);
-    aspect-ratio: 16 / 9;
-  }
-
-
-  .captura-home {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  .slot-ad {
-    position: absolute;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--color-coral);
-    background: rgba(0, 71, 186, 0.92);
-    color: #fff;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset;
-  }
-
-  .slot-ad span {
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: .16em;
-  }
-
-  .slot-ad--web {
-    left: 0;
-    top: 14.3%;
-    width: 100%;
-    height: 55.5%;
-  }
-
-  .slot-ad--mobile {
-    left: 0;
-    top: 21%;
-    width: 100%;
-    height: 23%;
-  }
-
-  .browser-bar {
-    height: 28px;
-    background: #eef1f5;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 0 9px;
-  }
-
-  .browser-bar > span {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #b8c0ce;
-  }
-
-  .browser-url {
-    margin-left: 6px;
-    height: 15px;
-    flex: 1;
-    max-width: 180px;
-    border-radius: 999px;
-    background: white;
-    font-size: 7px;
-    color: #98a2b3;
-    display: flex;
-    align-items: center;
-    padding-left: 8px;
-  }
-
-  .tienda-ui {
-    padding: 12px;
-  }
-
-  .tienda-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--color-azul);
-    font-size: 12px;
-    margin-bottom: 12px;
-  }
-
-  .busqueda {
-    height: 14px;
-    flex: 1;
-    border-radius: 999px;
-    background: #f0f3f8;
-  }
-
-  .acciones {
-    width: 34px;
-    height: 10px;
-    border-radius: 999px;
-    background: #edf1f6;
-  }
-
-  .banner-preview {
-    width: 100%;
-    height: 44%;
-    min-height: 110px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    border-radius: 4px;
-    background: linear-gradient(135deg, var(--color-azul) 0 76%, var(--color-coral) 76%);
-    padding: 18px;
-    color: #fff;
-  }
-
-  .banner-preview span {
-    font-size: 7px;
-    font-weight: 700;
-    letter-spacing: .14em;
-    opacity: .76;
-  }
-
-  .banner-preview strong {
-    font-family: var(--font-display);
-    font-size: 24px;
-    line-height: 1;
-  }
-
-  .productos {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 9px;
-    margin-top: 12px;
-  }
-
-  .productos span,
-  .mobile-grid span {
-    display: block;
-    border-radius: 5px;
-    background: linear-gradient(#f2f4f7 62%, #e5eaf1 62%);
-    aspect-ratio: .82;
-  }
-
-  .laptop-base {
-    width: 100%;
-    height: 16px;
-    transform: scaleX(1.12);
-    border-radius: 3px 3px 18px 18px;
-    background: linear-gradient(#c9cdd3, #747b86);
-    box-shadow: 0 12px 18px rgba(16, 24, 40, .18);
-  }
-
-  .telefono {
-    position: absolute;
-    z-index: 3;
-    width: 132px;
-    right: 0;
-    bottom: 18px;
-    border: 7px solid #171b22;
-    border-radius: 25px;
-    background: #171b22;
-    box-shadow: 0 18px 35px rgba(16, 24, 40, .28);
-  }
-
-  .telefono-isla {
-    position: absolute;
-    z-index: 2;
-    top: 7px;
-    left: 50%;
-    width: 34px;
-    height: 7px;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    background: #171b22;
-  }
-
-  .telefono-pantalla {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 280 / 495;
-    border-radius: 18px;
-    background: white;
-  }
-
-  .mobile-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--color-azul);
-    font-size: 8px;
-    margin-bottom: 7px;
-  }
-
-  .mobile-header span {
-    width: 20px;
-    height: 5px;
-    border-radius: 999px;
-    background: #e9edf3;
-  }
-
-  .mobile-banner {
-    width: 100%;
-    height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 3px;
-    background: linear-gradient(135deg, var(--color-azul) 0 76%, var(--color-coral) 76%);
-    color: #fff;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: .16em;
-  }
-
-  .mobile-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 5px;
-    margin-top: 7px;
-  }
-
-  .metrica {
-    min-height: 126px;
-    border: 1px solid var(--borde-suave, #dce5f4);
-    border-radius: 18px;
-    background: var(--superficie, #fff);
-    padding: 20px;
-  }
-
-  @media (max-width: 1023px) {
-    .hero-titulo { max-width: 18ch; }
-    .escena-dispositivos { min-height: 360px; }
-    .laptop { width: min(86%, 500px); }
-    .telefono { right: 5%; }
+  :global(html.js [data-revelar].visible .hero-palabra) {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   @media (max-width: 640px) {
-    .escena-dispositivos {
-      display: none;
+    .hero-superior > div.relative {
+      padding-top: 5.5rem;
+      padding-bottom: 4rem;
     }
 
-    .hero-grid {
-      gap: 28px;
+    .hero-titulo {
+      max-width: 17ch;
+      font-size: clamp(2.45rem, 11vw, 3.4rem);
     }
 
-    .escena-dispositivos {
-      min-height: 350px;
-      padding: 18px 0 8px;
+    .hero-cifras {
+      padding-top: 1.75rem;
+      padding-bottom: 1.75rem;
     }
 
-    .halo {
-      inset: 8% 3% 4%;
+    .hero-cifras :global([data-revelar] > div) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 1rem;
     }
+  }
 
-    .laptop {
-      width: 92%;
-      max-width: none;
-      transform: translateX(-2%);
+  @media (prefers-reduced-motion: reduce) {
+    .hero-palabra {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
     }
-
-    .laptop-pantalla {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-width: 7px;
-      border-bottom-width: 10px;
-      border-radius: 10px 10px 5px 5px;
-    }
-
-    .laptop-base {
-      width: 100%;
-      height: 11px;
-      margin-left: 0;
-      transform: scaleX(1.08);
-    }
-
-    .telefono {
-      position: absolute;
-      width: 112px;
-      right: 1%;
-      bottom: 8px;
-      margin: 0;
-      border-width: 5px;
-      border-radius: 22px;
-    }
-
-    .telefono-pantalla {
-      border-radius: 16px;
-      padding: 0;
-    }
-
-    .mobile-banner { height: 50px; }
-    .metrica { min-height: 110px; }
   }
 </style>
