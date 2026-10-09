@@ -302,7 +302,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
      el navegador, no supuesto). Sobre azul tinte mediría 4,34:1 y fallaría,
      pero el fondo del diálogo es blanco. */
   .selector-version-mockup {
-    display: none;
+    display: grid;
     width: 100%;
     max-width: 320px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -330,13 +330,37 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     color: #fff;
   }
 
-  .mockup-versiones {
+  .mockup-default--con-selector {
     display: none;
-    width: 100%;
   }
 
-  .mockup-versiones > div {
+  .mockup-versiones {
+    display: block;
     width: 100%;
+    height: 440px;
+    overflow: hidden;
+  }
+
+  .mockup-versiones > [data-mockup-panel] {
+    width: 100%;
+    height: 440px;
+    display: grid;
+    place-items: center;
+    padding: 8px 0 4px;
+  }
+
+  .mockup-versiones > [data-mockup-panel][hidden] {
+    display: none;
+  }
+
+  :global(.mockup-versiones .marco--notebook) {
+    width: min(100%, 620px);
+    max-width: 100%;
+  }
+
+  :global(.mockup-versiones .marco--celular) {
+    width: min(236px, 100%);
+    max-width: none;
   }
 
   .detalle-pie-mockup {
@@ -376,41 +400,17 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       padding: 0.25rem 0 0.5rem;
     }
 
-    .selector-version-mockup {
-      display: grid;
-    }
-
-    .mockup-default--con-selector {
-      display: none;
-    }
-
-    .mockup-versiones {
-      display: block;
-      width: 100%;
-      height: 470px;
-      overflow: hidden;
-    }
-
+    .mockup-versiones,
     .mockup-versiones > [data-mockup-panel] {
-      width: 100%;
       height: 470px;
-      display: grid;
-      place-items: center;
-      padding: 8px 0 4px;
-    }
-
-    .mockup-versiones > [data-mockup-panel][hidden] {
-      display: none;
     }
 
     :global(.mockup-versiones .marco--notebook) {
       width: min(100%, 620px);
-      max-width: 100%;
     }
 
     :global(.mockup-versiones .marco--celular) {
       width: min(250px, 72vw);
-      max-width: none;
     }
 
     .detalle-pie-mockup {
