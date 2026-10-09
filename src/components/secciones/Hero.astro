@@ -383,10 +383,54 @@ const formatear = (valor: number) => {
   }
 
   @media (max-width: 640px) {
-    .escena-dispositivos { min-height: 300px; }
-    .laptop { width: 92%; transform: translateX(-3%); }
-    .telefono { width: 94px; right: 0; bottom: 8px; border-width: 5px; border-radius: 20px; }
-    .telefono-pantalla { border-radius: 14px; padding: 0; }
+    .escena-dispositivos {
+      min-height: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 18px;
+      padding: 28px 0 8px;
+    }
+
+    .halo {
+      inset: 10% 0 6%;
+    }
+
+    .laptop {
+      width: 100%;
+      max-width: none;
+      transform: none;
+    }
+
+    .laptop-pantalla {
+      width: 100%;
+      aspect-ratio: 640 / 286;
+      border-width: 7px;
+      border-bottom-width: 10px;
+      border-radius: 10px 10px 5px 5px;
+    }
+
+    .laptop-base {
+      width: 106%;
+      height: 11px;
+      margin-left: -3%;
+    }
+
+    .telefono {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      align-self: flex-end;
+      width: 118px;
+      margin-right: 4%;
+      border-width: 5px;
+      border-radius: 22px;
+    }
+
+    .telefono-pantalla {
+      border-radius: 16px;
+      padding: 0;
+    }
+
     .mobile-banner { height: 50px; }
     .metrica { min-height: 110px; }
   }
