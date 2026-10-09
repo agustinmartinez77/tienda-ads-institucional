@@ -140,32 +140,6 @@ html[data-theme='dark'] .boton-secundario:hover {
   color: #fff;
 }
 
-html[data-theme='dark'] .tarjeta-formato-cta,
-html[data-theme='dark'] .selector-version-mockup button[aria-pressed='true'],
-html[data-theme='dark'] .selector-boton[aria-selected='true'] {
-  border-color: var(--color-coral-boton);
-  background-color: var(--color-coral-boton);
-  color: #fff;
-}
-
-html[data-theme='dark'] .tarjeta-formato-cta:hover,
-html[data-theme='dark'] .selector-version-mockup button[aria-pressed='true']:hover,
-html[data-theme='dark'] .selector-boton[aria-selected='true']:hover {
-  border-color: var(--color-coral-boton-hover);
-  background-color: var(--color-coral-boton-hover);
-  color: #fff;
-}
-
-html[data-theme='dark'] .flecha-carrusel {
-  color: #ff747c;
-}
-
-html[data-theme='dark'] .flecha-carrusel:hover {
-  background-color: var(--color-coral-boton);
-  border-color: var(--color-coral-boton);
-  color: #fff;
-}
-
 h1, h2, h3, .display {
   font-family: var(--font-display);
   line-height: 1.02;
