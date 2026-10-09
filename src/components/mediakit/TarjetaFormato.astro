@@ -87,17 +87,29 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
   .tarjeta-formato-cta {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    justify-content: center;
+    gap: 0.45rem;
     margin-top: auto;
-    border: 0;
-    background: transparent;
-    padding: 1.15rem 0 0;
+    border: 1px solid var(--color-azul);
+    border-radius: 999px;
+    background: var(--color-azul);
+    padding: 0.72rem 1rem;
     font: inherit;
     font-size: 0.86rem;
-    font-weight: 600;
-    color: var(--color-azul);
+    font-weight: 700;
+    color: #fff;
     cursor: pointer;
     touch-action: manipulation;
+    transition:
+      transform 0.18s ease-out,
+      background-color 0.18s ease-out,
+      border-color 0.18s ease-out;
+  }
+
+  .tarjeta-formato-cta:hover {
+    transform: translateY(-1px);
+    background: #003b9c;
+    border-color: #003b9c;
   }
 
   .tarjeta-formato-cta:focus-visible {
