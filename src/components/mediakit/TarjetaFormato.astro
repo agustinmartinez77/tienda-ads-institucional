@@ -13,7 +13,7 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
 ---
 
 <li class="tarjeta-formato" data-formato={id} data-canal={canal} data-funnel={funnel.join(' ')}>
-  <button type="button" class="tarjeta-formato-boton" data-abrir-detalle>
+  <article class="tarjeta-formato-boton">
     <span class="tarjeta-formato-encabezado">
       <Chip variante="canal">{CANAL_ETIQUETAS[canal]}</Chip>
     </span>
@@ -21,11 +21,11 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
     <span class="tarjeta-formato-nombre font-display text-tinta">{nombre}</span>
     <span class="tarjeta-formato-ubicacion font-cuerpo text-gris">{ubicacion}</span>
 
-    <span class="tarjeta-formato-cta font-cuerpo">
+    <button type="button" class="tarjeta-formato-cta font-cuerpo" data-abrir-detalle>
       Ver formato<span class="visualmente-oculto"> {nombre}</span>
       <span aria-hidden="true" class="tarjeta-formato-flecha">→</span>
-    </span>
-  </button>
+    </button>
+  </article>
 
   <DetalleFormato formato={formato} />
 </li>
@@ -48,7 +48,6 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
     background-color: var(--superficie, #fff);
     padding: 1.4rem;
     text-align: left;
-    cursor: pointer;
     font: inherit;
     box-shadow: 0 10px 26px rgba(16, 24, 40, 0.035);
     transition:
@@ -57,19 +56,12 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
       box-shadow 0.25s ease-out;
   }
 
-  .tarjeta-formato-boton:hover {
-    transform: translateY(-4px);
-    border-color: #a8c3ed;
-    box-shadow: 0 14px 30px rgba(16, 24, 40, 0.075);
-  }
-
-  .tarjeta-formato-boton:focus-visible {
-    outline: none;
-    transform: none;
-    border-color: var(--color-azul);
-    box-shadow:
-      0 0 0 3px var(--color-azul-tinte) inset,
-      0 10px 26px rgba(16, 24, 40, 0.055);
+  @media (hover: hover) and (pointer: fine) {
+    .tarjeta-formato:hover .tarjeta-formato-boton {
+      transform: translateY(-4px);
+      border-color: #a8c3ed;
+      box-shadow: 0 14px 30px rgba(16, 24, 40, 0.075);
+    }
   }
 
   .tarjeta-formato-encabezado {
@@ -97,17 +89,29 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
     align-items: center;
     gap: 0.4rem;
     margin-top: auto;
-    padding-top: 1.15rem;
+    border: 0;
+    background: transparent;
+    padding: 1.15rem 0 0;
+    font: inherit;
     font-size: 0.86rem;
     font-weight: 600;
     color: var(--color-azul);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .tarjeta-formato-cta:focus-visible {
+    outline: 2px solid var(--color-azul);
+    outline-offset: 4px;
+    border-radius: 4px;
   }
 
   .tarjeta-formato-flecha {
     transition: transform 0.2s ease-out;
   }
 
-  .tarjeta-formato-boton:hover .tarjeta-formato-flecha {
+  .tarjeta-formato-cta:hover .tarjeta-formato-flecha,
+  .tarjeta-formato-cta:focus-visible .tarjeta-formato-flecha {
     transform: translateX(4px);
   }
 
@@ -133,8 +137,7 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
       transition: none;
     }
 
-    .tarjeta-formato-boton:hover,
-    .tarjeta-formato-boton:focus-visible {
+    .tarjeta-formato:hover .tarjeta-formato-boton {
       transform: none;
     }
   }
