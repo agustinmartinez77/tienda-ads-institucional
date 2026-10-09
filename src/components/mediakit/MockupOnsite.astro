@@ -104,10 +104,12 @@ const forma = datos.forma ?? 'celular';
 
   /* Marco de notebook: bisel más recto y una base gris debajo. */
   .marco--notebook {
+    width: 100%;
     max-width: 100%;
   }
 
   .marco--notebook .pantalla {
+    aspect-ratio: auto;
     border: 8px solid #171b22;
     border-bottom-width: 10px;
     border-radius: 0.6rem 0.6rem 0.2rem 0.2rem;
@@ -124,5 +126,27 @@ const forma = datos.forma ?? 'celular';
     transform: scaleX(1.07);
     border-radius: 0 0 0.55rem 0.55rem;
     background: linear-gradient(180deg, #c9ced8 0%, #9aa3b2 100%);
+  }
+  @media (max-width: 859px) {
+    .marco--celular {
+      width: min(280px, 78vw);
+      max-width: none;
+      padding: 6px;
+      border-radius: 2rem;
+    }
+
+    .marco--celular .pantalla {
+      border-radius: 1.55rem;
+    }
+
+    .marco--notebook {
+      width: min(100%, 620px);
+    }
+
+    .marco--notebook .pantalla img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
   }
 </style>
