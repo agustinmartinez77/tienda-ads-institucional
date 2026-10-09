@@ -239,6 +239,7 @@ const grupos = [
 
   .carrusel-formatos {
     display: flex;
+    max-width: 100%;
     gap: 16px;
     margin-top: 22px;
     padding: 2px 2px 12px;
@@ -287,6 +288,10 @@ const grupos = [
 
     .carrusel-formatos {
       width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      touch-action: pan-x;
       gap: 12px;
       margin-top: 18px;
       padding: 2px 0 12px;
