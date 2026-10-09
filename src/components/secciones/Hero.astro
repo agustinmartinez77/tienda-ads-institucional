@@ -146,7 +146,7 @@ const formatear = (valor: number) => {
     background: white;
     overflow: hidden;
     box-shadow: 0 24px 55px rgba(16, 24, 40, 0.18);
-    aspect-ratio: 640 / 286;
+    aspect-ratio: 16 / 9;
   }
 
 
@@ -384,44 +384,40 @@ const formatear = (valor: number) => {
 
   @media (max-width: 640px) {
     .escena-dispositivos {
-      min-height: 0;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 18px;
-      padding: 28px 0 8px;
+      min-height: 350px;
+      padding: 18px 0 8px;
     }
 
     .halo {
-      inset: 10% 0 6%;
+      inset: 8% 3% 4%;
     }
 
     .laptop {
-      width: 100%;
+      width: 92%;
       max-width: none;
-      transform: none;
+      transform: translateX(-2%);
     }
 
     .laptop-pantalla {
       width: 100%;
-      aspect-ratio: 640 / 286;
+      aspect-ratio: 16 / 9;
       border-width: 7px;
       border-bottom-width: 10px;
       border-radius: 10px 10px 5px 5px;
     }
 
     .laptop-base {
-      width: 106%;
+      width: 108%;
       height: 11px;
-      margin-left: -3%;
+      margin-left: -4%;
     }
 
     .telefono {
-      position: relative;
-      right: auto;
-      bottom: auto;
-      align-self: flex-end;
-      width: 118px;
-      margin-right: 4%;
+      position: absolute;
+      width: 112px;
+      right: 1%;
+      bottom: 8px;
+      margin: 0;
       border-width: 5px;
       border-radius: 22px;
     }
