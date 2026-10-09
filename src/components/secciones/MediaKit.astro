@@ -107,7 +107,10 @@ const grupos = [
             {grupo.formatos.map((formato) => <TarjetaFormato formato={formato} />)}
           </ul>
 
-          <p class="ayuda-carrusel">Deslizá horizontalmente o usá las flechas para explorar.</p>
+          <p class="ayuda-carrusel">
+            <span class="ayuda-desktop">Deslizá horizontalmente o usá las flechas para explorar.</span>
+            <span class="ayuda-mobile">Deslizá horizontalmente para explorar.</span>
+          </p>
         </div>
       ))}
     </div>
@@ -262,6 +265,10 @@ const grupos = [
     color: var(--color-gris);
   }
 
+  .ayuda-mobile {
+    display: none;
+  }
+
   @media (min-width: 900px) {
     :global(.carrusel-formatos > [data-formato]) {
       flex-basis: calc((100% - 32px) / 3);
@@ -308,6 +315,14 @@ const grupos = [
 
     .controles-carrusel {
       display: none;
+    }
+
+    .ayuda-desktop {
+      display: none;
+    }
+
+    .ayuda-mobile {
+      display: inline;
     }
   }
 
