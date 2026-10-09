@@ -104,6 +104,22 @@ const { id, nombre, canal, funnel, ubicacion } = formato;
     transform: translateX(4px);
   }
 
+  @media (max-width: 720px) {
+    .tarjeta-formato-boton {
+      min-height: 220px;
+      padding: 1.3rem;
+      border-radius: 1rem;
+    }
+
+    .tarjeta-formato-nombre {
+      font-size: 1.2rem;
+    }
+
+    .tarjeta-formato-ubicacion {
+      max-width: 32ch;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tarjeta-formato-boton,
     .tarjeta-formato-flecha {
