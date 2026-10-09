@@ -54,6 +54,7 @@ import MockupIlustracion from './MockupIlustracion.astro';
 import { CANAL_ETIQUETAS, FUNNEL_ETIQUETAS } from '../../lib/mediakit';
 import { MOCKUPS } from '../../data/mockups';
 import type { Formato } from '../../data/tipos';
+import type { DatosMockup, ZonaMockup } from '../../data/mockups';
 
 interface Props {
   formato: Formato;
@@ -80,6 +81,43 @@ const SIN_UBICACION_DE_AVISO = new Set(['tienda-radio', 'plataforma-de-data']);
 const piePieza = SIN_UBICACION_DE_AVISO.has(id)
   ? 'El resaltado señala el soporte.'
   : 'El resaltado señala dónde aparece el aviso.';
+
+const zonasWebHome: Record<string, ZonaMockup[]> = {
+  'banner-home-slider-full': [{ x: 0, y: 14.3, ancho: 100, alto: 47.9 }],
+  'banner-home-doble-full': [
+    { x: 2.4, y: 63, ancho: 46.2, alto: 24 },
+    { x: 51.4, y: 63, ancho: 46.2, alto: 24 },
+  ],
+  'banner-home-triple-full': [
+    { x: 1.8, y: 63, ancho: 30.7, alto: 23 },
+    { x: 34.65, y: 63, ancho: 30.7, alto: 23 },
+    { x: 67.5, y: 63, ancho: 30.7, alto: 23 },
+  ],
+  'banner-home-fijo-full': [{ x: 4, y: 69, ancho: 92, alto: 8.5 }],
+  'brand-shelf-home': [{ x: 4, y: 55, ancho: 92, alto: 34 }],
+};
+
+const tieneSelectorVersion =
+  mockup.tipo === 'onsite' &&
+  datosMockup &&
+  Boolean(formato.medidaWeb && formato.medidaMobile) &&
+  Boolean(zonasWebHome[id]);
+
+const mockupWeb: DatosMockup | null = tieneSelectorVersion && datosMockup
+  ? {
+      archivo: 'img/referencias/home-web-ref',
+      ancho: 840,
+      alto: 416,
+      forma: 'notebook',
+      alt: `Versión web de ${nombre} en el Home de Tienda Inglesa.`,
+      zonas: zonasWebHome[id],
+      pieza: datosMockup.pieza,
+    }
+  : null;
+
+const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
+  ? datosMockup
+  : null;
 ---
 
 <dialog class="detalle" data-detalle={id} aria-labelledby={tituloId}>
@@ -103,9 +141,30 @@ const piePieza = SIN_UBICACION_DE_AVISO.has(id)
       </div>
 
       <div class="detalle-mockup">
-        {mockup.tipo === 'onsite' && datosMockup && <MockupOnsite datos={datosMockup} />}
-        {mockup.tipo === 'instore' && datosMockup && <MockupInStore datos={datosMockup} />}
-        {mockup.tipo === 'ilustracion' && <MockupIlustracion id={id} nombre={nombre} />}
+        {tieneSelectorVersion && mockupWeb && mockupMobile && (
+          <div class="selector-version-mockup" data-mockup-selector>
+            <button type="button" data-mockup-vista="web" aria-pressed="false">Versión web</button>
+            <button type="button" data-mockup-vista="mobile" aria-pressed="true">Versión mobile</button>
+          </div>
+        )}
+
+        <div class:list={['mockup-default', tieneSelectorVersion && 'mockup-default--con-selector']}>
+          {mockup.tipo === 'onsite' && datosMockup && <MockupOnsite datos={datosMockup} />}
+          {mockup.tipo === 'instore' && datosMockup && <MockupInStore datos={datosMockup} />}
+          {mockup.tipo === 'ilustracion' && <MockupIlustracion id={id} nombre={nombre} />}
+        </div>
+
+        {tieneSelectorVersion && mockupWeb && mockupMobile && (
+          <div class="mockup-versiones" data-mockup-versiones>
+            <div data-mockup-panel="web" hidden>
+              <MockupOnsite datos={mockupWeb} />
+            </div>
+            <div data-mockup-panel="mobile">
+              <MockupOnsite datos={mockupMobile} />
+            </div>
+          </div>
+        )}
+
         <p class="detalle-pie-mockup font-cuerpo">{piePieza}</p>
       </div>
     </div>
@@ -242,6 +301,44 @@ const piePieza = SIN_UBICACION_DE_AVISO.has(id)
   /* Gris (#667085) sobre blanco mide 4,97:1 — pasa el AA de 4,5:1 (medido en
      el navegador, no supuesto). Sobre azul tinte mediría 4,34:1 y fallaría,
      pero el fondo del diálogo es blanco. */
+  .selector-version-mockup {
+    display: none;
+    width: 100%;
+    max-width: 320px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 999px;
+    background: var(--superficie-alt, #fbfcff);
+  }
+
+  .selector-version-mockup button {
+    min-height: 38px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-gris);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .selector-version-mockup button[aria-pressed='true'] {
+    background: var(--color-azul);
+    color: #fff;
+  }
+
+  .mockup-versiones {
+    display: none;
+    width: 100%;
+  }
+
+  .mockup-versiones > div {
+    width: 100%;
+  }
+
   .detalle-pie-mockup {
     font-size: 0.75rem;
     text-align: center;
@@ -276,6 +373,18 @@ const piePieza = SIN_UBICACION_DE_AVISO.has(id)
     .detalle-mockup {
       width: 100%;
       padding: 0.25rem 0 0.5rem;
+    }
+
+    .selector-version-mockup {
+      display: grid;
+    }
+
+    .mockup-default--con-selector {
+      display: none;
+    }
+
+    .mockup-versiones {
+      display: block;
     }
 
     .detalle-pie-mockup {
