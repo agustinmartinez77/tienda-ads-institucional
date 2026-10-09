@@ -45,7 +45,6 @@
  * los estilos del botón primario en local, y `Boton` es un componente
  * cerrado y revisado.
  */
-import Boton from '../ui/Boton.astro';
 import Chip from '../ui/Chip.astro';
 import DetalleDatos from './DetalleDatos.astro';
 import MockupOnsite from './MockupOnsite.astro';
@@ -169,11 +168,6 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       </div>
     </div>
 
-    <div class="detalle-acciones">
-      <span data-consultar-formato={nombre}>
-        <Boton variante="primario" tipo="button">Consultar por este formato</Boton>
-      </span>
-    </div>
   </div>
 </dialog>
 
@@ -369,15 +363,6 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     color: var(--color-gris);
   }
 
-  .detalle-acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--color-azul-tinte);
-  }
-
   @media (max-width: 859px) {
     .detalle {
       width: min(100vw - 1rem, 42rem);
@@ -418,12 +403,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       line-height: 1.5;
     }
 
-    .detalle-acciones {
-      margin-top: 1.5rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
     .detalle-cerrar {
       transition: none;
     }
