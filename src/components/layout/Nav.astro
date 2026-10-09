@@ -317,7 +317,7 @@ const raiz = normalizarBase(base);
 
   :global(html[data-theme='dark']) .tema-toggle::before {
     transform: translateX(18px);
-    background: #f1f5fb;
+    background: #ff747c;
   }
 
   :global(html[data-theme='dark']) .tema-icono--sol {
@@ -334,6 +334,22 @@ const raiz = normalizarBase(base);
 
   :global(html[data-theme='dark']) .nav-logo--blanco {
     display: inline-flex;
+  }
+
+  :global(html[data-theme='dark']) .nav-enlace[aria-current='true'] {
+    color: #ff747c;
+  }
+
+  :global(html[data-theme='dark']) .nav-enlace:hover {
+    color: #ff747c;
+  }
+
+  :global(html[data-theme='dark']) .nav-enlace[aria-current='true']::after {
+    background-color: #ff747c;
+  }
+
+  :global(html[data-theme='dark']) .tema-toggle::before {
+    background: #ff747c;
   }
 
   :global(html[data-theme='dark']) .nav.nav--con-fondo {
