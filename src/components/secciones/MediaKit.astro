@@ -277,7 +277,28 @@ const grupos = [
     }
 
     .panel-grupo {
-      padding: 20px;
+      padding: 18px 14px 20px;
+      overflow: hidden;
+    }
+
+    .panel-cabecera {
+      padding-inline: 2px;
+    }
+
+    .carrusel-formatos {
+      width: 100%;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 2px 0 12px;
+      scroll-padding-inline: 0;
+    }
+
+    :global(.carrusel-formatos > [data-formato]) {
+      flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      min-width: 100%;
+      scroll-snap-align: start;
     }
 
     .controles-carrusel {
