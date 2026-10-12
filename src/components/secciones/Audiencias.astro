@@ -8,9 +8,9 @@ const raiz = normalizarBase(import.meta.env.BASE_URL);
 const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
 const homeMobile = `${raiz}img/referencias/home-mobile-ref.webp`;
 const instore = [
-  `${raiz}img/instore/pantallas-verticales@2x.webp`,
-  `${raiz}img/instore/vidrieras-y-fachadas@2x.webp`,
-  `${raiz}img/instore/saliente-de-caja@2x.webp`,
+  { src: `${raiz}img/instore/pantallas-verticales@2x.webp`, clase: '' },
+  { src: `${raiz}img/instore/vidrieras-y-fachadas@2x.webp`, clase: '' },
+  { src: `${raiz}img/instore/saliente-de-caja-smartlife.webp`, clase: 'instore-smartlife' },
 ];
 ---
 
@@ -82,7 +82,7 @@ const instore = [
               <h3 class="mt-2 font-display text-xl text-tinta">La marca también vive en el punto de venta.</h3>
             </div>
             <div class="instore-fotos">
-              {instore.map((foto) => <img src={foto} alt="" loading="lazy" />)}
+              {instore.map((foto) => <img src={foto.src} class={foto.clase} alt="" loading="lazy" />)}
             </div>
           </div>
         </article>
@@ -369,6 +369,11 @@ const instore = [
     aspect-ratio: 1.2;
     object-fit: cover;
     border-radius: 8px;
+  }
+
+  .instore-fotos img.instore-smartlife {
+    object-fit: contain;
+    background: #18253d;
   }
 
   .cta-mediakit {
