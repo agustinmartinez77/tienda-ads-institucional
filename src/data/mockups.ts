@@ -251,11 +251,11 @@ export const MOCKUPS: Record<string, DatosMockup> = {
     pieza: 'ninguna',
   },
   'saliente-de-caja': {
-    archivo: 'img/instore/saliente-de-caja',
-    ancho: 480,
-    alto: 360,
+    archivo: 'img/instore/saliente-de-caja-smartlife',
+    ancho: 400,
+    alto: 300,
     alt: 'Sector de cajas de una sucursal de Tienda Inglesa con el cartel Smartlife destacado como ubicación del anuncio.',
-    zonas: [z(35.9, 18.3, 29.6, 45.2)],
+    zonas: [z(34.5, 17, 30, 39)],
     pieza: 'ninguna',
   },
   'carpa-de-bloqueo-de-cinta': {
