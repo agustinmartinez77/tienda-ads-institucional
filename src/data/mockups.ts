@@ -270,8 +270,8 @@ export const MOCKUPS: Record<string, DatosMockup> = {
     archivo: 'img/instore/tienda-radio',
     ancho: 520,
     alto: 464,
-    alt: 'Ilustración de una radio, el soporte del canal de audio in-store Tienda Radio, resaltada sobre el fondo.',
-    zonas: [z(3.1, 34.78, 77.52, 57.39)],
+    alt: 'Ilustración del canal de audio in-store Tienda Radio.',
+    zonas: [],
     pieza: 'ninguna',
   },
 };
