@@ -51,7 +51,7 @@ import MockupOnsite from './MockupOnsite.astro';
 import MockupInStore from './MockupInStore.astro';
 import MockupIlustracion from './MockupIlustracion.astro';
 import { CANAL_ETIQUETAS, FUNNEL_ETIQUETAS } from '../../lib/mediakit';
-import { MOCKUPS } from '../../data/mockups';
+import { MOCKUPS, MOCKUPS_WEB } from '../../data/mockups';
 import type { Formato } from '../../data/tipos';
 import type { DatosMockup, ZonaMockup } from '../../data/mockups';
 
@@ -81,33 +81,26 @@ const SIN_UBICACION_DE_AVISO = new Set(['plataforma-de-data']);
 const piePieza =
   id === 'tienda-radio'
     ? 'Canal de audio in-store de Tienda Inglesa.'
-    : SIN_UBICACION_DE_AVISO.has(id)
-      ? 'El resaltado señala el soporte.'
-      : 'El resaltado señala dónde aparece el aviso.';
+    : id === 'landing-pantalla-extendida'
+      ? 'En este formato, toda la página es el espacio publicitario.'
+      : SIN_UBICACION_DE_AVISO.has(id)
+        ? 'El resaltado señala el soporte.'
+        : 'El resaltado señala dónde aparece el aviso.';
 
 const zonasWebHome: Record<string, ZonaMockup[]> = {
   'banner-home-slider-full': [{ x: 0, y: 14.3, ancho: 100, alto: 55.5 }],
-  'banner-home-doble-full': [
-    { x: 2.4, y: 63, ancho: 46.2, alto: 24 },
-    { x: 51.4, y: 63, ancho: 46.2, alto: 24 },
-  ],
-  'banner-home-triple-full': [
-    { x: 1.8, y: 63, ancho: 30.7, alto: 23 },
-    { x: 34.65, y: 63, ancho: 30.7, alto: 23 },
-    { x: 67.5, y: 63, ancho: 30.7, alto: 23 },
-  ],
-  'banner-home-fijo-full': [{ x: 4, y: 69, ancho: 92, alto: 8.5 }],
-  'brand-shelf-home': [{ x: 4, y: 55, ancho: 92, alto: 34 }],
 };
+
+const datosMockupWeb = MOCKUPS_WEB[id];
 
 const tieneSelectorVersion =
   mockup.tipo === 'onsite' &&
   datosMockup &&
   Boolean(formato.medidaWeb && formato.medidaMobile) &&
-  Boolean(zonasWebHome[id]);
+  Boolean(datosMockupWeb || zonasWebHome[id]);
 
 const mockupWeb: DatosMockup | null = tieneSelectorVersion && datosMockup
-  ? {
+  ? datosMockupWeb ?? {
       archivo: 'img/referencias/home-web-ref',
       ancho: 840,
       alto: 416,
