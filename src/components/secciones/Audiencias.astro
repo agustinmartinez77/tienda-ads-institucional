@@ -3,6 +3,7 @@ import Revelar from '../motion/Revelar.astro';
 import Boton from '../ui/Boton.astro';
 import IconoComercial from '../ui/IconoComercial.astro';
 import { normalizarBase } from '../../lib/base';
+import { SALIENTE_SMARTLIFE_SRC } from '../../data/saliente-smartlife';
 
 const raiz = normalizarBase(import.meta.env.BASE_URL);
 const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
@@ -10,7 +11,7 @@ const homeMobile = `${raiz}img/referencias/home-mobile-ref.webp`;
 const instore = [
   { src: `${raiz}img/instore/pantallas-verticales@2x.webp`, clase: '' },
   { src: `${raiz}img/instore/vidrieras-y-fachadas@2x.webp`, clase: '' },
-  { src: `${raiz}img/instore/saliente-de-caja@2x.webp`, clase: 'instore-smartlife' },
+  { src: SALIENTE_SMARTLIFE_SRC, clase: 'instore-smartlife' },
 ];
 ---
 
