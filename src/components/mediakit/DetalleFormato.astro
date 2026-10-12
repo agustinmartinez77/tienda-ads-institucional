@@ -69,6 +69,7 @@ const resultados = formato.resultados ? [...formato.resultados] : [];
 
 const tituloId = `detalle-titulo-${id}`;
 const datosMockup = MOCKUPS[id];
+const esTiendaRadio = id === 'tienda-radio';
 
 // Fix ronda 1 (Task 11): la leyenda "El resaltado señala dónde aparece el
 // aviso" da por sentado que hay un AVISO que aparece en algún lado, pero
@@ -129,8 +130,8 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       <span class="visualmente-oculto">Cerrar el detalle de {nombre}</span>
     </button>
 
-    <div class="detalle-grilla">
-      <div class="detalle-info">
+    <div class:list={['detalle-grilla', esTiendaRadio && 'detalle-grilla--una-columna']}>
+      <div class:list={['detalle-info', esTiendaRadio && 'detalle-info--radio']}>
         <span class="detalle-chips">
           <Chip variante="canal">{CANAL_ETIQUETAS[canal]}</Chip>
           {funnel.map((etapa) => <Chip variante="funnel">{FUNNEL_ETIQUETAS[etapa]}</Chip>)}
@@ -142,33 +143,35 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
         <DetalleDatos formato={formato} resultados={resultados} />
       </div>
 
-      <div class="detalle-mockup">
-        {tieneSelectorVersion && mockupWeb && mockupMobile && (
-          <div class="selector-version-mockup" data-mockup-selector>
-            <button type="button" data-mockup-vista="web" aria-pressed="false">Versión web</button>
-            <button type="button" data-mockup-vista="mobile" aria-pressed="true">Versión mobile</button>
-          </div>
-        )}
+      {!esTiendaRadio && (
+        <div class="detalle-mockup">
+          {tieneSelectorVersion && mockupWeb && mockupMobile && (
+            <div class="selector-version-mockup" data-mockup-selector>
+              <button type="button" data-mockup-vista="web" aria-pressed="false">Versión web</button>
+              <button type="button" data-mockup-vista="mobile" aria-pressed="true">Versión mobile</button>
+            </div>
+          )}
 
-        <div class:list={['mockup-default', tieneSelectorVersion && 'mockup-default--con-selector']}>
-          {mockup.tipo === 'onsite' && datosMockup && <MockupOnsite datos={datosMockup} />}
-          {mockup.tipo === 'instore' && datosMockup && <MockupInStore datos={datosMockup} />}
-          {mockup.tipo === 'ilustracion' && <MockupIlustracion id={id} nombre={nombre} />}
+          <div class:list={['mockup-default', tieneSelectorVersion && 'mockup-default--con-selector']}>
+            {mockup.tipo === 'onsite' && datosMockup && <MockupOnsite datos={datosMockup} />}
+            {mockup.tipo === 'instore' && datosMockup && <MockupInStore datos={datosMockup} />}
+            {mockup.tipo === 'ilustracion' && <MockupIlustracion id={id} nombre={nombre} />}
+          </div>
+
+          {tieneSelectorVersion && mockupWeb && mockupMobile && (
+            <div class="mockup-versiones" data-mockup-versiones>
+              <div data-mockup-panel="web" hidden>
+                <MockupOnsite datos={mockupWeb} />
+              </div>
+              <div data-mockup-panel="mobile">
+                <MockupOnsite datos={mockupMobile} />
+              </div>
+            </div>
+          )}
+
+          <p class="detalle-pie-mockup font-cuerpo">{piePieza}</p>
         </div>
-
-        {tieneSelectorVersion && mockupWeb && mockupMobile && (
-          <div class="mockup-versiones" data-mockup-versiones>
-            <div data-mockup-panel="web" hidden>
-              <MockupOnsite datos={mockupWeb} />
-            </div>
-            <div data-mockup-panel="mobile">
-              <MockupOnsite datos={mockupMobile} />
-            </div>
-          </div>
-        )}
-
-        <p class="detalle-pie-mockup font-cuerpo">{piePieza}</p>
-      </div>
+      )}
     </div>
 
   </div>
@@ -262,6 +265,22 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       gap: 2.5rem;
       align-items: start;
     }
+
+    .detalle-grilla--una-columna {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .detalle-info--radio {
+    width: 100%;
+    max-width: none;
+  }
+
+  .detalle-info--radio .detalle-descripcion {
+    max-width: none;
+    text-align: justify;
+    text-wrap: pretty;
   }
 
   .detalle-chips {
