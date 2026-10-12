@@ -19,7 +19,7 @@ const palabras = TITULO.split(' ');
     <Patron animado opacidad={0.1} clase="text-white" />
     <Blobs cantidad={3} paleta="coral" />
 
-    <div class="relative mx-auto flex max-w-5xl flex-col gap-8 px-6 pb-20 pt-32 sm:px-8 sm:pt-40 lg:pt-48">
+    <div class="hero-contenido relative mx-auto flex max-w-5xl flex-col gap-8 px-6 sm:px-8">
       <Revelar retraso={0} desde="abajo" sinMovimiento>
         <h1 id="titulo-hero" class="hero-titulo font-display text-white">
           {
@@ -63,6 +63,13 @@ const palabras = TITULO.split(' ');
 </section>
 
 <style>
+  .hero-contenido {
+    min-height: clamp(500px, 64vh, 620px);
+    justify-content: center;
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
+  }
+
   .hero-titulo {
     max-width: 15ch;
     font-size: clamp(2.7rem, 5.4vw, 5.25rem);
@@ -93,8 +100,9 @@ const palabras = TITULO.split(' ');
   }
 
   @media (max-width: 640px) {
-    .hero-superior > div.relative {
-      padding-top: 5.5rem;
+    .hero-contenido {
+      min-height: auto;
+      padding-top: 5.25rem;
       padding-bottom: 4rem;
     }
 
