@@ -31,7 +31,6 @@ interface Props {
 const { datos } = Astro.props;
 const raiz = normalizarBase(import.meta.env.BASE_URL);
 const src1x = `${raiz}${datos.archivo}.webp`;
-const src2x = `${raiz}${datos.archivo}@2x.webp`;
 
 // Relación de aspecto de la foto, para acotar el alto de las verticales sin
 // medir nada en JS (ver el comentario de `.foto` en los estilos).
@@ -41,7 +40,6 @@ const relacion = datos.ancho / datos.alto;
 <div class="foto" style={`--relacion:${relacion.toFixed(4)}`}>
   <img
     src={src1x}
-    srcset={`${src1x} 1x, ${src2x} 2x`}
     width={datos.ancho}
     height={datos.alto}
     alt={datos.alt}
