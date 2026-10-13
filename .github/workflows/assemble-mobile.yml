@@ -1,0 +1,36 @@
+name: Assemble corrected mobile media
+on:
+  push:
+    branches:
+      - fix/mobile-mediakit-images
+    paths:
+      - '.tmp/mobile/READY'
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/mobile-mediakit-images
+      - name: Assemble corrected images
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/img/onsite
+          for name in banner-home-slider-full banner-home-doble-full
+          do
+            cat .tmp/mobile/${name}.part.* | base64 -d > public/img/onsite/${name}.webp
+          done
+          file public/img/onsite/banner-home-slider-full.webp
+          file public/img/onsite/banner-home-doble-full.webp
+      - name: Commit corrected images
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/img/onsite/banner-home-slider-full.webp public/img/onsite/banner-home-doble-full.webp
+          git commit -m "chore: assemble corrected mobile media" || exit 0
+          git push origin HEAD:fix/mobile-mediakit-images
