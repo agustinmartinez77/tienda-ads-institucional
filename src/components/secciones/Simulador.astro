@@ -130,6 +130,7 @@ const simulables = ordenSimulador
       <Revelar retraso={100} desde="abajo">
         <p class="max-w-2xl text-base leading-8 text-gris lg:justify-self-end">
           Cuando un formato requiere versión web y mobile, podés cargar y validar ambas por separado.
+          Si el espacio admite varios banners, podés subirlos todos y definir el orden antes de enviarlos.
           Las piezas se procesan únicamente en tu navegador y no se guardan en ningún servidor.
         </p>
       </Revelar>
@@ -170,11 +171,14 @@ const simulables = ordenSimulador
                   accept="image/png,image/jpeg,image/webp"
                   data-sim-archivo={clave}
                   class="visualmente-oculto"
+                  multiple
                 />
                 <span class="subida-icono" aria-hidden="true">↑</span>
                 <strong data-sim-drop-titulo={clave}>Subir creatividad</strong>
                 <span data-sim-drop-ayuda={clave}>PNG, JPG o WebP · máximo recomendado 300 KB</span>
               </label>
+
+              <div class="lista-creatividades" data-sim-lista={clave} aria-live="polite"></div>
 
               <div class="validaciones" aria-live="polite">
                 <div class="validacion" data-sim-validacion={clave} data-regla="tipo" data-estado="neutral">
@@ -189,7 +193,7 @@ const simulables = ordenSimulador
               </div>
 
               <button type="button" class="limpiar-sim" data-sim-limpiar={clave} disabled>
-                Quitar creatividad
+                Quitar creatividades
               </button>
             </section>
           ))}
@@ -420,6 +424,95 @@ const simulables = ordenSimulador
     font-size: .68rem;
     line-height: 1.4;
     color: var(--color-gris);
+  }
+
+  .lista-creatividades {
+    display: grid;
+    gap: 7px;
+    margin-top: 10px;
+  }
+
+  .lista-creatividades:empty {
+    display: none;
+  }
+
+  :global(.creatividad-item) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 10px;
+    background: var(--superficie, #fff);
+    padding: 7px 8px;
+  }
+
+  :global(.creatividad-posicion) {
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--color-azul-tinte);
+    color: var(--color-azul);
+    font-size: .68rem;
+    font-weight: 800;
+  }
+
+  :global(.creatividad-info) {
+    min-width: 0;
+  }
+
+  :global(.creatividad-info strong),
+  :global(.creatividad-info span) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.creatividad-info strong) {
+    color: var(--color-tinta);
+    font-size: .72rem;
+  }
+
+  :global(.creatividad-info span) {
+    margin-top: 2px;
+    color: var(--color-gris);
+    font-size: .64rem;
+  }
+
+  :global(.creatividad-acciones) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  :global(.creatividad-acciones button) {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--borde-suave, #dce5f4);
+    border-radius: 999px;
+    background: var(--superficie-alt, #fbfcff);
+    color: var(--color-azul);
+    font: inherit;
+    font-size: .7rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  :global(.creatividad-acciones button:hover:not(:disabled)) {
+    border-color: var(--color-azul);
+    background: var(--color-azul);
+    color: #fff;
+  }
+
+  :global(.creatividad-acciones button:disabled) {
+    opacity: .3;
+    cursor: default;
   }
 
   .validaciones {
