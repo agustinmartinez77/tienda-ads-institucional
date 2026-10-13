@@ -4,7 +4,7 @@ on:
     branches:
       - fix/mobile-mediakit-images
     paths:
-      - '.tmp/mobile/READY'
+      - '.tmp/mobile/READY2'
 permissions:
   contents: write
 
@@ -20,12 +20,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public/img/onsite
-          for name in banner-home-slider-full banner-home-doble-full
-          do
-            cat .tmp/mobile/${name}.part.* | base64 -d > public/img/onsite/${name}.webp
-          done
+
+          cat             .tmp/mobile/banner-home-slider-full.part.00a             .tmp/mobile/banner-home-slider-full.part.00b             .tmp/mobile/banner-home-slider-full.part.01             .tmp/mobile/banner-home-slider-full.part.02             .tmp/mobile/banner-home-slider-full.part.03             | base64 -d > public/img/onsite/banner-home-slider-full.webp
+
+          cat             .tmp/mobile/banner-home-doble-full.part.00             .tmp/mobile/banner-home-doble-full.part.01             .tmp/mobile/banner-home-doble-full.part.02a             .tmp/mobile/banner-home-doble-full.part.02b             .tmp/mobile/banner-home-doble-full.part.03             | base64 -d > public/img/onsite/banner-home-doble-full.webp
+
           file public/img/onsite/banner-home-slider-full.webp
           file public/img/onsite/banner-home-doble-full.webp
+          test "$(stat -c%s public/img/onsite/banner-home-slider-full.webp)" -eq 52780
+          test "$(stat -c%s public/img/onsite/banner-home-doble-full.webp)" -eq 48456
+
       - name: Commit corrected images
         shell: bash
         run: |
