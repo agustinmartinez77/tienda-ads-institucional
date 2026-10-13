@@ -3,8 +3,12 @@ import Revelar from '../motion/Revelar.astro';
 import TarjetaFormato from '../mediakit/TarjetaFormato.astro';
 import { formatos } from '../../data/formatos';
 
-const digitales = formatos.filter((formato) => formato.canal !== 'instore');
-const sucursales = formatos.filter((formato) => formato.canal === 'instore');
+// Temporalmente fuera de comercialización: mantenemos el formato en la fuente de datos
+// por si vuelve más adelante, pero no mostramos su card en el Media Kit.
+const formatosComercializables = formatos.filter((formato) => formato.id !== 'plataforma-de-data');
+
+const digitales = formatosComercializables.filter((formato) => formato.canal !== 'instore');
+const sucursales = formatosComercializables.filter((formato) => formato.canal === 'instore');
 
 const grupos = [
   {
@@ -222,22 +226,35 @@ const grupos = [
     width: 44px;
     height: 44px;
     border-radius: 999px;
-    border: 1px solid var(--borde-suave, #b9c9df);
-    background: var(--superficie, #fff);
-    color: var(--color-azul);
+    border: 1px solid var(--color-azul);
+    background: var(--color-azul);
+    color: #fff;
     font-size: 1.25rem;
     line-height: 1;
     cursor: pointer;
+    box-shadow: 0 8px 18px rgba(0, 79, 179, 0.2);
     transition:
       background-color 0.2s ease-out,
-      color 0.2s ease-out,
-      border-color 0.2s ease-out;
+      border-color 0.2s ease-out,
+      transform 0.2s ease-out,
+      box-shadow 0.2s ease-out;
   }
 
   .flecha-carrusel:hover {
-    border-color: var(--color-azul);
-    background: var(--color-azul);
+    border-color: #003b9c;
+    background: #003b9c;
     color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(0, 59, 156, 0.28);
+  }
+
+  .flecha-carrusel:focus-visible {
+    outline: 2px solid var(--color-azul);
+    outline-offset: 3px;
+  }
+
+  .flecha-carrusel:active {
+    transform: translateY(0);
   }
 
   .carrusel-formatos {
