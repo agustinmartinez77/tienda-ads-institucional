@@ -1,154 +1,116 @@
 ---
 import Revelar from '../motion/Revelar.astro';
 import { formatos } from '../../data/formatos';
-import { MOCKUPS } from '../../data/mockups';
+import { MOCKUPS, MOCKUPS_WEB } from '../../data/mockups';
 import { normalizarBase } from '../../lib/base';
 
 const raiz = normalizarBase(import.meta.env.BASE_URL);
 const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
-const homeMobile = `${raiz}img/referencias/home-mobile-ref.webp`;
 
-const zonasWebHome: Record<string, { x: number; y: number; ancho: number; alto: number }[]> = {
-  'banner-home-slider-full': [{ x: 0, y: 14.3, ancho: 100, alto: 55.5 }],
-  'banner-home-doble-full': [
-    { x: 2.4, y: 63, ancho: 46.2, alto: 24 },
-    { x: 51.4, y: 63, ancho: 46.2, alto: 24 },
-  ],
-  'banner-home-triple-full': [
-    { x: 1.8, y: 63, ancho: 30.7, alto: 23 },
-    { x: 34.65, y: 63, ancho: 30.7, alto: 23 },
-    { x: 67.5, y: 63, ancho: 30.7, alto: 23 },
-  ],
-  'banner-home-fijo-full': [{ x: 4, y: 69, ancho: 92, alto: 8.5 }],
-};
+type ZonaSim = { x: number; y: number; ancho: number; alto: number };
 
-const zonasMobileFallback: Record<string, { x: number; y: number; ancho: number; alto: number }[]> = {
-  'banner-home-slider-full': [{ x: 0, y: 21, ancho: 100, alto: 23 }],
-  'banner-home-doble-full': [
-    { x: 2.5, y: 18, ancho: 46, alto: 25 },
-    { x: 51.5, y: 18, ancho: 46, alto: 25 },
-  ],
-  'banner-home-triple-full': [
-    { x: 2, y: 18, ancho: 30, alto: 18 },
-    { x: 35, y: 18, ancho: 30, alto: 18 },
-    { x: 68, y: 18, ancho: 30, alto: 18 },
-  ],
-  'banner-home-fijo-full': [{ x: 2, y: 31, ancho: 96, alto: 10 }],
-};
-
-const formatosHomeConReferencia = new Set([
+const ordenSimulador = [
   'banner-home-slider-full',
   'banner-home-doble-full',
   'banner-home-triple-full',
   'banner-home-fijo-full',
-]);
+  'brand-shelf-home',
+  'banner-categoria-exposicion-media',
+  'check-out',
+] as const;
 
-const simulables = formatos
-  .filter((formato) => {
-    const mockup = MOCKUPS[formato.id];
-    return (
-      formato.canal === 'onsite' &&
-      mockup &&
-      mockup.pieza !== 'ninguna' &&
-      Boolean(formato.medidaWeb || formato.medidaMobile)
-    );
-  })
-  .map((formato) => {
-    const mockup = MOCKUPS[formato.id];
-    const archivoNativo = `${raiz}${mockup.archivo}.webp`;
-    const tieneWeb = Boolean(formato.medidaWeb);
-    const tieneMobile = Boolean(formato.medidaMobile);
+const nombreSimulador: Partial<Record<(typeof ordenSimulador)[number], string>> = {
+  'banner-categoria-exposicion-media': 'Categoría - búsquedas',
+};
+
+const ubicacionSimulador: Partial<Record<(typeof ordenSimulador)[number], string>> = {
+  'banner-categoria-exposicion-media': 'Página de categoría y resultados de búsqueda',
+};
+
+const zonasEspeciales: Partial<
+  Record<(typeof ordenSimulador)[number], { web?: ZonaSim[]; mobile?: ZonaSim[] }>
+> = {
+  // En Brand Shelf se carga únicamente la pieza de banner. El carrusel de productos
+  // queda visible como contexto porque forma parte del formato comercial.
+  'brand-shelf-home': {
+    web: [{ x: 8.16, y: 15.96, ancho: 81.22, alto: 22.5 }],
+    mobile: [{ x: 2.59, y: 18.57, ancho: 94.5, alto: 18 }],
+  },
+};
+
+const notaEspecial: Partial<Record<(typeof ordenSimulador)[number], string>> = {
+  'brand-shelf-home':
+    'Subí el banner del Brand Shelf. El carrusel de productos se mantiene como referencia del formato.',
+  'banner-categoria-exposicion-media':
+    'La misma creatividad aplica para Categoría y Búsquedas.',
+};
+
+const archivoDe = (mockup: { archivo: string }) => `${raiz}${mockup.archivo}.webp`;
+
+const simulables = ordenSimulador
+  .map((id) => {
+    const formato = formatos.find((item) => item.id === id);
+    const mockupMobile = MOCKUPS[id];
+    if (!formato || !mockupMobile) return null;
+
+    const mockupWeb = MOCKUPS_WEB[id];
 
     let web = null;
     let mobile = null;
 
-    if (tieneWeb && tieneMobile) {
-      web = {
-        clave: 'web',
-        etiqueta: 'Web',
-        medida: formato.medidaWeb,
-        nota: 'Pieza web',
-        forma: 'notebook',
-        archivo: formatosHomeConReferencia.has(formato.id)
-          ? homeWeb
-          : (mockup.forma === 'notebook' ? archivoNativo : homeWeb),
-        zonas: formatosHomeConReferencia.has(formato.id)
-          ? (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }])
-          : (mockup.forma === 'notebook'
-              ? mockup.zonas
-              : (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }])),
-        pieza: mockup.pieza,
-      };
+    if (formato.medidaWeb) {
+      if (id === 'banner-home-slider-full') {
+        web = {
+          clave: 'web',
+          etiqueta: 'Web',
+          medida: formato.medidaWeb,
+          nota: 'Pieza web',
+          forma: 'notebook',
+          archivo: homeWeb,
+          zonas: [{ x: 0, y: 14.3, ancho: 100, alto: 55.5 }],
+          pieza: 'banner',
+        };
+      } else {
+        const fuenteWeb = mockupWeb ?? (mockupMobile.forma === 'notebook' ? mockupMobile : null);
+        if (fuenteWeb) {
+          web = {
+            clave: 'web',
+            etiqueta: 'Web',
+            medida: formato.medidaWeb,
+            nota: notaEspecial[id] ?? 'Pieza web',
+            forma: 'notebook',
+            archivo: archivoDe(fuenteWeb),
+            zonas: zonasEspeciales[id]?.web ?? fuenteWeb.zonas,
+            pieza: 'banner',
+          };
+        }
+      }
+    }
 
-      mobile = {
-        clave: 'mobile',
-        etiqueta: 'Mobile',
-        medida: formato.medidaMobile,
-        nota: 'Pieza mobile',
-        forma: 'celular',
-        archivo: formatosHomeConReferencia.has(formato.id)
-          ? homeMobile
-          : (mockup.forma === 'celular' ? archivoNativo : homeMobile),
-        zonas: formatosHomeConReferencia.has(formato.id)
-          ? (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])
-          : (mockup.forma === 'celular'
-              ? mockup.zonas
-              : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])),
-        pieza: mockup.pieza,
-      };
-    } else if (tieneMobile) {
-      mobile = {
-        clave: 'mobile',
-        etiqueta: 'Mobile',
-        medida: formato.medidaMobile,
-        nota: 'Pieza mobile',
-        forma: 'celular',
-        archivo: formatosHomeConReferencia.has(formato.id)
-          ? homeMobile
-          : (mockup.forma === 'celular' ? archivoNativo : homeMobile),
-        zonas: formatosHomeConReferencia.has(formato.id)
-          ? (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])
-          : (mockup.forma === 'celular'
-              ? mockup.zonas
-              : (zonasMobileFallback[formato.id] ?? [{ x: 2, y: 20, ancho: 96, alto: 18 }])),
-        pieza: mockup.pieza,
-      };
-    } else if (tieneWeb && mockup.forma === 'celular') {
-      // Hay formatos cuya ficha trae una única medida sin indicar plataforma
-      // pero cuyo mockup del Media Kit es mobile (ej. Check Out). Para no
-      // contradecir la visual, el simulador la trata como medida única mobile.
-      mobile = {
-        clave: 'mobile',
-        etiqueta: 'Mobile',
-        medida: formato.medidaWeb,
-        nota: 'Medida única indicada en el Media Kit',
-        forma: 'celular',
-        archivo: archivoNativo,
-        zonas: mockup.zonas,
-        pieza: mockup.pieza,
-      };
-    } else if (tieneWeb) {
-      web = {
-        clave: 'web',
-        etiqueta: 'Web',
-        medida: formato.medidaWeb,
-        nota: 'Pieza web',
-        forma: 'notebook',
-        archivo: mockup.forma === 'notebook' ? archivoNativo : homeWeb,
-        zonas: mockup.forma === 'notebook'
-          ? mockup.zonas
-          : (zonasWebHome[formato.id] ?? [{ x: 4, y: 18, ancho: 92, alto: 18 }]),
-        pieza: mockup.pieza,
-      };
+    if (formato.medidaMobile) {
+      const fuenteMobile = mockupMobile.forma === 'celular' ? mockupMobile : null;
+      if (fuenteMobile) {
+        mobile = {
+          clave: 'mobile',
+          etiqueta: 'Mobile',
+          medida: formato.medidaMobile,
+          nota: notaEspecial[id] ?? 'Pieza mobile',
+          forma: 'celular',
+          archivo: archivoDe(fuenteMobile),
+          zonas: zonasEspeciales[id]?.mobile ?? fuenteMobile.zonas,
+          pieza: 'banner',
+        };
+      }
     }
 
     return {
-      id: formato.id,
-      nombre: formato.nombre,
-      ubicacion: formato.ubicacion,
+      id,
+      nombre: nombreSimulador[id] ?? formato.nombre,
+      ubicacion: ubicacionSimulador[id] ?? formato.ubicacion,
       vistas: { web, mobile },
     };
-  });
+  })
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
 ---
 
 <section id="simulador" aria-labelledby="titulo-simulador" class="bg-white px-6 py-20 sm:px-8 lg:py-28">
