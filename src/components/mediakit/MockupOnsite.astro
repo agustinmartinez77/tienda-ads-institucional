@@ -34,7 +34,7 @@ interface Props {
 
 const { datos } = Astro.props;
 const raiz = normalizarBase(import.meta.env.BASE_URL);
-const src1x = `${raiz}${datos.archivo}.webp`;
+const src1x = `${raiz}${datos.archivo}.${datos.extension ?? 'webp'}`;
 const forma = datos.forma ?? 'celular';
 ---
 

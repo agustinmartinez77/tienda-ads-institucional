@@ -24,7 +24,9 @@
 // copiar de nuevo los porcentajes acá: son la única cosa duplicada entre los
 // dos lados, y está duplicada porque el sitio no puede leer un .py en build.
 //
-// `ancho`/`alto` son las dimensiones exactas del WebP 1x. Van al `<img>`
+// Las ocho capturas mobile se sirven como JPG/PNG originales, sin recorte,
+// reducción ni recompresión. `extension` distingue esos archivos de los WebP.
+// `ancho`/`alto` son las dimensiones exactas del archivo. Van al `<img>`
 // como atributos para que el navegador reserve el espacio antes de bajar la
 // imagen (los 27 mockups viven dentro de `<dialog>` cerrados y se bajan
 // recién al abrirlos: sin dimensiones explícitas eso sería un salto de
@@ -55,6 +57,8 @@ export type PiezaMockup = 'banner' | 'circulo' | 'ninguna';
 export interface DatosMockup {
   /** Ruta bajo `public/`, sin extensión ni sufijo de densidad. */
   archivo: string;
+  /** Las capturas originales conservan su formato; el resto usa WebP. */
+  extension?: 'jpg' | 'png' | 'webp';
   ancho: number;
   alto: number;
   alt: string;
@@ -69,8 +73,9 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   // ── Onsite / eCommerce ────────────────────────────────────────────────
   'banner-home-slider-full': {
     archivo: 'img/onsite/banner-home-slider-full',
-    ancho: 180,
-    alto: 389,
+    extension: 'jpg',
+    ancho: 710,
+    alto: 1536,
     forma: 'celular',
     alt: 'Home móvil de Tienda Inglesa con el banner principal del Home señalado.',
     zonas: [z(2.5, 43.2, 95, 18)],
@@ -78,8 +83,9 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   },
   'banner-home-doble-full': {
     archivo: 'img/onsite/banner-home-doble-full',
-    ancho: 180,
-    alto: 389,
+    extension: 'jpg',
+    ancho: 710,
+    alto: 1536,
     forma: 'celular',
     alt: 'Home móvil de Tienda Inglesa con los dos banners superiores: Ofertas tuyas y Nappo.',
     zonas: [z(2.5, 23, 45.5, 27.1), z(52, 23, 45.5, 27.1)],
@@ -87,8 +93,9 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   },
   'banner-home-triple-full': {
     archivo: 'img/onsite/banner-home-triple-full',
-    ancho: 180,
-    alto: 389,
+    extension: 'jpg',
+    ancho: 710,
+    alto: 1536,
     forma: 'celular',
     alt: 'Home móvil de Tienda Inglesa con los tres banners superiores de categoría señalados.',
     zonas: [z(2.5, 13, 28.5, 16.7), z(35.7, 13, 28.5, 16.7), z(69, 13, 28.5, 16.7)],
@@ -96,8 +103,9 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   },
   'banner-home-fijo-full': {
     archivo: 'img/onsite/banner-home-fijo-full',
-    ancho: 180,
-    alto: 389,
+    extension: 'jpg',
+    ancho: 710,
+    alto: 1536,
     forma: 'celular',
     alt: 'Home móvil de Tienda Inglesa con el banner fijo de Temporada de Limpieza señalado.',
     zonas: [z(2.5, 61.8, 95, 18)],
@@ -105,8 +113,9 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   },
   'category-brand-home': {
     archivo: 'img/onsite/category-brand-home',
-    ancho: 180,
-    alto: 389,
+    extension: 'jpg',
+    ancho: 710,
+    alto: 1536,
     forma: 'celular',
     alt: 'Home móvil de Tienda Inglesa con un acceso de categoría señalado.',
     zonas: [z(49.5, 34.7, 17, 7.8)],
@@ -114,8 +123,9 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   },
   'brand-shelf-home': {
     archivo: 'img/onsite/brand-shelf-home',
-    ancho: 180,
-    alto: 389,
+    extension: 'jpg',
+    ancho: 710,
+    alto: 1536,
     forma: 'celular',
     alt: 'Home móvil de Tienda Inglesa con el Brand Shelf de Dolce Gusto señalado como un único bloque.',
     zonas: [z(2.5, 22.8, 95, 59.5)],
@@ -141,33 +151,21 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   },
   'first-position': {
     archivo: 'img/onsite/first-position',
-    ancho: 180,
-    alto: 390,
+    extension: 'png',
+    ancho: 946,
+    alto: 2048,
     forma: 'celular',
     alt: 'Listado móvil de Tienda Inglesa con las primeras posiciones patrocinadas señaladas.',
     zonas: [z(0.8, 24.3, 48.6, 33), z(50.6, 24.3, 48.6, 33)],
     pieza: 'ninguna',
   },
-  // `search` comparte `archivo` con `first-position`: son el mismo recorte
-  // pixel a pixel (mismo `src`, mismo `corte`, sin nada tapado en ninguno de
-  // los dos) — antes se exportaba dos veces el mismo bitmap byte a byte.
-  // Fix ronda 1 de la revisión de Task 11: un solo archivo, dos registros
-  // con `zonas` distintas.
-  //
-  // El `alt` describe lo que la imagen REALMENTE muestra: el listado de
-  // Aguas Tienda Inglesa (página 29 del deck, "Banner Categoría"), no una
-  // página de resultados de búsqueda. La captura de Search que trae el deck
-  // (página 31) es una búsqueda de "dolce gusto" con un banner de Nescafé
-  // arriba y una fila entera de cápsulas Dolce Gusto abajo; se descartó por
-  // marca de tercero (tapar solo el banner dejaba igual cinco productos
-  // Nestlé visibles) y se sustituyó por este listado, que es producto
-  // propio del retailer. La sustitución fue correcta; lo que estaba mal
-  // antes era el `alt`, que seguía describiendo la captura descartada. Ver
-  // el README.
+  // Search reutiliza exactamente el PNG original de First Position.
+  // Solo cambia el resaltado: ambas vistas muestran el listado de Copetín.
   search: {
     archivo: 'img/onsite/first-position',
-    ancho: 180,
-    alto: 390,
+    extension: 'png',
+    ancho: 946,
+    alto: 2048,
     forma: 'celular',
     alt: 'Listado móvil de Tienda Inglesa usado como referencia para posiciones patrocinadas en categoría y búsqueda.',
     zonas: [z(0.8, 24.3, 48.6, 33)],
@@ -199,8 +197,9 @@ export const MOCKUPS: Record<string, DatosMockup> = {
   },
   'check-out': {
     archivo: 'img/onsite/check-out',
-    ancho: 180,
-    alto: 390,
+    extension: 'png',
+    ancho: 946,
+    alto: 2048,
     forma: 'celular',
     alt: 'Checkout móvil de Tienda Inglesa con el banner promocional del carrito señalado.',
     zonas: [z(30.5, 15, 66.5, 14.7)],
