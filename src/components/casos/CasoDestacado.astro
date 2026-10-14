@@ -1,169 +1,158 @@
 ---
-/**
- * Caso principal: Avanti — campaña "Doble Bolsa". Tratamiento completo
- * (Steps 1 a 4 del brief de la Task 12): cabecera, impacto en negocio con el
- * giro del acumulado, desglose por formato y evidencia visual. Es el único
- * caso con este peso — `CasoIlustrativo.astro` es deliberadamente más chico
- * y sin gráficas grandes, para que la diferencia se note a simple vista.
- *
- * Recibe el caso ya resuelto por props (no importa `casos.ts` acá adentro):
- * mismo patrón que `TarjetaFormato.astro` con `formatos.ts` — el padre
- * (`Resultados.astro`) es el único punto que lee el array de datos.
- *
- * El caso abre por el RESULTADO, no por la entrega. Las metricas de medio
- * (impresiones/clicks/CTR) bajan a una fila secundaria bajo "Como se logro":
- * quien compra medios busca primero cuanto vendio la categoria. Los
- * porcentajes de impacto salen de `caso.impacto` (dato estructurado en
- * casos.ts); antes se extraian del parrafo con un regex sobre el texto, que
- * se rompia con cualquier cambio de redaccion.
- *
- * Jerarquía: `<h3>` de este caso (hijo del `<h2>` de `Resultados.astro`) y
- * tres `<h4>` hermanos — Cómo se logró (dentro de este archivo),
- * Desglose por formato (`DesgloseAvanti.astro`) y Evidencia visual
- * (`EvidenciaAvanti.astro`) — sin saltos de nivel. El `<h4>Impacto en
- * negocio</h4>` que había antes desapareció: el titular de `caso.impacto`
- * ocupa ese rol.
- */
-import Revelar from '../motion/Revelar.astro';
-import Cifra from '../ui/Cifra.astro';
-import LineaGiroYTD from '../charts/LineaGiroYTD.astro';
 import DesgloseAvanti from './DesgloseAvanti.astro';
 import EvidenciaAvanti from './EvidenciaAvanti.astro';
 import type { Caso } from '../../data/tipos';
 import { giroAvantiYtd } from '../../data/casos';
 
-interface Props {
-  caso: Caso;
-}
-
+interface Props { caso: Caso; }
 const { caso } = Astro.props;
+const impacto = caso.impacto;
+const entero = new Intl.NumberFormat('es-UY');
+const decimal = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const comparaciones = impacto ? [
+  { dato: impacto.vsMesAnterior, etiqueta: 'vs. mes anterior', base: 'Mes anterior', principal: true },
+  { dato: impacto.vsAnioAnterior, etiqueta: 'vs. mismo período del año pasado', base: 'Mismo período del año pasado', principal: false },
+] : [];
+const porcentaje = (valor: number) => `${valor > 0 ? '+' : '−'}${entero.format(Math.abs(valor))}%`;
 ---
 
-<article aria-labelledby="titulo-caso-avanti">
-  <Revelar retraso={0} desde="abajo">
-    <h3 id="titulo-caso-avanti" class="font-display text-3xl text-tinta">
-      {caso.marca} — {caso.campana}
-    </h3>
-  </Revelar>
-
-  <Revelar retraso={80} desde="abajo">
-    <dl class="detalles-caso mt-4">
-      <div><dt>Categoría</dt><dd>{caso.categoria}</dd></div>
-      <div><dt>Período</dt><dd>{caso.periodo}</dd></div>
-      <div><dt>Objetivo</dt><dd>{caso.objetivo}</dd></div>
-    </dl>
-  </Revelar>
-
-  {
-    caso.impacto && (
-      <div class="impacto-grid mt-12 grid gap-10">
-        <div>
-          <Revelar retraso={0} desde="abajo">
-            <p class="impacto-titular font-display text-tinta">{caso.impacto.titular}</p>
-          </Revelar>
-
-          <div class="mt-8 flex flex-wrap gap-x-10 gap-y-6">
-            <Revelar retraso={0} desde="abajo">
-              <Cifra
-                valor={caso.impacto.vsMesAnterior.porcentaje}
-                prefijo={caso.impacto.vsMesAnterior.aproximado ? 'casi +' : '+'}
-                sufijo="%"
-                etiqueta="Ventas de la categoría vs. mes anterior"
-              />
-            </Revelar>
-            <Revelar retraso={80} desde="abajo">
-              <Cifra
-                valor={caso.impacto.vsAnioAnterior.porcentaje}
-                prefijo={caso.impacto.vsAnioAnterior.aproximado ? 'casi +' : '+'}
-                sufijo="%"
-                etiqueta="Ventas de la categoría vs. mismo período del año pasado"
-              />
-            </Revelar>
-          </div>
-
-          <Revelar retraso={160} desde="abajo">
-            <p class="mt-8 max-w-prose font-cuerpo text-base text-gris">{caso.resumen}</p>
-          </Revelar>
-        </div>
-
-        <div>
-          <p class="font-cuerpo text-sm text-gris">Giro del acumulado del año, Avanti en Ravioles</p>
-          <div class="mt-3">
-            <LineaGiroYTD desde={giroAvantiYtd.desde} hasta={giroAvantiYtd.hasta} />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  <div class="mt-16">
-    <h4 class="font-display text-xl text-tinta">Cómo se logró</h4>
-    <div class="mt-6 flex flex-wrap gap-x-10 gap-y-6">
-      <Revelar retraso={0} desde="abajo">
-        <Cifra valor={caso.impresiones} etiqueta="Impresiones" />
-      </Revelar>
-      <Revelar retraso={80} desde="abajo">
-        <Cifra valor={caso.clicks} etiqueta="Clicks" />
-      </Revelar>
-      <Revelar retraso={160} desde="abajo">
-        <Cifra valor={caso.ctr} sufijo="%" decimales={1} etiqueta="CTR" />
-      </Revelar>
+<article class="caso-avanti" aria-labelledby="titulo-caso-avanti">
+  <header class="caso-cabecera">
+    <div>
+      <p class="caso-etiqueta">Caso de éxito</p>
+      <h3 id="titulo-caso-avanti">{caso.marca}</h3>
     </div>
+    <div class="caso-contexto">
+      <p class="caso-campana">{caso.campana}</p>
+      <p>{caso.periodo} · {caso.categoria}</p>
+    </div>
+  </header>
+
+  {impacto && (
+    <>
+      <p class="caso-titular">{impacto.titular}</p>
+      <div class="impacto-tarjetas">
+        {comparaciones.map(({ dato, etiqueta, base, principal }) => (
+          <section class:list={['impacto-tarjeta', principal && 'impacto-tarjeta--principal']} aria-label={`Facturación de la categoría ${caso.categoria}: ${dato.aproximado ? 'casi ' : ''}+${dato.porcentaje}% ${etiqueta}`}>
+            <p class="impacto-ambito">Facturación de la categoría</p>
+            <p class="impacto-calificador">{dato.aproximado ? 'Casi' : 'Crecimiento'}</p>
+            <p class="impacto-numero">+{entero.format(dato.porcentaje)}<span>%</span></p>
+            <h4 class="impacto-comparador">{etiqueta}</h4>
+            <div class="comparacion" aria-hidden="true">
+              <div class="comparacion-fila">
+                <span>{base}</span>
+                <i class="comparacion-barra comparacion-barra--base" style={`width:${100 / (100 + dato.porcentaje) * 100}%`} />
+              </div>
+              <div class="comparacion-fila">
+                <span>Junio</span>
+                <i class="comparacion-barra comparacion-barra--junio" />
+              </div>
+            </div>
+          </section>
+        ))}
+        <section class="impacto-tarjeta impacto-tarjeta--giro" aria-labelledby="titulo-giro-avanti">
+          <p class="impacto-ambito">Avanti en {caso.categoria}</p>
+          <h4 id="titulo-giro-avanti" class="giro-titulo">De negativo<br />a positivo.</h4>
+          <div class="giro-valores">
+            <div><span class="giro-antes">{porcentaje(giroAvantiYtd.desde)}</span><span class="giro-etiqueta">Antes de junio</span></div>
+            <svg class="giro-flecha" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 22L23 5M9 5h15v15" /></svg>
+            <div><span class="giro-despues">{porcentaje(giroAvantiYtd.hasta)}</span><span class="giro-etiqueta">Al cierre de junio</span></div>
+          </div>
+          <p class="giro-aclaracion">Variación del acumulado del año.</p>
+        </section>
+      </div>
+    </>
+  )}
+
+  <div class="campana-cifras" aria-label="Métricas de la campaña">
+    <p>La campaña en cifras</p>
+    <dl>
+      <div><dt>Impresiones</dt><dd>{entero.format(caso.impresiones)}</dd></div>
+      <div><dt>Clicks</dt><dd>{entero.format(caso.clicks)}</dd></div>
+      <div><dt>CTR</dt><dd>{decimal.format(caso.ctr)}%</dd></div>
+    </dl>
   </div>
 
-  <div class="mt-16">
-    <DesgloseAvanti
-      desglose={caso.desglose}
-      totalImpresiones={caso.impresiones}
-      totalClicks={caso.clicks}
-      totalCtr={caso.ctr}
-    />
-  </div>
-
-  <div class="mt-16">
-    <EvidenciaAvanti />
-  </div>
+  <details class="caso-detalle">
+    <summary>Ver formatos y piezas de la campaña <span aria-hidden="true">+</span></summary>
+    <div class="caso-detalle-contenido">
+      <p class="caso-resumen">{caso.resumen}</p>
+      <DesgloseAvanti desglose={caso.desglose} totalImpresiones={caso.impresiones} totalClicks={caso.clicks} totalCtr={caso.ctr} />
+      <div class="caso-evidencia"><EvidenciaAvanti /></div>
+    </div>
+  </details>
 </article>
 
 <style>
-  .detalles-caso {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem 1.5rem;
+  .caso-avanti { color: var(--color-tinta); }
+  .caso-cabecera { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+  .caso-etiqueta { color:var(--color-gris); font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; }
+  .caso-cabecera h3 { margin-top:0.3rem; font-family:var(--font-display); font-weight:800; font-size:clamp(2rem,4vw,3rem); line-height:1; letter-spacing:-0.04em; }
+  .caso-contexto { text-align:right; color:var(--color-gris); font-size:0.8rem; line-height:1.7; }
+  .caso-contexto .caso-campana { color:var(--color-tinta); font-weight:700; font-size:1rem; }
+  .caso-titular { margin-top:1.8rem; max-width:48rem; font-family:var(--font-display); font-weight:700; font-size:clamp(1.3rem,2.6vw,2rem); line-height:1.2; text-wrap:balance; }
+  .impacto-tarjetas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin-top:1.75rem; }
+  .impacto-tarjeta { min-width:0; padding:1.5rem; border:1px solid var(--borde-suave,#dce5f4); border-radius:1.2rem; background:var(--superficie,#fff); }
+  .impacto-tarjeta--principal { color:white; background:#0047BA; border-color:#0047BA; }
+  .impacto-ambito { font-size:0.7rem; font-weight:700; line-height:1.4; }
+  .impacto-calificador { margin-top:1.8rem; font-size:0.75rem; font-weight:600; }
+  .impacto-numero { margin-top:0.25rem; font-family:var(--font-display); font-size:clamp(3rem,5.5vw,4.8rem); font-weight:800; letter-spacing:-0.07em; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .impacto-numero span { font-size:0.62em; letter-spacing:-0.02em; }
+  .impacto-comparador { margin-top:0.6rem; min-height:2.6em; font-size:0.8rem; font-weight:500; line-height:1.4; }
+  .comparacion { margin-top:1.7rem; display:grid; gap:0.6rem; }
+  .comparacion-fila { display:grid; gap:0.25rem; }
+  .comparacion-fila span { font-size:0.62rem; }
+  .comparacion-barra { display:block; height:0.48rem; border-radius:999px; }
+  .comparacion-barra--base { background:var(--color-gris); opacity:0.45; }
+  .comparacion-barra--junio { width:100%; background:#0047BA; }
+  .impacto-tarjeta--principal .comparacion-barra--base { background:white; opacity:0.45; }
+  .impacto-tarjeta--principal .comparacion-barra--junio { background:white; }
+  .impacto-tarjeta--giro { display:flex; flex-direction:column; justify-content:space-between; }
+  .giro-titulo { margin-top:1.6rem; font-family:var(--font-display); font-size:clamp(1.5rem,2.4vw,2rem); font-weight:700; line-height:1.1; letter-spacing:-0.03em; }
+  .giro-valores { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:1.8rem; }
+  .giro-valores > div { display:flex; flex-direction:column; gap:0.5rem; }
+  .giro-antes,.giro-despues { font-family:var(--font-display); font-size:clamp(1.65rem,2.9vw,2.5rem); font-weight:800; letter-spacing:-0.06em; white-space:nowrap; }
+  .giro-antes { color:var(--color-gris); }
+  .giro-despues,.giro-flecha { color:#067647; }
+  .giro-flecha { flex-shrink:0; width:1.6rem; height:1.6rem; }
+  .giro-etiqueta { font-size:0.58rem; color:var(--color-gris); line-height:1.4; }
+  .giro-aclaracion { margin-top:1.4rem; font-size:0.7rem; color:var(--color-gris); line-height:1.5; }
+  .campana-cifras { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; margin-top:1.5rem; padding:1rem 0; }
+  .campana-cifras > p { font-size:0.75rem; color:var(--color-gris); }
+  .campana-cifras dl { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .campana-cifras dl > div { display:flex; flex-direction:column-reverse; gap:0.2rem; }
+  .campana-cifras dt { font-size:0.64rem; color:var(--color-gris); }
+  .campana-cifras dd { font-weight:700; font-size:0.95rem; font-variant-numeric:tabular-nums; }
+  .caso-detalle { border-top:1px solid var(--borde-suave,#dce5f4); }
+  .caso-detalle summary { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1.1rem 0 0; font-size:0.8rem; font-weight:600; cursor:pointer; list-style:none; }
+  .caso-detalle summary::-webkit-details-marker { display:none; }
+  .caso-detalle summary span { font-size:1.3rem; font-weight:400; transition:transform 0.2s; }
+  .caso-detalle[open] summary span { transform:rotate(45deg); }
+  .caso-detalle-contenido { padding-top:1.5rem; }
+  .caso-resumen { max-width:48rem; margin-bottom:2rem; color:var(--color-gris); font-size:0.9rem; line-height:1.7; }
+  .caso-evidencia { margin-top:2rem; }
+  :global(html[data-theme='dark']) .giro-despues,:global(html[data-theme='dark']) .giro-flecha { color:#6ce9a6; }
+  @media (max-width:899px) {
+    .impacto-tarjetas { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .impacto-tarjeta--giro { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:0.7rem 1rem; }
+    .impacto-tarjeta--giro .impacto-ambito { grid-column:1 / -1; }
+    .giro-titulo,.giro-valores { margin-top:0; }
+    .giro-aclaracion { margin-top:0; grid-column:1 / -1; }
   }
-
-  .detalles-caso div {
-    display: flex;
-    gap: 0.4rem;
+  @media (max-width:599px) {
+    .caso-cabecera { align-items:flex-start; }
+    .caso-contexto { max-width:10rem; }
+    .impacto-tarjetas { grid-template-columns:1fr; }
+    .impacto-tarjeta { padding:1.3rem; }
+    .impacto-tarjeta--giro { display:flex; }
+    .impacto-calificador { margin-top:1rem; }
+    .impacto-numero { font-size:4rem; }
+    .impacto-comparador { min-height:0; }
+    .comparacion { margin-top:1.1rem; }
+    .giro-valores { margin-top:0.6rem; justify-content:flex-start; gap:1.3rem; }
+    .giro-aclaracion { margin-top:0.5rem; }
+    .campana-cifras { flex-direction:column; align-items:flex-start; gap:0.8rem; }
+    .campana-cifras dl { gap:1.3rem; }
   }
-
-  .detalles-caso dt {
-    font-family: var(--font-cuerpo);
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--color-gris);
-  }
-
-  .detalles-caso dd {
-    margin: 0;
-    font-family: var(--font-cuerpo);
-    font-size: 0.9rem;
-    color: var(--color-tinta);
-  }
-
-  .impacto-titular {
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
-    line-height: 1.1;
-  }
-
-  .impacto-grid {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
-  @media (min-width: 900px) {
-    .impacto-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-    }
-  }
+  @media (prefers-reduced-motion:reduce) { .caso-detalle summary span { transition:none; } }
 </style>

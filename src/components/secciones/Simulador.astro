@@ -2,10 +2,10 @@
 import Revelar from '../motion/Revelar.astro';
 import { formatos } from '../../data/formatos';
 import { MOCKUPS, MOCKUPS_WEB } from '../../data/mockups';
+import type { DatosMockup } from '../../data/mockups';
 import { normalizarBase } from '../../lib/base';
 
 const raiz = normalizarBase(import.meta.env.BASE_URL);
-const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
 
 type ZonaSim = { x: number; y: number; ancho: number; alto: number };
 
@@ -34,7 +34,7 @@ const zonasEspeciales: Partial<
   // queda visible como contexto porque forma parte del formato comercial.
   'brand-shelf-home': {
     web: [{ x: 8.16, y: 15.96, ancho: 81.22, alto: 22.5 }],
-    mobile: [{ x: 2.59, y: 18.57, ancho: 94.5, alto: 18 }],
+    mobile: [{ x: 2.5, y: 22.8, ancho: 95, alto: 18.8 }],
   },
 };
 
@@ -45,7 +45,7 @@ const notaEspecial: Partial<Record<(typeof ordenSimulador)[number], string>> = {
     'La misma creatividad aplica para Categoría y Búsquedas.',
 };
 
-const archivoDe = (mockup: { archivo: string }) => `${raiz}${mockup.archivo}.webp`;
+const archivoDe = (mockup: DatosMockup) => `${raiz}${mockup.archivo}.${mockup.extension ?? 'webp'}`;
 
 const simulables = ordenSimulador
   .map((id) => {
@@ -59,31 +59,18 @@ const simulables = ordenSimulador
     let mobile = null;
 
     if (formato.medidaWeb) {
-      if (id === 'banner-home-slider-full') {
+      const fuenteWeb = mockupWeb ?? (mockupMobile.forma === 'notebook' ? mockupMobile : null);
+      if (fuenteWeb) {
         web = {
           clave: 'web',
           etiqueta: 'Web',
           medida: formato.medidaWeb,
-          nota: 'Pieza web',
+          nota: notaEspecial[id] ?? 'Pieza web',
           forma: 'notebook',
-          archivo: homeWeb,
-          zonas: [{ x: 0, y: 14.3, ancho: 100, alto: 55.5 }],
+          archivo: archivoDe(fuenteWeb),
+          zonas: zonasEspeciales[id]?.web ?? fuenteWeb.zonas,
           pieza: 'banner',
         };
-      } else {
-        const fuenteWeb = mockupWeb ?? (mockupMobile.forma === 'notebook' ? mockupMobile : null);
-        if (fuenteWeb) {
-          web = {
-            clave: 'web',
-            etiqueta: 'Web',
-            medida: formato.medidaWeb,
-            nota: notaEspecial[id] ?? 'Pieza web',
-            forma: 'notebook',
-            archivo: archivoDe(fuenteWeb),
-            zonas: zonasEspeciales[id]?.web ?? fuenteWeb.zonas,
-            pieza: 'banner',
-          };
-        }
       }
     }
 
@@ -744,3 +731,4 @@ const simulables = ordenSimulador
     }
   }
 </style>
+
