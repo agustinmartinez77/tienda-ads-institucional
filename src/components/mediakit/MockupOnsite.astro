@@ -107,7 +107,6 @@ const forma = datos.forma ?? 'celular';
   }
 
   .marco--notebook .pantalla {
-    aspect-ratio: 16 / 9;
     border: 8px solid #171b22;
     border-bottom-width: 10px;
     border-radius: 0.6rem 0.6rem 0.2rem 0.2rem;
@@ -116,9 +115,7 @@ const forma = datos.forma ?? 'celular';
 
   .marco--notebook .pantalla img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
+    height: auto;
   }
 
   /* La base sobresale del bisel con `scaleX`, no con un ancho mayor al 100%:
@@ -150,9 +147,8 @@ const forma = datos.forma ?? 'celular';
 
     .marco--notebook .pantalla img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
+      height: auto;
     }
   }
 </style>
+

@@ -69,6 +69,9 @@ export interface DatosMockup {
 
 const z = (x: number, y: number, ancho: number, alto: number): ZonaMockup => ({ x, y, ancho, alto });
 
+// First Position y Search señalan las mismas posiciones patrocinadas.
+const ZONAS_POSICIONES_MOBILE = [z(0.8, 24.3, 48.6, 33), z(50.6, 24.3, 48.6, 33)];
+
 export const MOCKUPS: Record<string, DatosMockup> = {
   // ── Onsite / eCommerce ────────────────────────────────────────────────
   'banner-home-slider-full': {
@@ -137,7 +140,7 @@ export const MOCKUPS: Record<string, DatosMockup> = {
     alto: 364,
     forma: 'notebook',
     alt: 'Web de Tienda Inglesa con el árbol de categorías abierto y el panel de marca resaltado.',
-    zonas: [z(58.93, 15.93, 23.39, 50)],
+    zonas: [z(58.75, 15.66, 23.75, 50.55)],
     pieza: 'banner',
   },
   'banner-categoria-exposicion-media': {
@@ -156,11 +159,11 @@ export const MOCKUPS: Record<string, DatosMockup> = {
     alto: 2048,
     forma: 'celular',
     alt: 'Listado móvil de Tienda Inglesa con las primeras posiciones patrocinadas señaladas.',
-    zonas: [z(0.8, 24.3, 48.6, 33), z(50.6, 24.3, 48.6, 33)],
+    zonas: ZONAS_POSICIONES_MOBILE,
     pieza: 'ninguna',
   },
   // Search reutiliza exactamente el PNG original de First Position.
-  // Solo cambia el resaltado: ambas vistas muestran el listado de Copetín.
+  // También comparte los recuadros de las posiciones patrocinadas.
   search: {
     archivo: 'img/onsite/first-position',
     extension: 'png',
@@ -168,7 +171,7 @@ export const MOCKUPS: Record<string, DatosMockup> = {
     alto: 2048,
     forma: 'celular',
     alt: 'Listado móvil de Tienda Inglesa usado como referencia para posiciones patrocinadas en categoría y búsqueda.',
-    zonas: [z(0.8, 24.3, 48.6, 33)],
+    zonas: ZONAS_POSICIONES_MOBILE,
     pieza: 'ninguna',
   },
   // Mismo origen que `first-position`/`search` (el listado de Aguas), pero
@@ -183,7 +186,7 @@ export const MOCKUPS: Record<string, DatosMockup> = {
     alto: 364,
     forma: 'notebook',
     alt: 'Listado por categoría en la web de Tienda Inglesa con el banner superior resaltado.',
-    zonas: [z(27.68, 18.96, 64.64, 16.21)],
+    zonas: [z(27.5, 18.68, 65, 16.76)],
     pieza: 'banner',
   },
   'landing-pantalla-extendida': {
@@ -202,7 +205,7 @@ export const MOCKUPS: Record<string, DatosMockup> = {
     alto: 2048,
     forma: 'celular',
     alt: 'Checkout móvil de Tienda Inglesa con el banner promocional del carrito señalado.',
-    zonas: [z(30.5, 15, 66.5, 14.7)],
+    zonas: [z(30.76, 15.09, 66.7, 11.82)],
     pieza: 'ninguna',
   },
 
@@ -276,14 +279,58 @@ export const MOCKUPS: Record<string, DatosMockup> = {
 };
 
 
+// Las cuatro cards con la etiqueta Tienda Ads comparten captura y recuadros.
+const POSICIONES_WEB: DatosMockup = {
+  archivo: 'img/onsite/first-position-web-original',
+  extension: 'png',
+  ancho: 1348,
+  alto: 640,
+  forma: 'notebook',
+  alt: 'Listado web de Copetín con las cuatro cards de productos identificadas como Tienda Ads resaltadas.',
+  zonas: [z(26.93, 46.09, 12.09, 50.16), z(39.61, 46.09, 12.09, 50.16), z(52.37, 46.09, 12.09, 50.16), z(65.06, 46.09, 12.09, 50.16)],
+  pieza: 'ninguna',
+};
+
 export const MOCKUPS_WEB: Partial<Record<string, DatosMockup>> = {
+  'banner-home-slider-full': {
+    archivo: 'img/onsite/home-web-original',
+    extension: 'png',
+    ancho: 1352,
+    alto: 641,
+    forma: 'notebook',
+    alt: 'Home web de Tienda Inglesa con el banner principal completo resaltado.',
+    zonas: [z(0, 17.94, 100, 44.15)],
+    pieza: 'ninguna',
+  },
+  'category-brand-home': {
+    archivo: 'img/onsite/home-web-original',
+    extension: 'png',
+    ancho: 1352,
+    alto: 641,
+    forma: 'notebook',
+    alt: 'Home web de Tienda Inglesa con el ícono de Bebidas resaltado.',
+    zonas: [z(29.96, 67.71, 4.51, 9.52)],
+    pieza: 'ninguna',
+  },
+  'first-position': POSICIONES_WEB,
+  search: POSICIONES_WEB,
+  'check-out': {
+    archivo: 'img/onsite/check-out-web-original',
+    extension: 'png',
+    ancho: 1364,
+    alto: 642,
+    forma: 'notebook',
+    alt: 'Checkout web de Tienda Inglesa con el banner de Scotiabank dentro del carrito resaltado.',
+    zonas: [z(74.27, 20.72, 23.97, 19.31)],
+    pieza: 'ninguna',
+  },
   'banner-home-doble-full': {
     archivo: 'img/onsite/banner-home-doble-full-web',
     ancho: 480,
     alto: 227,
     forma: 'notebook',
     alt: 'Home web de Tienda Inglesa con los banners Ofertas tuyas y Nappo resaltados.',
-    zonas: [z(10.23, 16.59, 39.21, 33.65), z(50.26, 16.59, 39.36, 33.65)],
+    zonas: [z(10.21, 16.3, 39.58, 34.36), z(50, 16.3, 39.79, 34.36)],
     pieza: 'ninguna',
   },
   'banner-home-triple-full': {
@@ -292,7 +339,7 @@ export const MOCKUPS_WEB: Partial<Record<string, DatosMockup>> = {
     alto: 228,
     forma: 'notebook',
     alt: 'Home web de Tienda Inglesa con los tres banners de categoría resaltados.',
-    zonas: [z(6, 20.28, 28.87, 24.8), z(35.6, 20.28, 28.87, 24.8), z(65.21, 20.28, 28.87, 24.8)],
+    zonas: [z(5.83, 19.74, 29.17, 25.44), z(35.6, 20.28, 28.87, 24.8), z(65, 19.74, 29.17, 25.44)],
     pieza: 'ninguna',
   },
   'banner-home-fijo-full': {
@@ -301,7 +348,7 @@ export const MOCKUPS_WEB: Partial<Record<string, DatosMockup>> = {
     alto: 227,
     forma: 'notebook',
     alt: 'Home web de Tienda Inglesa con el banner de Temporada de limpieza resaltado.',
-    zonas: [z(10.3, 15.52, 79.32, 24.76)],
+    zonas: [z(10.21, 15.42, 79.79, 25.11)],
     pieza: 'ninguna',
   },
   'brand-shelf-home': {
@@ -428,3 +475,4 @@ export const ESCENAS: Record<string, Escena> = {
     pieza: 'ninguna',
   },
 };
+

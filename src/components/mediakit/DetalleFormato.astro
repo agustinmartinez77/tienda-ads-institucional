@@ -53,7 +53,7 @@ import MockupIlustracion from './MockupIlustracion.astro';
 import { CANAL_ETIQUETAS, FUNNEL_ETIQUETAS } from '../../lib/mediakit';
 import { MOCKUPS, MOCKUPS_WEB } from '../../data/mockups';
 import type { Formato } from '../../data/tipos';
-import type { DatosMockup, ZonaMockup } from '../../data/mockups';
+import type { DatosMockup } from '../../data/mockups';
 
 interface Props {
   formato: Formato;
@@ -69,7 +69,7 @@ const resultados = formato.resultados ? [...formato.resultados] : [];
 
 const tituloId = `detalle-titulo-${id}`;
 const datosMockup = MOCKUPS[id];
-const esTiendaRadio = id === 'tienda-radio';
+const sinEjemploVisual = id === 'tienda-radio' || canal === 'directa';
 
 // Fix ronda 1 (Task 11): la leyenda "El resaltado señala dónde aparece el
 // aviso" da por sentado que hay un AVISO que aparece en algún lado, pero
@@ -87,28 +87,16 @@ const piePieza =
         ? 'El resaltado señala el soporte.'
         : 'El resaltado señala dónde aparece el aviso.';
 
-const zonasWebHome: Record<string, ZonaMockup[]> = {
-  'banner-home-slider-full': [{ x: 0, y: 14.3, ancho: 100, alto: 55.5 }],
-};
-
 const datosMockupWeb = MOCKUPS_WEB[id];
 
+// Las vistas dependen de capturas disponibles, no de las medidas comerciales.
 const tieneSelectorVersion =
   mockup.tipo === 'onsite' &&
-  datosMockup &&
-  Boolean(formato.medidaWeb && formato.medidaMobile) &&
-  Boolean(datosMockupWeb || zonasWebHome[id]);
+  datosMockup?.forma === 'celular' &&
+  Boolean(datosMockupWeb);
 
-const mockupWeb: DatosMockup | null = tieneSelectorVersion && datosMockup
-  ? datosMockupWeb ?? {
-      archivo: 'img/referencias/home-web-ref',
-      ancho: 840,
-      alto: 416,
-      forma: 'notebook',
-      alt: `Versión web de ${nombre} en el Home de Tienda Inglesa.`,
-      zonas: zonasWebHome[id],
-      pieza: datosMockup.pieza,
-    }
+const mockupWeb: DatosMockup | null = tieneSelectorVersion
+  ? datosMockupWeb ?? null
   : null;
 
 const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
@@ -123,8 +111,8 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       <span class="visualmente-oculto">Cerrar el detalle de {nombre}</span>
     </button>
 
-    <div class:list={['detalle-grilla', esTiendaRadio && 'detalle-grilla--una-columna']}>
-      <div class:list={['detalle-info', esTiendaRadio && 'detalle-info--radio']}>
+    <div class:list={['detalle-grilla', sinEjemploVisual && 'detalle-grilla--una-columna']}>
+      <div class:list={['detalle-info', sinEjemploVisual && 'detalle-info--texto']}>
         <span class="detalle-chips">
           <Chip variante="canal">{CANAL_ETIQUETAS[canal]}</Chip>
           {funnel.map((etapa) => <Chip variante="funnel">{FUNNEL_ETIQUETAS[etapa]}</Chip>)}
@@ -136,7 +124,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
         <DetalleDatos formato={formato} resultados={resultados} />
       </div>
 
-      {!esTiendaRadio && (
+      {!sinEjemploVisual && (
         <div class="detalle-mockup">
           {tieneSelectorVersion && mockupWeb && mockupMobile && (
             <div class="selector-version-mockup" data-mockup-selector>
@@ -265,12 +253,12 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     }
   }
 
-  .detalle-info--radio {
+  .detalle-info--texto {
     width: 100%;
     max-width: none;
   }
 
-  .detalle-info--radio .detalle-descripcion {
+  .detalle-info--texto .detalle-descripcion {
     max-width: none;
     text-align: justify;
     text-wrap: pretty;
@@ -423,3 +411,4 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     }
   }
 </style>
+
