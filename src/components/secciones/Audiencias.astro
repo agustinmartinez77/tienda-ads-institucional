@@ -6,8 +6,8 @@ import { normalizarBase } from '../../lib/base';
 import { SALIENTE_SMARTLIFE_SRC } from '../../data/saliente-smartlife';
 
 const raiz = normalizarBase(import.meta.env.BASE_URL);
-const homeWeb = `${raiz}img/referencias/home-web-ref.webp`;
-const homeMobile = `${raiz}img/referencias/home-mobile-ref.webp`;
+const homeWeb = `${raiz}img/casos/avanti-banner-home-slider@2x.webp`;
+const homeMobile = `${raiz}img/onsite/brand-shelf-home.jpg`;
 const instore = [
   { src: `${raiz}img/instore/pantallas-verticales@2x.webp`, clase: '' },
   { src: `${raiz}img/instore/vidrieras-y-fachadas@2x.webp`, clase: '' },
@@ -61,18 +61,16 @@ const instore = [
             </p>
           </div>
 
-          <div class="mini-escena" aria-hidden="true">
+          <div class="mini-escena">
             <div class="mini-laptop">
               <div class="mini-screen">
-                <img src={homeWeb} alt="" class="mini-captura" loading="lazy" />
-                <div class="mini-slot mini-slot--web"><span>ADS</span></div>
+                <img src={homeWeb} alt="Campaña real de Avanti en el banner principal de Tienda Inglesa" class="mini-captura" loading="lazy" />
               </div>
               <div class="mini-base"></div>
             </div>
             <div class="mini-phone">
               <div class="mini-phone-screen">
-                <img src={homeMobile} alt="" class="mini-captura" loading="lazy" />
-                <div class="mini-slot mini-slot--mobile"><span>ADS</span></div>
+                <img src={homeMobile} alt="Pauta de Dolce Gusto en el Brand Shelf mobile de Tienda Inglesa" class="mini-captura" loading="lazy" />
               </div>
             </div>
           </div>
@@ -174,9 +172,7 @@ const instore = [
   .mini-captura {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
+    height: auto;
   }
 
   .mini-slot {
@@ -218,7 +214,6 @@ const instore = [
   }
 
   .mini-screen {
-    aspect-ratio: 16 / 9;
     overflow: hidden;
     isolation: isolate;
     border: 7px solid #19202b;
@@ -421,8 +416,7 @@ const instore = [
 
     .mini-screen {
       width: 100%;
-      aspect-ratio: 16 / 9;
-    }
+      }
 
     .mini-base {
       margin-inline: 0;

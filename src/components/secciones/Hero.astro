@@ -41,7 +41,7 @@ const palabras = TITULO.split(' ');
 
       <Revelar retraso={200} desde="abajo">
         <div class="flex flex-wrap gap-4">
-          <Boton variante="primario" href="#contacto">Quiero anunciar</Boton>
+          <Boton variante="primario" href="#contacto">Planificá tu campaña</Boton>
           <Boton variante="secundario" href="#media-kit" sobreOscuro>Ver el media kit</Boton>
         </div>
       </Revelar>
@@ -50,12 +50,10 @@ const palabras = TITULO.split(' ');
 
   <div class="hero-cifras bg-off-white px-6 py-10 sm:px-8">
     <Revelar retraso={0} desde="abajo">
-      <div class="mx-auto flex max-w-5xl flex-wrap gap-x-10 gap-y-8">
+      <div class="hero-metricas">
         <Cifra valor={ecosistema.clientesIdentificados} etiqueta="Clientes identificados" />
         <Cifra valor={ecosistema.ticketsAnuales} etiqueta="Tickets anuales de fidelización" />
-        <Cifra valor={ecosistema.ticketsPorCliente} etiqueta="Tickets por cliente, en promedio" />
         <Cifra valor={ecosistema.visitasFidelizadasAnuales} etiqueta="Visitas fidelizadas anuales" />
-        <Cifra valor={ecosistema.sucursales} etiqueta="Sucursales" />
         <Cifra valor={ecommerce.sesiones2025} etiqueta="Sesiones en eCommerce" />
       </div>
     </Revelar>
@@ -63,6 +61,31 @@ const palabras = TITULO.split(' ');
 </section>
 
 <style>
+  .hero-metricas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 2rem 1rem;
+    max-width: 72rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .hero-metricas :global(.font-display) {
+    font-size: clamp(1.5rem, 3.5vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .hero-metricas :global(.font-cuerpo) {
+    max-width: 21ch;
+    margin: 0.65rem auto 0;
+    line-height: 1.45;
+  }
+  @media (max-width: 899px) {
+    .hero-metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   .hero-contenido {
     min-height: clamp(500px, 64vh, 620px);
     justify-content: center;

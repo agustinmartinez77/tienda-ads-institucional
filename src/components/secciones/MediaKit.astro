@@ -14,7 +14,7 @@ const grupos = [
   {
     id: 'digital',
     etiqueta: 'Digital',
-    subtitulo: 'eCommerce, app, comunicación directa y data',
+    subtitulo: 'eCommerce, app y comunicación directa',
     formatos: digitales,
   },
   {
@@ -46,13 +46,19 @@ const grupos = [
 
       <Revelar retraso={100} desde="abajo">
         <p class="max-w-2xl text-base leading-8 text-gris lg:justify-self-end">
-          Separamos la oferta por contexto para que sea más fácil explorarla.
+          Explorá los formatos por canal y objetivo de campaña.
           Cada formato abre su ficha completa con ubicación, medidas, disponibilidad y preview.
         </p>
       </Revelar>
     </div>
 
     <div class="mt-12" data-mediakit-tabs>
+      <div class="objetivos-formatos" role="group" aria-label="Filtrar formatos por objetivo">
+        <span class="objetivos-label">Objetivo</span>
+        {[['', 'Todos'], ['awareness', 'Awareness'], ['consideracion', 'Consideración'], ['conversion', 'Performance']].map(([valor, etiqueta]) => (
+          <button type="button" data-mediakit-objetivo={valor} aria-pressed={valor === '' ? 'true' : 'false'}>{etiqueta}</button>
+        ))}
+      </div>
       <div class="selector-grupos" role="tablist" aria-label="Tipo de espacio publicitario">
         {grupos.map((grupo, i) => (
           <button
@@ -67,7 +73,7 @@ const grupos = [
           >
             <span class="selector-etiqueta font-display">{grupo.etiqueta}</span>
             <span class="selector-subtitulo">{grupo.subtitulo}</span>
-            <span class="selector-cantidad">{grupo.formatos.length} formatos</span>
+            <span class="selector-cantidad" data-mediakit-cantidad={grupo.id}>{grupo.formatos.length} formatos</span>
           </button>
         ))}
       </div>
@@ -111,6 +117,7 @@ const grupos = [
             {grupo.formatos.map((formato) => <TarjetaFormato formato={formato} />)}
           </ul>
 
+          <p class="mensaje-objetivo-vacio" data-mediakit-vacio hidden>No hay formatos de este canal para el objetivo seleccionado.</p>
           <p class="ayuda-carrusel">
             <span class="ayuda-desktop">Deslizá horizontalmente o usá las flechas para explorar.</span>
             <span class="ayuda-mobile">Deslizá horizontalmente para explorar.</span>
@@ -122,6 +129,13 @@ const grupos = [
 </section>
 
 <style>
+  .objetivos-formatos { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.25rem; }
+  .objetivos-label { margin-right: .3rem; color: var(--color-gris); font-size: .85rem; font-weight: 600; }
+  .objetivos-formatos button { min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--borde-suave); border-radius: 999px; background: var(--superficie); color: var(--color-tinta); font-size: .85rem; cursor: pointer; }
+  .objetivos-formatos button[aria-pressed='true'] { background: var(--color-azul); border-color: var(--color-azul); color: white; }
+  .mensaje-objetivo-vacio { margin-top: 1.5rem; color: var(--color-gris); font-size: .9rem; }
+  :global([data-mediakit-tabs] [data-formato][hidden]) { display: none !important; }
+
   .selector-grupos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

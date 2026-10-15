@@ -20,8 +20,8 @@ export const contacto = {
   telefono: undefined as string | undefined,
   // TODO cliente: dirección
   direccion: undefined as string | undefined,
-  // TODO cliente: e-mail comercial
-  email: undefined as string | undefined,
+  // Contacto comercial confirmado en la devolución del 14/10/2026.
+  email: 'bruno.quartara@thespotlab.com' as string | undefined,
   // TODO cliente: URL del sitio de Tienda Inglesa para el enlace del footer
   urlTiendaInglesa: undefined as string | undefined,
   // TODO cliente: redes sociales de TiendaAds

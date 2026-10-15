@@ -22,6 +22,7 @@ import Revelar from '../motion/Revelar.astro';
 import Patron from '../brand/Patron.astro';
 import Pasos from '../ui/Pasos.astro';
 import FormularioContacto from '../forms/FormularioContacto.astro';
+import { contacto } from '../../data/sitio';
 
 const TEXTO =
   'Sumate a Tienda Ads en 3 pasos: contanos tu objetivo, armamos la propuesta a medida, y lanzamos tu campaña.';
@@ -37,7 +38,7 @@ const TEXTO =
   <div class="relative mx-auto max-w-5xl">
     <Revelar retraso={0} desde="abajo">
       <h2 id="titulo-contacto" class="font-display text-4xl text-white sm:text-5xl">
-        Empezá a anunciar
+        Planificá tu campaña
       </h2>
     </Revelar>
 
@@ -51,6 +52,21 @@ const TEXTO =
 
     <div class="mt-16 max-w-2xl">
       <FormularioContacto />
+      {contacto.email && (
+        <div class="contacto-directo">
+          <p class="contacto-directo-titulo">¿Preferís escribirnos directamente?</p>
+          <p>Bruno Quartara · Contacto comercial</p>
+          <a href={`mailto:${contacto.email}`}>{contacto.email}</a>
+        </div>
+      )}
     </div>
   </div>
 </section>
+
+
+<style>
+  .contacto-directo { margin-top: 1.5rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,.35); border-radius: 1rem; color: #fff; }
+  .contacto-directo-titulo { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
+  .contacto-directo p + p { margin-top: .65rem; font-size: .9rem; }
+  .contacto-directo a { display: inline-block; max-width: 100%; margin-top: .5rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+</style>

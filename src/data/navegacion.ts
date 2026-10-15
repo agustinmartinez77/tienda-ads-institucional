@@ -6,5 +6,5 @@ export const navegacion = [
   { etiqueta: 'Audiencias', ancla: '#audiencias' },
   { etiqueta: 'Media Kit', ancla: '#media-kit' },
   { etiqueta: 'Simulador', ancla: '#simulador' },
-  { etiqueta: 'Resultados', ancla: '#resultados' },
+  { etiqueta: 'Casos de éxito', ancla: '#resultados' },
 ];

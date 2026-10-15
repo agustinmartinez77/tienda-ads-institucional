@@ -65,6 +65,42 @@ function guardarFormatoConsultado(nombre: string): void {
   }
 }
 
+// Al pasar de ficha, el cierre de la anterior no debe devolver el foco
+// ni desbloquear el fondo mientras la nueva ficha sigue abierta.
+const cierresPorNavegacion = new WeakSet<HTMLDialogElement>();
+
+function tarjetasNavegables(dialogo: HTMLDialogElement): HTMLElement[] {
+  const panel = dialogo.closest<HTMLElement>('[data-mediakit-panel]');
+  return Array.from(panel?.querySelectorAll<HTMLElement>('[data-formato]') ?? [])
+    .filter((tarjeta) => !tarjeta.hidden && !tarjeta.classList.contains('tarjeta-formato--saliendo'));
+}
+
+function actualizarNavegacion(dialogo: HTMLDialogElement): void {
+  const tarjetas = tarjetasNavegables(dialogo);
+  const indice = tarjetas.findIndex((tarjeta) => tarjeta.contains(dialogo));
+  const anterior = dialogo.querySelector<HTMLButtonElement>('[data-detalle-anterior]');
+  const siguiente = dialogo.querySelector<HTMLButtonElement>('[data-detalle-siguiente]');
+  if (anterior) anterior.disabled = indice <= 0;
+  if (siguiente) siguiente.disabled = indice < 0 || indice >= tarjetas.length - 1;
+  const posicion = dialogo.querySelector<HTMLElement>('[data-detalle-posicion]');
+  if (posicion) posicion.textContent = `${indice + 1} / ${tarjetas.length}`;
+}
+
+function cambiarFormato(dialogo: HTMLDialogElement, direccion: -1 | 1): void {
+  const tarjetas = tarjetasNavegables(dialogo);
+  const indice = tarjetas.findIndex((tarjeta) => tarjeta.contains(dialogo));
+  const tarjeta = tarjetas[indice + direccion];
+  const destino = tarjeta?.querySelector<HTMLDialogElement>('[data-detalle]');
+  const boton = tarjeta?.querySelector<HTMLElement>('[data-abrir-detalle]');
+  if (!destino || !boton || !tarjeta) return;
+  cierresPorNavegacion.add(dialogo);
+  dialogo.close();
+  abrir(destino, boton, tarjeta);
+  destino.querySelector<HTMLElement>('.detalle-caja')?.scrollTo({ top: 0 });
+  const flecha = destino.querySelector<HTMLButtonElement>(direccion === 1 ? '[data-detalle-siguiente]' : '[data-detalle-anterior]');
+  if (flecha && !flecha.disabled) flecha.focus({ preventScroll: true });
+}
+
 function abrir(dialogo: HTMLDialogElement, boton: HTMLElement, tarjeta: HTMLElement): void {
   // Guardia belt-and-braces (fix ronda 1, Task 11): `pointer-events: none`
   // en la tarjeta saliente (TarjetaFormato.astro) ya debería hacer esto
@@ -81,6 +117,7 @@ function abrir(dialogo: HTMLDialogElement, boton: HTMLElement, tarjeta: HTMLElem
   if (tarjeta.hidden || tarjeta.classList.contains('tarjeta-formato--saliendo')) return;
   botonDeOrigen = boton;
   devolverFocoAlCerrar = true;
+  actualizarNavegacion(dialogo);
   dialogo.showModal();
   bloquearScrollDeFondo(true);
 }
@@ -166,12 +203,18 @@ function conectarTarjeta(tarjeta: HTMLElement): void {
 
   conectarSelectorMockup(dialogo);
   conectarGestoCierre(dialogo);
+  dialogo.querySelector<HTMLButtonElement>('[data-detalle-anterior]')?.addEventListener('click', () => cambiarFormato(dialogo, -1));
+  dialogo.querySelector<HTMLButtonElement>('[data-detalle-siguiente]')?.addEventListener('click', () => cambiarFormato(dialogo, 1));
   boton.addEventListener('click', () => abrir(dialogo, boton, tarjeta));
 
   // `close` cubre los tres caminos, incluido el `Escape` nativo, que no pasa
   // por ningún listener nuestro: acá se destapa el scroll del fondo una sola
   // vez y sin duplicar lógica.
   dialogo.addEventListener('close', () => {
+    if (cierresPorNavegacion.has(dialogo)) {
+      cierresPorNavegacion.delete(dialogo);
+      return;
+    }
     bloquearScrollDeFondo(false);
     if (devolverFocoAlCerrar) botonDeOrigen?.focus();
     botonDeOrigen = null;

@@ -44,6 +44,29 @@ function iniciarMediaKitCompacto(): void {
     });
   });
 
+  const objetivos = contenedor.querySelectorAll<HTMLButtonElement>('[data-mediakit-objetivo]');
+  function filtrarObjetivo(objetivo: string): void {
+    objetivos.forEach((boton) => boton.setAttribute('aria-pressed', String(boton.dataset.mediakitObjetivo === objetivo)));
+    panels.forEach((panel) => {
+      const tarjetas = panel.querySelectorAll<HTMLElement>('[data-formato]');
+      let cantidad = 0;
+      tarjetas.forEach((tarjeta) => {
+        const etapas = (tarjeta.dataset.funnel ?? '').split(' ');
+        tarjeta.hidden = Boolean(objetivo && !etapas.includes(objetivo));
+        if (!tarjeta.hidden) cantidad++;
+      });
+      const contador = Array.from(contenedor!.querySelectorAll<HTMLElement>('[data-mediakit-cantidad]'))
+        .find((item) => item.dataset.mediakitCantidad === panel.dataset.mediakitPanel);
+      if (contador) contador.textContent = `${cantidad} ${cantidad === 1 ? 'formato' : 'formatos'}`;
+      const vacio = panel.querySelector<HTMLElement>('[data-mediakit-vacio]');
+      if (vacio) vacio.hidden = cantidad > 0;
+      const track = panel.querySelector<HTMLElement>('[data-carousel-track]');
+      if (track) track.scrollLeft = 0;
+      panel.querySelectorAll<HTMLButtonElement>('[data-carousel-prev], [data-carousel-next]').forEach((boton) => { boton.disabled = cantidad < 2; });
+    });
+  }
+  objetivos.forEach((boton) => boton.addEventListener('click', () => filtrarObjetivo(boton.dataset.mediakitObjetivo ?? '')));
+
   panels.forEach((panel) => {
     const track = panel.querySelector<HTMLElement>('[data-carousel-track]');
     const prev = panel.querySelector<HTMLButtonElement>('[data-carousel-prev]');

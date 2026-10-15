@@ -71,21 +71,7 @@ const tituloId = `detalle-titulo-${id}`;
 const datosMockup = MOCKUPS[id];
 const sinEjemploVisual = id === 'tienda-radio' || canal === 'directa';
 
-// Fix ronda 1 (Task 11): la leyenda "El resaltado señala dónde aparece el
-// aviso" da por sentado que hay un AVISO que aparece en algún lado, pero
-// `tienda-radio` es un canal de audio (no hay nada que "aparezca") y
-// `plataforma-de-data` es un portal de autogestión (el resaltado señala el
-// panel entero, no una ubicación adentro de una escena). Para esos dos se
-// usa una leyenda más genérica que sigue siendo verdadera.
-const SIN_UBICACION_DE_AVISO = new Set(['plataforma-de-data']);
-const piePieza =
-  id === 'tienda-radio'
-    ? 'Canal de audio in-store de Tienda Inglesa.'
-    : id === 'landing-pantalla-extendida'
-      ? 'En este formato, toda la página es el espacio publicitario.'
-      : SIN_UBICACION_DE_AVISO.has(id)
-        ? 'El resaltado señala el soporte.'
-        : 'El resaltado señala dónde aparece el aviso.';
+const piePieza = id === 'landing-pantalla-extendida' ? 'En este formato, toda la página es el espacio publicitario.' : null;
 
 const datosMockupWeb = MOCKUPS_WEB[id];
 
@@ -110,6 +96,12 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       <span aria-hidden="true">✕</span>
       <span class="visualmente-oculto">Cerrar el detalle de {nombre}</span>
     </button>
+
+    <nav class="detalle-navegacion" aria-label="Cambiar de formato">
+      <button type="button" data-detalle-anterior aria-label="Formato anterior"><span aria-hidden="true">←</span> Anterior</button>
+      <span class="detalle-posicion" data-detalle-posicion aria-live="polite"></span>
+      <button type="button" data-detalle-siguiente aria-label="Formato siguiente">Siguiente <span aria-hidden="true">→</span></button>
+    </nav>
 
     <div class:list={['detalle-grilla', sinEjemploVisual && 'detalle-grilla--una-columna']}>
       <div class:list={['detalle-info', sinEjemploVisual && 'detalle-info--texto']}>
@@ -150,7 +142,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
             </div>
           )}
 
-          <p class="detalle-pie-mockup font-cuerpo">{piePieza}</p>
+          {piePieza && <p class="detalle-pie-mockup font-cuerpo">{piePieza}</p>}
         </div>
       )}
     </div>
@@ -159,6 +151,12 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
 </dialog>
 
 <style>
+  .detalle-navegacion { display: grid; grid-template-columns: 1fr auto 1fr; gap: .45rem; align-items: center; width: calc(100% - 54px); margin-bottom: 1.5rem; }
+  .detalle-navegacion button { display: inline-flex; gap: .4rem; align-items: center; justify-content: center; min-height: 44px; padding: .45rem .7rem; border: 1px solid var(--borde-suave); border-radius: 999px; background: var(--superficie); color: var(--color-tinta); font-size: .8rem; font-weight: 600; cursor: pointer; }
+  .detalle-navegacion button:disabled { opacity: .35; cursor: default; }
+  .detalle-posicion { font-size: .7rem; color: var(--color-gris); white-space: nowrap; }
+  @media (max-width: 399px) { .detalle-navegacion button { padding-inline: .45rem; font-size: .68rem; } .detalle-posicion { font-size: .65rem; } }
+
   .detalle {
     /* `margin: auto` explícito: el `<dialog>` nativo se centra con el
        `margin: auto` de la hoja de estilos del navegador, pero el preflight
@@ -411,4 +409,3 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     }
   }
 </style>
-
