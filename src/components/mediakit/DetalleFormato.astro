@@ -91,17 +91,15 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
 ---
 
 <dialog class="detalle" data-detalle={id} aria-labelledby={tituloId}>
+  <button type="button" class="detalle-flecha detalle-flecha--anterior" data-detalle-anterior aria-label="Formato anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
+  <button type="button" class="detalle-flecha detalle-flecha--siguiente" data-detalle-siguiente aria-label="Formato siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg></button>
   <div class="detalle-caja">
     <button type="button" class="detalle-cerrar" data-cerrar-detalle>
       <span aria-hidden="true">✕</span>
       <span class="visualmente-oculto">Cerrar el detalle de {nombre}</span>
     </button>
 
-    <nav class="detalle-navegacion" aria-label="Cambiar de formato">
-      <button type="button" data-detalle-anterior aria-label="Formato anterior"><span aria-hidden="true">←</span> Anterior</button>
-      <span class="detalle-posicion" data-detalle-posicion aria-live="polite"></span>
-      <button type="button" data-detalle-siguiente aria-label="Formato siguiente">Siguiente <span aria-hidden="true">→</span></button>
-    </nav>
+    <p class="detalle-posicion" data-detalle-posicion aria-live="polite"></p>
 
     <div class:list={['detalle-grilla', sinEjemploVisual && 'detalle-grilla--una-columna']}>
       <div class:list={['detalle-info', sinEjemploVisual && 'detalle-info--texto']}>
@@ -151,11 +149,29 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
 </dialog>
 
 <style>
-  .detalle-navegacion { display: grid; grid-template-columns: 1fr auto 1fr; gap: .45rem; align-items: center; width: calc(100% - 54px); margin-bottom: 1.5rem; }
-  .detalle-navegacion button { display: inline-flex; gap: .4rem; align-items: center; justify-content: center; min-height: 44px; padding: .45rem .7rem; border: 1px solid var(--borde-suave); border-radius: 999px; background: var(--superficie); color: var(--color-tinta); font-size: .8rem; font-weight: 600; cursor: pointer; }
-  .detalle-navegacion button:disabled { opacity: .35; cursor: default; }
-  .detalle-posicion { font-size: .7rem; color: var(--color-gris); white-space: nowrap; }
-  @media (max-width: 399px) { .detalle-navegacion button { padding-inline: .45rem; font-size: .68rem; } .detalle-posicion { font-size: .65rem; } }
+  .detalle-flecha {
+    position: absolute;
+    top: calc(50% - 22px);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-radius: 50%;
+    background: var(--superficie, #fff);
+    color: var(--color-azul);
+    box-shadow: 0 6px 24px rgba(16, 24, 40, .2);
+    cursor: pointer;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .detalle-flecha svg { width: 24px; height: 24px; }
+  .detalle-flecha--anterior { left: 2px; }
+  .detalle-flecha--siguiente { right: 2px; }
+  .detalle-flecha:hover:not(:disabled) { transform: scale(1.1); }
+  .detalle-flecha:focus-visible { outline: 3px solid #78b5ff; outline-offset: 3px; }
+  .detalle-flecha:disabled { opacity: .3; cursor: default; }
+  .detalle-posicion { margin: 0 48px 1.25rem; text-align: center; font-size: .75rem; color: var(--color-gris); }
 
   .detalle {
     /* `margin: auto` explícito: el `<dialog>` nativo se centra con el
@@ -163,15 +179,15 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
        de Tailwind pone `margin: 0` en todo y lo pisa. Sin esto el diálogo
        queda pegado arriba a la izquierda. */
     margin: auto;
-    width: min(58rem, calc(100vw - 1.5rem));
+    width: min(66rem, calc(100vw - 1rem));
+    max-width: none;
+    height: min(50rem, calc(100dvh - 2rem));
     max-height: calc(100vh - 1.5rem);
     max-height: calc(100dvh - 1.5rem);
-    padding: 0;
+    padding: 0 56px;
     border: none;
-    border-radius: 1.25rem;
-    background-color: var(--superficie, #fff);
-    box-shadow: 0 30px 70px rgba(16, 24, 40, 0.3);
-    overflow: hidden;
+    background: transparent;
+    overflow: visible;
   }
 
   .detalle::backdrop {
@@ -195,6 +211,10 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
      por debajo. En 360 px es la única forma de que la ficha completa entre
      sin desbordar la pantalla. */
   .detalle-caja {
+    height: 100%;
+    border-radius: 1.25rem;
+    background: var(--superficie, #fff);
+    box-shadow: 0 30px 70px rgba(16, 24, 40, .3);
     max-height: calc(100vh - 1.5rem);
     max-height: calc(100dvh - 1.5rem);
     overflow-y: auto;
@@ -234,7 +254,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
 
   .detalle-grilla {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
 
@@ -254,6 +274,12 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
   .detalle-info--texto {
     width: 100%;
     max-width: none;
+  }
+
+  .detalle-info,
+  .detalle-mockup {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .detalle-info--texto .detalle-descripcion {
@@ -365,7 +391,8 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
 
   @media (max-width: 859px) {
     .detalle {
-      width: min(100vw - 1rem, 42rem);
+      width: min(calc(100vw - .5rem), 48rem);
+      padding-inline: 46px;
       max-height: calc(100dvh - 1rem);
       border-radius: 1.1rem;
     }
@@ -395,7 +422,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     }
 
     :global(.mockup-versiones .marco--celular) {
-      width: min(250px, 72vw);
+      width: min(250px, 100%);
     }
 
     .detalle-pie-mockup {
@@ -403,7 +430,10 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       line-height: 1.5;
     }
 
-    @media (prefers-reduced-motion: reduce) {
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .detalle-flecha,
     .detalle-cerrar {
       transition: none;
     }

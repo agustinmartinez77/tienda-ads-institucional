@@ -86,19 +86,46 @@ function actualizarNavegacion(dialogo: HTMLDialogElement): void {
   if (posicion) posicion.textContent = `${indice + 1} / ${tarjetas.length}`;
 }
 
-function cambiarFormato(dialogo: HTMLDialogElement, direccion: -1 | 1): void {
+let navegacionEnCurso = false;
+
+async function cambiarFormato(dialogo: HTMLDialogElement, direccion: -1 | 1): Promise<void> {
+  if (navegacionEnCurso || !dialogo.open) return;
   const tarjetas = tarjetasNavegables(dialogo);
   const indice = tarjetas.findIndex((tarjeta) => tarjeta.contains(dialogo));
   const tarjeta = tarjetas[indice + direccion];
   const destino = tarjeta?.querySelector<HTMLDialogElement>('[data-detalle]');
   const boton = tarjeta?.querySelector<HTMLElement>('[data-abrir-detalle]');
   if (!destino || !boton || !tarjeta) return;
-  cierresPorNavegacion.add(dialogo);
-  dialogo.close();
-  abrir(destino, boton, tarjeta);
-  destino.querySelector<HTMLElement>('.detalle-caja')?.scrollTo({ top: 0 });
-  const flecha = destino.querySelector<HTMLButtonElement>(direccion === 1 ? '[data-detalle-siguiente]' : '[data-detalle-anterior]');
-  if (flecha && !flecha.disabled) flecha.focus({ preventScroll: true });
+  const salida = dialogo.querySelector<HTMLElement>('.detalle-caja');
+  const entrada = destino.querySelector<HTMLElement>('.detalle-caja');
+  const animar = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  navegacionEnCurso = true;
+  try {
+    if (animar && salida) {
+      await salida.animate([
+        { transform: 'translateX(0) scale(1)', opacity: 1 },
+        { transform: `translateX(${-direccion * 64}px) scale(.985)`, opacity: 0 },
+      ], { duration: 200, easing: 'cubic-bezier(.4, 0, 1, 1)' }).finished;
+    }
+    // Escape o cerrar durante la salida cancela el cambio pendiente.
+    if (!dialogo.open) return;
+    cierresPorNavegacion.add(dialogo);
+    dialogo.close();
+    abrir(destino, boton, tarjeta);
+    entrada?.scrollTo({ top: 0 });
+    const flecha = destino.querySelector<HTMLButtonElement>(direccion === 1 ? '[data-detalle-siguiente]' : '[data-detalle-anterior]');
+    if (flecha && !flecha.disabled) flecha.focus({ preventScroll: true });
+    if (animar && entrada) {
+      await entrada.animate([
+        { transform: `translateX(${direccion * 64}px) scale(.985)`, opacity: 0 },
+        { transform: 'translateX(0) scale(1)', opacity: 1 },
+      ], { duration: 300, easing: 'cubic-bezier(.16, 1, .3, 1)' }).finished;
+    }
+  } catch {
+    // Cancelar una animación al cerrar no impide volver a usar el catálogo.
+  } finally {
+    navegacionEnCurso = false;
+  }
 }
 
 function abrir(dialogo: HTMLDialogElement, boton: HTMLElement, tarjeta: HTMLElement): void {
@@ -211,6 +238,7 @@ function conectarTarjeta(tarjeta: HTMLElement): void {
   // por ningún listener nuestro: acá se destapa el scroll del fondo una sola
   // vez y sin duplicar lógica.
   dialogo.addEventListener('close', () => {
+    dialogo.querySelector<HTMLElement>('.detalle-caja')?.getAnimations().forEach((animacion) => animacion.cancel());
     if (cierresPorNavegacion.has(dialogo)) {
       cierresPorNavegacion.delete(dialogo);
       return;
