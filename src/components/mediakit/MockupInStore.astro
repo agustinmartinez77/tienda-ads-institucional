@@ -1,26 +1,5 @@
 ---
-/**
- * Mockup de un formato in-store: la foto real del local, con el mismo
- * resaltado animado que los onsite, puesto sobre el soporte publicitario.
- *
- * Las ocho fotos van SIN retoque, por decisión explícita del cliente: el
- * valor de este material es el soporte físico y no hay forma de reproducirlo
- * con una ilustración. Eso implica que quedan visibles creatividades de
- * marcas de terceros (Colgate en la vidriera, Sprite en el cubre alarmas,
- * Schweppes y Kenneth Cole en los estandartes, entre otras). La lista
- * completa está en el README, para que la decisión quede documentada y sea
- * revisable antes de publicar.
- *
- * A diferencia de `MockupOnsite` no hay marco de dispositivo: la foto se
- * presenta como foto, en un recuadro redondeado con sombra. Sí comparte el
- * `ResaltadoZona`, así que el tratamiento del resaltado es idéntico en los
- * 27 formatos.
- *
- * `width`/`height` explícitos y `loading="lazy"` por el mismo motivo que en
- * `MockupOnsite`: la imagen se baja recién al abrir el `<dialog>` y el hueco
- * tiene que estar reservado de antes.
- */
-import ResaltadoZona from './ResaltadoZona.astro';
+/** Foto original del soporte físico, sin recuadros ni piezas superpuestas. */
 import { normalizarBase } from '../../lib/base';
 import type { DatosMockup } from '../../data/mockups';
 import { SALIENTE_SMARTLIFE_SRC } from '../../data/saliente-smartlife';
@@ -51,11 +30,6 @@ const relacion = datos.ancho / datos.alto;
     loading="lazy"
     decoding="async"
   />
-  {
-    datos.zonas.map((zona, i) => (
-      <ResaltadoZona zona={zona} pieza={datos.pieza} retraso={i * 320} />
-    ))
-  }
 </div>
 
 <style>
