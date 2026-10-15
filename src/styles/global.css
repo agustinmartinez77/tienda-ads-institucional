@@ -96,7 +96,7 @@ html[data-theme='dark'] .cta-mediakit,
 html[data-theme='dark'] .selector-grupos,
 html[data-theme='dark'] .panel-grupo,
 html[data-theme='dark'] .tarjeta-formato-boton,
-html[data-theme='dark'] .detalle,
+html[data-theme='dark'] .detalle-caja,
 html[data-theme='dark'] .detalle-cerrar,
 html[data-theme='dark'] .logo-negocio {
   background-color: var(--superficie);

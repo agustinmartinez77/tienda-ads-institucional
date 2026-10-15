@@ -112,7 +112,7 @@ async function cambiarFormato(dialogo: HTMLDialogElement, direccion: -1 | 1): Pr
     cierresPorNavegacion.add(dialogo);
     dialogo.close();
     abrir(destino, boton, tarjeta);
-    entrada?.scrollTo({ top: 0 });
+    destino.querySelector<HTMLElement>('.detalle-scroll')?.scrollTo({ top: 0 });
     const flecha = destino.querySelector<HTMLButtonElement>(direccion === 1 ? '[data-detalle-siguiente]' : '[data-detalle-anterior]');
     if (flecha && !flecha.disabled) flecha.focus({ preventScroll: true });
     if (animar && entrada) {
@@ -179,7 +179,7 @@ function conectarSelectorMockup(dialogo: HTMLDialogElement): void {
 }
 
 function conectarGestoCierre(dialogo: HTMLDialogElement): void {
-  const caja = dialogo.querySelector<HTMLElement>('.detalle-caja');
+  const caja = dialogo.querySelector<HTMLElement>('.detalle-scroll');
   if (!caja) return;
 
   let inicioX = 0;

@@ -94,12 +94,16 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
   <button type="button" class="detalle-flecha detalle-flecha--anterior" data-detalle-anterior aria-label="Formato anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
   <button type="button" class="detalle-flecha detalle-flecha--siguiente" data-detalle-siguiente aria-label="Formato siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg></button>
   <div class="detalle-caja">
+    <header class="detalle-cabecera">
     <button type="button" class="detalle-cerrar" data-cerrar-detalle>
       <span aria-hidden="true">✕</span>
       <span class="visualmente-oculto">Cerrar el detalle de {nombre}</span>
     </button>
 
     <p class="detalle-posicion" data-detalle-posicion aria-live="polite"></p>
+    </header>
+
+    <div class="detalle-scroll">
 
     <div class:list={['detalle-grilla', sinEjemploVisual && 'detalle-grilla--una-columna']}>
       <div class:list={['detalle-info', sinEjemploVisual && 'detalle-info--texto']}>
@@ -145,6 +149,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
       )}
     </div>
 
+    </div>
   </div>
 </dialog>
 
@@ -171,7 +176,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
   .detalle-flecha:hover:not(:disabled) { transform: scale(1.1); }
   .detalle-flecha:focus-visible { outline: 3px solid #78b5ff; outline-offset: 3px; }
   .detalle-flecha:disabled { opacity: .3; cursor: default; }
-  .detalle-posicion { margin: 0 48px 1.25rem; text-align: center; font-size: .75rem; color: var(--color-gris); }
+  .detalle-posicion { margin: 0 64px; text-align: center; font-size: .75rem; color: var(--color-gris); }
 
   .detalle {
     /* `margin: auto` explícito: el `<dialog>` nativo se centra con el
@@ -184,7 +189,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     height: min(50rem, calc(100dvh - 2rem));
     max-height: calc(100vh - 1.5rem);
     max-height: calc(100dvh - 1.5rem);
-    padding: 0 56px;
+    padding: 0 68px;
     border: none;
     background: transparent;
     overflow: visible;
@@ -211,33 +216,41 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
      por debajo. En 360 px es la única forma de que la ficha completa entre
      sin desbordar la pantalla. */
   .detalle-caja {
+    display: flex;
+    flex-direction: column;
     height: 100%;
+    overflow: hidden;
     border-radius: 1.25rem;
     background: var(--superficie, #fff);
     box-shadow: 0 30px 70px rgba(16, 24, 40, .3);
-    max-height: calc(100vh - 1.5rem);
-    max-height: calc(100dvh - 1.5rem);
-    overflow-y: auto;
-    padding: 1.5rem;
+  }
+
+  .detalle-cabecera {
+    position: relative;
+    display: grid;
+    align-items: center;
+    flex: none;
+    min-height: 76px;
+  }
+
+  .detalle-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 2rem 2rem;
     -webkit-overflow-scrolling: touch;
   }
 
-  @media (min-width: 640px) {
-    .detalle-caja {
-      padding: 2rem;
-    }
-  }
-
   .detalle-cerrar {
-    position: sticky;
-    top: 0;
-    float: right;
+    position: absolute;
+    top: 16px;
+    right: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 44px;
     height: 44px;
-    margin: -0.5rem -0.5rem 0 0;
+    margin: 0;
     border: 1.5px solid var(--color-azul-tinte);
     border-radius: 999px;
     background-color: var(--superficie, #fff);
@@ -253,6 +266,9 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
   }
 
   .detalle-grilla {
+    min-height: 100%;
+    align-content: center;
+    align-items: center;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
@@ -262,7 +278,7 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
     .detalle-grilla {
       grid-template-columns: 1.15fr 1fr;
       gap: 2.5rem;
-      align-items: start;
+      align-items: center;
     }
 
     .detalle-grilla--una-columna {
@@ -392,15 +408,14 @@ const mockupMobile: DatosMockup | null = tieneSelectorVersion && datosMockup
   @media (max-width: 859px) {
     .detalle {
       width: min(calc(100vw - .5rem), 48rem);
-      padding-inline: 46px;
+      padding-inline: 50px;
       max-height: calc(100dvh - 1rem);
       border-radius: 1.1rem;
     }
 
-    .detalle-caja {
-      max-height: calc(100dvh - 1rem);
+    .detalle-scroll {
+      padding: 0 1.25rem 1.25rem;
       overflow-x: hidden;
-      padding: 1.25rem;
     }
 
     .detalle-grilla {
