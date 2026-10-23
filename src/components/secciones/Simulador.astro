@@ -139,12 +139,12 @@ const simulables = ordenSimulador
       </div>
 
       <div class="simulador-cuerpo">
-        <div class="cargas">
-          {(['web', 'mobile'] as const).map((clave) => (
+        {(['web', 'mobile'] as const).map((clave) => (
+          <div class="simulador-columna" data-sim-columna={clave}>
             <section class="carga-vista" data-sim-uploader={clave}>
               <div class="carga-cabecera">
                 <div>
-                  <span class="carga-kicker">{clave === 'web' ? 'Web' : 'Mobile'}</span>
+                  <span class="carga-kicker">{clave === 'web' ? 'Subir a web' : 'Subir a mobile'}</span>
                   <strong data-sim-upload-medida={clave}>—</strong>
                 </div>
                 <span class="carga-disponibilidad" data-sim-upload-estado={clave}>—</span>
@@ -183,15 +183,11 @@ const simulables = ordenSimulador
                 Quitar creatividades
               </button>
             </section>
-          ))}
-        </div>
 
-        <div class="previews">
-          {(['web', 'mobile'] as const).map((clave) => (
             <section class="preview-vista" data-sim-preview={clave}>
               <div class="preview-cabecera">
                 <div>
-                  <span class="preview-kicker">{clave === 'web' ? 'Preview web' : 'Preview mobile'}</span>
+                  <span class="preview-kicker">{clave === 'web' ? 'Ejemplo web' : 'Ejemplo mobile'}</span>
                   <strong data-sim-preview-titulo={clave}>—</strong>
                 </div>
                 <span class="preview-estado" data-sim-preview-estado={clave}>Sin pieza</span>
@@ -211,8 +207,8 @@ const simulables = ordenSimulador
                 </div>
               </div>
             </section>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
 
       <p class="nota-preview">
@@ -304,18 +300,15 @@ const simulables = ordenSimulador
     padding: 22px;
   }
 
-  @media (min-width: 1024px) {
-    .simulador-cuerpo {
-      grid-template-columns: minmax(280px, .72fr) minmax(0, 1.28fr);
-      min-height: 650px;
-    }
+  .simulador-cuerpo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
 
-  .cargas {
+  .simulador-columna {
     display: grid;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: 14px;
-    min-height: 620px;
+    min-width: 0;
   }
 
   .carga-vista {
@@ -357,7 +350,7 @@ const simulables = ordenSimulador
   }
 
   .carga-nota {
-    min-height: 19px;
+    min-height: 38px;
     margin-top: 5px;
     font-size: .72rem;
     color: var(--color-gris);
@@ -545,13 +538,6 @@ const simulables = ordenSimulador
     cursor: not-allowed;
   }
 
-  .previews {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
-    gap: 14px;
-    min-height: 620px;
-  }
-
   .preview-vista {
     min-width: 0;
     overflow: hidden;
@@ -567,8 +553,9 @@ const simulables = ordenSimulador
   }
 
   .preview-stage {
+    --alto-preview: 520px;
     position: relative;
-    height: 520px;
+    height: var(--alto-preview);
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -637,7 +624,7 @@ const simulables = ordenSimulador
   }
 
   .dispositivo[data-forma='celular'] img {
-    max-height: 430px;
+    max-height: min(430px, calc(var(--alto-preview) - 64px));
     width: auto;
   }
 
@@ -704,18 +691,12 @@ const simulables = ordenSimulador
   }
 
   @media (max-width: 1023px) {
-    .simulador-shell,
-    .cargas,
-    .previews {
+    .simulador-shell {
       min-height: 0;
     }
 
-    .previews {
-      grid-template-columns: 1fr;
-    }
-
     .preview-stage {
-      height: 440px;
+      --alto-preview: 440px;
     }
   }
 
@@ -726,9 +707,8 @@ const simulables = ordenSimulador
     }
 
     .preview-stage {
-      height: 400px;
+      --alto-preview: 400px;
       padding: 18px 12px;
     }
   }
 </style>
-
