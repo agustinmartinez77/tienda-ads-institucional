@@ -51,10 +51,10 @@ const palabras = TITULO.split(' ');
   <div class="hero-cifras bg-off-white px-6 py-10 sm:px-8">
     <Revelar retraso={0} desde="abajo">
       <div class="hero-metricas">
-        <Cifra prefijo="+" valor={ecosistema.clientesIdentificados} etiqueta="Clientes identificados" />
-        <Cifra prefijo="+" valor={ecosistema.ticketsAnuales} etiqueta="Tickets anuales de fidelización" />
-        <Cifra prefijo="+" valor={ecosistema.visitasFidelizadasAnuales} etiqueta="Visitas fidelizadas anuales" />
-        <Cifra prefijo="+" valor={ecommerce.sesiones2025} etiqueta="Sesiones en eCommerce" />
+        <Cifra prefijo="+" valor={ecosistema.clientesIdentificados / 1_000} sufijo=" mil" etiqueta="Clientes identificados" />
+        <Cifra prefijo="+" valor={ecosistema.ticketsAnuales / 1_000_000} sufijo="M" etiqueta="Tickets anuales de fidelización" />
+        <Cifra prefijo="+" valor={ecosistema.visitasFidelizadasAnuales / 1_000_000} sufijo="M" etiqueta="Visitas fidelizadas anuales" />
+        <Cifra prefijo="+" valor={ecommerce.sesiones2025 / 1_000_000} sufijo="M" etiqueta="Sesiones en eCommerce" />
       </div>
     </Revelar>
   </div>
