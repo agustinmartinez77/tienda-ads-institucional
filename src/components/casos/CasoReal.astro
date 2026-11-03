@@ -1,0 +1,140 @@
+---
+import type { CasoCampana, IndicadorCampana } from '../../data/tipos';
+import { normalizarBase } from '../../lib/base';
+interface Props { caso: CasoCampana; }
+const { caso } = Astro.props;
+const raiz = normalizarBase(import.meta.env.BASE_URL);
+const numero = (dato: IndicadorCampana) => `${dato.prefijo ?? ''}${new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 }).format(dato.valor)}`;
+---
+
+<article class="caso-real" aria-labelledby={`caso-${caso.id}`} data-caso-real={caso.id}>
+  <header class="cabecera">
+    <div><p class="kicker">Caso de éxito · {caso.objetivo}</p><h3 id={`caso-${caso.id}`}>{caso.marca}</h3></div>
+    <div class="contexto"><p>{caso.campana}</p><span>{caso.periodo} · {caso.categoria}</span></div>
+  </header>
+  <p class="titular">{caso.titular}</p>
+  <p class="intro">{caso.resumen}</p>
+
+  <dl class="impactos">
+    {caso.resultados.map((dato, i) => (
+      <div class:list={['impacto', i === 0 && 'impacto--principal']}>
+        <dt>{dato.etiqueta}</dt>
+        <dd>{numero(dato)}<span>{dato.sufijo}</span></dd>
+        <p>{dato.contexto}</p>
+      </div>
+    ))}
+  </dl>
+
+  <dl class="alcance" aria-label={`Alcance de la campaña ${caso.marca}`}>
+    {caso.alcance.map((dato) => (
+      <div><dt>{dato.etiqueta}</dt><dd>{numero(dato)}{dato.sufijo}</dd>{dato.contexto && <p>{dato.contexto}</p>}</div>
+    ))}
+  </dl>
+
+  <details class="detalle-real">
+    <summary>Ver estrategia, audiencia y pieza de campaña <span aria-hidden="true">+</span></summary>
+    <div class="contenido-detalle">
+      <div class="estrategia">
+        <section><h4>El desafío</h4><p>{caso.desafio}</p></section>
+        <section><h4>La estrategia</h4><p>{caso.estrategia}</p></section>
+      </div>
+      {caso.comparaciones && (
+        <section class="comparaciones" aria-label="Participación de los productos promocionados de Nestlé">
+          <h4>Los productos de la promo ganaron participación.</h4>
+          <p class="nota-comparaciones">{caso.contextoComparaciones}</p>
+          <div class="comparaciones-grid">
+            {caso.comparaciones.map((dato) => (
+              <div class="comparacion-real">
+                <h5>{dato.etiqueta}</h5>
+                <p class="salto"><span>{dato.desde}%</span><span class="salto-flecha" aria-hidden="true">→</span><strong>{dato.hasta}%</strong></p>
+                <div class="barra" aria-hidden="true"><span style={`width:${dato.desde}%`} /></div>
+                <div class="barra barra--actual" aria-hidden="true"><span style={`width:${dato.hasta}%`} /></div>
+                <p class="puntos">+{dato.hasta - dato.desde} puntos porcentuales</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      <section class="audiencia" aria-label={`Perfil de compra ${caso.marca}`}>
+        <h4>El perfil de compra, con datos de Tienda Inglesa.</h4>
+        <dl class="audiencia-grid">{caso.audiencia.map((dato) => (
+          <div><dt>{dato.etiqueta}</dt><dd>{dato.valor}</dd>{dato.contexto && <p>{dato.contexto}</p>}</div>
+        ))}</dl>
+      </section>
+      <figure class="pieza-real">
+        <img src={`${raiz}${caso.imagen.archivo}`} width={caso.imagen.ancho} height={caso.imagen.alto} alt={caso.imagen.alt} loading="lazy" decoding="async" />
+        <figcaption>{caso.imagen.pie}</figcaption>
+      </figure>
+    </div>
+  </details>
+  <p class="fuente">{caso.fuente}</p>
+</article>
+
+<style>
+  .caso-real { color: var(--color-tinta); }
+  .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .kicker { color: var(--color-gris); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+  .cabecera h3 { margin-top: .4rem; font-size: clamp(2rem,4vw,3rem); font-weight: 800; line-height: 1; }
+  .contexto { max-width: 25rem; text-align: right; line-height: 1.6; }
+  .contexto p { font-weight: 700; font-size: 1rem; }
+  .contexto span { color: var(--color-gris); font-size: .75rem; }
+  .titular { margin-top: 1.6rem; max-width: 48rem; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.4rem,2.6vw,2rem); line-height: 1.15; text-wrap: balance; }
+  .intro { margin-top: .75rem; max-width: 55rem; color: var(--color-gris); font-size: .85rem; line-height: 1.7; }
+  .impactos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .impacto { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--borde-suave); border-radius: 1.2rem; padding: 1.5rem; background: var(--superficie); }
+  .impacto dt { font-size: .8rem; font-weight: 700; min-height: 2.8em; line-height: 1.4; }
+  .impacto dd { margin: .7rem 0 .75rem; font-family: var(--font-display); font-size: clamp(2.8rem,5.3vw,4.6rem); font-weight: 800; letter-spacing: -.07em; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .impacto dd span { margin-left: .08em; font-size: .58em; letter-spacing: -.04em; }
+  .impacto p { max-width: 31ch; color: var(--color-gris); font-size: .7rem; line-height: 1.6; }
+  .impacto--principal { background: #0047ba; border-color: #0047ba; color: #fff; }
+  .impacto--principal p { color: #e8f0fc; }
+  .alcance { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; margin: 1.5rem 0; padding: 1.1rem 1.5rem; border-radius: 1rem; background: var(--superficie); }
+  .alcance > div { display: flex; flex-direction: column; min-width: 0; }
+  .alcance dt { order: 1; font-size: .7rem; color: var(--color-gris); line-height: 1.5; }
+  .alcance dd { font-family: var(--font-display); font-size: clamp(1.4rem,2.5vw,2rem); font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .alcance p { order: 2; font-size: .65rem; color: var(--color-gris); margin-top: .2rem; line-height: 1.5; }
+  .detalle-real { border-top: 1px solid var(--borde-suave); }
+  .detalle-real summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; font-size: .8rem; font-weight: 600; cursor: pointer; list-style: none; }
+  .detalle-real summary::-webkit-details-marker { display: none; }
+  .detalle-real summary span { font-size: 1.3rem; font-weight: 400; transition: transform .2s; }
+  .detalle-real[open] summary span { transform: rotate(45deg); }
+  .contenido-detalle { display: grid; gap: 2rem; padding: 1rem 0; }
+  .contenido-detalle h4 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+  .estrategia { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .estrategia p, .nota-comparaciones { margin-top: .5rem; color: var(--color-gris); font-size: .8rem; line-height: 1.7; }
+  .comparaciones-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .comparacion-real { border-radius: 1rem; background: var(--superficie); padding: 1.25rem; }
+  .comparacion-real h5 { font-size: .8rem; font-weight: 700; }
+  .salto { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
+  .salto > span:first-child { color: var(--color-gris); }
+  .salto-flecha { color: var(--color-coral); }
+  .barra { height: .4rem; margin-top: .4rem; border-radius: 999px; overflow: hidden; background: var(--borde-suave); }
+  .barra span { display: block; height: 100%; background: var(--color-gris); border-radius: inherit; }
+  .barra--actual span { background: #4b86d8; }
+  .puntos { margin-top: .75rem; font-size: .7rem; font-weight: 600; }
+  .audiencia-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin-top: 1rem; }
+  .audiencia-grid > div { padding: 1rem; background: var(--superficie); border-radius: .8rem; }
+  .audiencia-grid dt { color: var(--color-gris); font-size: .65rem; }
+  .audiencia-grid dd { margin-top: .4rem; font-size: .95rem; font-weight: 700; }
+  .audiencia-grid p { color: var(--color-gris); font-size: .65rem; margin-top: .3rem; }
+  .pieza-real img { width: 100%; height: auto; border: 1px solid var(--borde-suave); border-radius: 1rem; }
+  .pieza-real figcaption { margin-top: .6rem; color: var(--color-gris); font-size: .7rem; line-height: 1.5; }
+  .fuente { margin-top: .5rem; color: var(--color-gris); font-size: .65rem; line-height: 1.7; }
+  @media (max-width: 899px) {
+    .impactos { gap: .6rem; }
+    .impacto { padding: 1rem; }
+    .impacto dd { font-size: 2.8rem; }
+  }
+  @media (max-width: 599px) {
+    .cabecera { flex-direction: column; align-items: flex-start; gap: .7rem; }
+    .contexto { text-align: left; }
+    .impactos, .estrategia, .comparaciones-grid { grid-template-columns: 1fr; }
+    .impacto { padding: 1.3rem; }
+    .impacto dt { min-height: 0; }
+    .impacto dd { font-size: 4rem; }
+    .alcance { grid-template-columns: 1fr; gap: 1rem; padding: 1.2rem; }
+    .alcance > div + div { padding-top: .9rem; border-top: 1px solid var(--borde-suave); }
+    .audiencia-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .detalle-real summary span { transition: none; } }
+</style>

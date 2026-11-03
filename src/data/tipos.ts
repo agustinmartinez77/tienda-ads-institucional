@@ -69,3 +69,32 @@ export interface Caso {
   desglose: DesgloseFormato[];
   ilustrativo: boolean;          // true => badge visible + peso visual menor
 }
+
+/** Reportes reales con indicadores propios: no requieren clicks o CTR no informados. */
+export interface IndicadorCampana {
+  valor: number;
+  prefijo?: string;
+  sufijo?: string;
+  etiqueta: string;
+  contexto?: string;
+}
+
+export interface CasoCampana {
+  id: string;
+  marca: string;
+  campana: string;
+  periodo: string;
+  categoria: string;
+  objetivo: string;
+  titular: string;
+  resumen: string;
+  resultados: IndicadorCampana[];
+  alcance: IndicadorCampana[];
+  desafio: string;
+  estrategia: string;
+  comparaciones?: { etiqueta: string; desde: number; hasta: number }[];
+  contextoComparaciones?: string;
+  audiencia: { etiqueta: string; valor: string; contexto?: string }[];
+  imagen: { archivo: string; ancho: number; alto: number; alt: string; pie: string };
+  fuente: string;
+}
