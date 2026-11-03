@@ -1,11 +1,8 @@
 ---
 import Revelar from '../motion/Revelar.astro';
 import Patron from '../brand/Patron.astro';
-import CasoDestacado from '../casos/CasoDestacado.astro';
 import CasoReal from '../casos/CasoReal.astro';
-import { casos, casosCampana } from '../../data/casos';
-
-const avanti = casos.find((c) => c.id === 'avanti')!;
+import { casosCampana } from '../../data/casos';
 ---
 
 <section
@@ -22,12 +19,8 @@ const avanti = casos.find((c) => c.id === 'avanti')!;
       </h2>
     </Revelar>
 
-    <div class="tarjeta-clara mt-14">
-      <CasoDestacado caso={avanti} />
-    </div>
-
-    {casosCampana.map((caso) => (
-      <div class="tarjeta-clara mt-8">
+    {casosCampana.map((caso, i) => (
+      <div class:list={['tarjeta-clara', i === 0 ? 'mt-14' : 'mt-8']}>
         <CasoReal caso={caso} />
       </div>
     ))}

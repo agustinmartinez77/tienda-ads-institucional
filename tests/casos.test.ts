@@ -89,7 +89,7 @@ describe('casos de éxito', () => {
     expect(avanti!.impacto!.vsAnioAnterior.aproximado).toBe(false);
   });
 
-  test('el caso renderizado conserva el casi del crecimiento aproximado y la comparación exacta', () => {
+  test('el sitio muestra Nestlé y Pato y no publica el caso Avanti', () => {
     // Verifica lo que recibe el visitante, sin atarse al componente que dibuja las cifras.
     execFileSync(process.execPath, ['node_modules/astro/astro.js', 'build'], {
       stdio: 'pipe', timeout: 30_000,
@@ -100,11 +100,7 @@ describe('casos de éxito', () => {
     expect(html).not.toContain('Casos ilustrativos');
     expect(html).not.toContain('Marca de cuidado capilar');
     expect(html).not.toContain('Marca de bebidas sin alcohol');
-    const comparaciones = [...html.matchAll(/<section\b[^>]*aria-label="([^"]+)"/g)]
-      .map((match) => match[1]);
-    expect(comparaciones).toContain('Facturación de la categoría Ravioles: casi +190% vs. mes anterior');
-    expect(comparaciones).toContain('Facturación de la categoría Ravioles: +65% vs. mismo período del año pasado');
-    expect(html).toMatch(/class="impacto-calificador[^"]*"[^>]*>Casi<\/p>/);
-    expect(comparaciones.some((texto) => texto.includes('casi +65%'))).toBe(false);
+    expect(html).not.toContain('titulo-caso-avanti');
+    expect(html).not.toContain('Facturación de la categoría Ravioles: casi +190%');
   }, 30_000);
 });
